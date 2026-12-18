@@ -15,7 +15,7 @@
 }
 
 @layer components {
-  .container-x { @apply mx-auto w-full max-w-6xl px-4 sm:px-6 lg:px-8; }
+  .container-x { @apply mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8; }
   .btn { @apply inline-flex items-center justify-center gap-2 rounded-lg px-5 py-2.5 text-sm font-semibold transition duration-200 focus-visible:outline-gold-500 disabled:cursor-not-allowed disabled:opacity-60; }
   .btn-primary { @apply bg-navy-800 text-white shadow-sm hover:bg-navy-700 hover:shadow-md active:translate-y-px; }
   .btn-gold { @apply bg-gold-400 text-navy-950 shadow-sm hover:bg-gold-300 hover:shadow-md active:translate-y-px; }

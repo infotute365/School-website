@@ -4,6 +4,7 @@ import {
   Topper, Teacher, CalendarEvent, ChairmanMessage, PrincipalMessage, ChangeRequest,
 } from '@/models/index.js';
 import { connectDB } from './db.js';
+import { excerpt, stripHtml } from './utils.js';
 import { plain, SETTINGS_DEFAULTS } from './content.js';
 import { escapeRegex } from './text.js';
 
@@ -86,8 +87,9 @@ function activeNoticeFilter(now = today()) {
 export async function getHomeNotices(limit = 12) {
   const now = today();
   const rows = await Notice.find({ ...activeNoticeFilter(now), $or: [{ expiryDate: null }, { expiryDate: { $exists: false } }, { expiryDate: { $gte: now } }] })
-    .select('-description').sort({ pinned: -1, important: -1, publishDate: -1 }).limit(limit).lean();
-  return plain2(rows).map((n) => ({ ...n, status: 'active' }));
+    .sort({ pinned: -1, important: -1, publishDate: -1 }).limit(limit).lean();
+  // Send a short plain-text blurb instead of the full rich-text body.
+  return plain2(rows).map(({ description, ...n }) => ({ ...n, blurb: excerpt(stripHtml(description || ''), 110), status: 'active' }));
 }
 
 export async function getUpcomingEvents(limit = 9) {

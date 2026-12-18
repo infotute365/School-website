@@ -43,7 +43,62 @@ const flexAlign = (a) => (a === 'center' ? 'justify-center' : a === 'right' ? 'j
 const more = (href, text, dark) => <div className="mt-8"><LinkButton href={href} variant={dark ? 'gold' : 'outline'}>{text} →</LinkButton></div>;
 
 // ------------------------------------------------------------------ hero slider
-function Hero({ content: c, data, settings }) {
+const Wrap = ({ contained, children }) => (contained ? <div className="w-full px-6 sm:px-10">{children}</div> : <Container>{children}</Container>);
+
+function NoticePanel({ data }) {
+  const items = data.notices || [];
+  return (
+    <aside className="flex h-[380px] flex-col overflow-hidden rounded-2xl bg-white text-left shadow-lift sm:h-[440px] lg:h-[520px]" aria-labelledby="np-h">
+      <div className="flex items-center justify-between border-b border-slate-200 px-5 py-4">
+        <h2 id="np-h" className="flex items-center gap-3 font-display text-xl font-bold text-navy-900">
+          <span className="flex h-9 w-9 items-center justify-center rounded-full bg-navy-800 text-base text-white" aria-hidden>🔔</span>Notice Board
+        </h2>
+        <span className="flex h-7 min-w-7 items-center justify-center rounded-full bg-navy-800 px-2 text-xs font-bold text-white" aria-label={`${items.length} notices`}>{items.length}</span>
+      </div>
+      <ul className="flex-1 divide-y divide-slate-100 overflow-y-auto">
+        {!items.length && <li className="p-5 text-slate-500">No active notices right now.</li>}
+        {items.map((n) => {
+          const d = new Date(n.publishDate);
+          return (
+            <li key={n.id}>
+              <Link href={`/notices/${n.slug}`} className={cn('flex items-start gap-3 px-4 py-3 transition hover:bg-navy-50/70', n.important && 'bg-red-50/50')}>
+                <span className={cn('flex h-14 w-14 shrink-0 flex-col items-center justify-center rounded-xl text-center leading-none', n.important ? 'bg-gold-600 text-white' : 'bg-navy-50 text-navy-900 ring-1 ring-navy-100')}>
+                  <span className="font-display text-xl font-bold">{d.toLocaleDateString('en-IN', { day: '2-digit', timeZone: 'UTC' })}</span>
+                  <span className="mt-1 text-[10px] font-semibold uppercase tracking-wide opacity-80">{d.toLocaleDateString('en-IN', { month: 'short', timeZone: 'UTC' })}</span>
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="block font-semibold leading-snug text-navy-900">{n.pinned && '📌 '}{n.title}</span>
+                  {n.blurb && <span className="mt-0.5 line-clamp-2 block text-sm text-slate-500">{n.blurb}</span>}
+                  <span className="mt-1.5 flex flex-wrap items-center gap-1.5">
+                    <Badge tone={n.important ? 'red' : 'navy'}>{n.important ? 'Important' : n.category}</Badge>
+                    {n.attachment && <span className="text-xs font-semibold text-navy-700">📄 PDF</span>}
+                  </span>
+                </span>
+              </Link>
+            </li>
+          );
+        })}
+      </ul>
+      <Link href="/notices" className="border-t border-slate-200 bg-slate-50 px-5 py-3 text-center text-sm font-semibold text-navy-800 hover:bg-navy-50">View all notices →</Link>
+    </aside>
+  );
+}
+
+function Hero(props) {
+  if (!props.content.withNotices) return <Slider {...props} />;
+  // Slider + Notice Board side by side on a blue band (as on the reference design)
+  return (
+    <div className="bg-navy-800 py-5 md:py-8">
+      <Container size="wide">
+        <div className="grid gap-5 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+          <Slider {...props} contained />
+          <NoticePanel data={props.data} />
+        </div>
+      </Container>
+    </div>
+  );
+}
+function Slider({ content: c, data, settings, contained }) {
   const banners = data.banners || [];
   const slides = banners.length ? banners : [{ id: 'fallback', title: settings.general.schoolName, subtitle: settings.general.tagline, image: '', buttonText: 'Admission Enquiry', buttonLink: '/admission-enquiry' }];
   const [i, setI] = useState(0);
@@ -58,8 +113,8 @@ function Hero({ content: c, data, settings }) {
   }, [c.autoplay, c.interval, n, paused]);
   const overlay = { dark: 'bg-gradient-to-r from-navy-950/85 via-navy-900/55 to-transparent', light: 'bg-gradient-to-r from-white/70 via-white/30 to-transparent', none: '' }[c.overlay] ?? '';
   return (
-    <div className="relative overflow-hidden bg-navy-900" onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)} role="region" aria-roledescription="carousel" aria-label="Featured banners">
-      <div className="relative h-[460px] sm:h-[520px] md:h-[600px]">
+    <div className={cn('relative overflow-hidden bg-navy-900', contained && 'h-full rounded-2xl shadow-lift')} onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)} role="region" aria-roledescription="carousel" aria-label="Featured banners">
+      <div className={cn('relative', contained ? 'h-[380px] sm:h-[440px] lg:h-[520px]' : 'h-[460px] sm:h-[520px] md:h-[600px]')}>
         {slides.map((s, k) => (
           <div key={s.id || k} className={cn('absolute inset-0 transition-opacity duration-700', k === idx ? 'opacity-100' : 'pointer-events-none opacity-0')} aria-hidden={k !== idx}>
             {s.image
@@ -67,13 +122,13 @@ function Hero({ content: c, data, settings }) {
               : <div className="h-full w-full bg-[radial-gradient(circle_at_75%_20%,rgba(18,183,106,.35),transparent_50%),linear-gradient(135deg,#0c2a5c,#215cb5)]" />}
             <div className={cn('absolute inset-0', overlay)} />
             <div className="absolute inset-0 flex items-center">
-              <Container>
+              <Wrap contained={contained}>
                 <div className={cn('max-w-2xl', c.overlay === 'light' ? 'text-navy-900' : 'text-white')}>
-                  {s.title && <h2 className={cn('text-balance text-4xl font-bold leading-tight sm:text-5xl md:text-6xl', k === idx && 'animate-fadeUp')}>{s.title}</h2>}
+                  {s.title && <h2 className={cn('text-balance font-bold leading-tight', contained ? 'text-3xl sm:text-4xl xl:text-5xl' : 'text-4xl sm:text-5xl md:text-6xl', k === idx && 'animate-fadeUp')}>{s.title}</h2>}
                   {s.subtitle && <p className={cn('mt-4 text-lg sm:text-xl', c.overlay === 'light' ? 'text-navy-800' : 'text-white/85')}>{s.subtitle}</p>}
                   {s.buttonText && s.buttonLink && <div className="mt-7 flex flex-wrap gap-3"><LinkButton href={s.buttonLink} variant="gold" tabIndex={k === idx ? 0 : -1}>{s.buttonText}</LinkButton></div>}
                 </div>
-              </Container>
+              </Wrap>
             </div>
           </div>
         ))}
@@ -216,9 +271,10 @@ function Events({ content: c, style: st, data }) {
 function NoticesEvents({ content: c, data }) {
   const notices = (data.notices || []).slice(0, c.noticeLimit || 6);
   const events = (data.events || []).slice(0, c.eventLimit || 4);
+  const both = c.showNotices !== false;
   return (
-    <div className="grid gap-6 text-left lg:grid-cols-5">
-      <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-card lg:col-span-3" aria-labelledby="nb-h">
+    <div className={cn('grid gap-6 text-left', both && 'lg:grid-cols-5')}>
+      {both && <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-card lg:col-span-3" aria-labelledby="nb-h">
         <div className="flex items-center justify-between bg-navy-800 px-5 py-3 text-white">
           <h2 id="nb-h" className="font-display text-lg font-bold">📌 {c.noticeTitle || 'Notice Board'}</h2>
           <Link href="/notices" className="text-sm font-semibold text-gold-300 hover:underline">View all →</Link>
@@ -242,14 +298,14 @@ function NoticesEvents({ content: c, data }) {
             </li>
           ))}
         </ul>
-      </section>
-      <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-card lg:col-span-2" aria-labelledby="ev-h">
+      </section>}
+      <section className={cn('overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-card', both && 'lg:col-span-2')} aria-labelledby="ev-h">
         <div className="flex items-center justify-between bg-gold-600 px-5 py-3 text-white">
           <h2 id="ev-h" className="font-display text-lg font-bold">🗓️ {c.eventTitle || 'Upcoming Events'}</h2>
           <Link href="/events" className="text-sm font-semibold text-white hover:underline">All events →</Link>
         </div>
         {!events.length && <p className="p-5 text-slate-500">No upcoming events scheduled.</p>}
-        <ul className="divide-y divide-slate-100">
+        <ul className={cn('divide-y divide-slate-100', !both && 'sm:grid sm:grid-cols-2 sm:divide-y-0')}>
           {events.map((e) => (
             <li key={e.id}>
               <Link href={`/events/${e.slug}`} className="flex items-start gap-3 px-5 py-3 transition hover:bg-gold-50/70">

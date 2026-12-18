@@ -25,15 +25,16 @@ const sectionHead = [
 
 export const SECTION_TYPES = {
   hero: {
-    label: 'Hero banner slider', group: 'Home sections', dynamic: ['banners'],
+    label: 'Hero banner slider', group: 'Home sections', dynamic: ['banners', 'notices'],
     help: 'Slides come from Banner / Slider management. Use “Manage banners” to add, replace, reorder or hide slides.',
     fields: [
+      { name: 'withNotices', label: 'Show the Notice Board beside the slider', type: 'checkbox' },
       { name: 'autoplay', label: 'Auto-play slides', type: 'checkbox' },
       { name: 'interval', label: 'Seconds per slide', type: 'number', min: 3, max: 20 },
       { name: 'overlay', label: 'Image overlay', type: 'select', options: [['dark', 'Dark (best for text)'], ['light', 'Light'], ['none', 'None']] },
       { name: 'manageBanners', label: 'Banners', type: 'manage', resource: 'banners', buttonLabel: 'Manage banners' },
     ],
-    defaults: { autoplay: true, interval: 6, overlay: 'dark' },
+    defaults: { withNotices: true, autoplay: true, interval: 6, overlay: 'dark' },
     style: { bg: 'navy', paddingY: 'sm', width: 'wide' },
   },
   welcome: {
@@ -59,9 +60,9 @@ export const SECTION_TYPES = {
   noticesEvents: {
     label: 'Notice board + Upcoming events (side by side)', group: 'Home sections', dynamic: ['notices', 'events'],
     help: 'Notices and events are managed under Notice board and Events. Place this right below the banner so visitors see them first.',
-    fields: [{ name: 'noticeTitle', label: 'Notice column title', type: 'text', max: 60 }, { name: 'eventTitle', label: 'Events column title', type: 'text', max: 60 },
+    fields: [{ name: 'showNotices', label: 'Show notices column (turn off if the hero already shows the Notice Board)', type: 'checkbox' }, { name: 'noticeTitle', label: 'Notice column title', type: 'text', max: 60 }, { name: 'eventTitle', label: 'Events column title', type: 'text', max: 60 },
       { name: 'noticeLimit', label: 'How many notices', type: 'number', min: 3, max: 12 }, { name: 'eventLimit', label: 'How many events', type: 'number', min: 2, max: 8 }],
-    defaults: { noticeTitle: 'Notice Board', eventTitle: 'Upcoming Events', noticeLimit: 6, eventLimit: 4 },
+    defaults: { showNotices: true, noticeTitle: 'Notice Board', eventTitle: 'Upcoming Events', noticeLimit: 6, eventLimit: 4 },
     style: { bg: 'soft', paddingY: 'sm' },
   },
   quickLinks: {

@@ -136,8 +136,8 @@ await M.CalendarEvent.insertMany([
 // ---- pages
 const S = (type, content = {}, style = {}) => { const s = newSection(type); Object.assign(s.content, content); Object.assign(s.style, style); return s; };
 const home = [
-  S('hero'),
-  S('noticesEvents'),           // notices + events directly under the banner
+  S('hero', { withNotices: true }),     // slider + Notice Board side by side
+  S('noticesEvents', { showNotices: false, eventLimit: 4 }),   // upcoming events right below
   S('quickLinks'),
   S('welcome', { title: `Welcome to ${SCHOOL}`, body: p('For more than two decades we have helped children grow into confident, curious and compassionate individuals.', 'Our experienced teachers, safe campus and rich co-curricular programme give every learner room to flourish.'), image: demo('campus'), buttonText: 'Know more about us', buttonLink: '/about' }),
   S('messages'),
