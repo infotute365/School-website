@@ -1,0 +1,24 @@
+# docker compose up -d --build
+# First run: docker compose run --rm app npm run seed        (prints the Super Admin password once)
+services:
+  app:
+    build: .
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      MONGODB_URI: mongodb://mongo:27017/school_cms
+      UPLOAD_DIR: /data/uploads
+      BACKUP_DIR: /data/backups
+    volumes:
+      - appdata:/data
+    depends_on: [mongo]
+    ports: ["127.0.0.1:3000:3000"]   # put nginx / a reverse proxy in front for HTTPS
+  mongo:
+    image: mongo:7
+    restart: unless-stopped
+    volumes:
+      - mongodata:/data/db
+    # Not published to the host: only the app container can reach the database.
+volumes:
+  appdata:
+  mongodata:

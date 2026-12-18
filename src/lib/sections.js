@@ -1,0 +1,209 @@
+// Client-safe registry of page-builder section types. Used by the editor UI, the renderer
+// and by the server to validate / sanitise whatever an administrator saves.
+import { uid } from './utils.js';
+
+const buttonFields = [
+  { name: 'buttonText', label: 'Button text', type: 'text', max: 60 },
+  { name: 'buttonLink', label: 'Button link', type: 'url' },
+];
+
+export const STYLE_FIELDS = [
+  { name: 'bg', label: 'Background', type: 'select', options: [['white', 'White'], ['soft', 'Soft grey'], ['navy', 'Blue (dark)'], ['gold', 'Green'], ['custom', 'Custom colour']] },
+  { name: 'customBg', label: 'Custom background colour', type: 'color', showIf: { bg: 'custom' } },
+  { name: 'align', label: 'Text alignment', type: 'select', options: [['left', 'Left'], ['center', 'Centre'], ['right', 'Right']] },
+  { name: 'paddingY', label: 'Vertical spacing', type: 'select', options: [['sm', 'Small'], ['md', 'Medium'], ['lg', 'Large']] },
+  { name: 'width', label: 'Content width', type: 'select', options: [['normal', 'Normal'], ['narrow', 'Narrow'], ['wide', 'Full width']] },
+];
+
+export const DEFAULT_STYLE = { bg: 'white', customBg: '#ffffff', align: 'left', paddingY: 'md', width: 'normal' };
+
+const sectionHead = [
+  { name: 'eyebrow', label: 'Small label above heading', type: 'text', max: 60 },
+  { name: 'title', label: 'Heading', type: 'text', max: 160 },
+  { name: 'subtitle', label: 'Sub-heading', type: 'textarea', rows: 2, max: 400 },
+];
+
+export const SECTION_TYPES = {
+  hero: {
+    label: 'Hero banner slider', group: 'Home sections', dynamic: ['banners'],
+    help: 'Slides come from Banner / Slider management. Use “Manage banners” to add, replace, reorder or hide slides.',
+    fields: [
+      { name: 'autoplay', label: 'Auto-play slides', type: 'checkbox' },
+      { name: 'interval', label: 'Seconds per slide', type: 'number', min: 3, max: 20 },
+      { name: 'overlay', label: 'Image overlay', type: 'select', options: [['dark', 'Dark (best for text)'], ['light', 'Light'], ['none', 'None']] },
+      { name: 'manageBanners', label: 'Banners', type: 'manage', resource: 'banners', buttonLabel: 'Manage banners' },
+    ],
+    defaults: { autoplay: true, interval: 6, overlay: 'dark' },
+    style: { bg: 'navy', paddingY: 'sm', width: 'wide' },
+  },
+  welcome: {
+    label: 'Welcome section', group: 'Home sections',
+    fields: [...sectionHead, { name: 'body', label: 'Text', type: 'richtext' }, { name: 'image', label: 'Image', type: 'image' },
+      { name: 'imageSide', label: 'Image position', type: 'select', options: [['right', 'Right'], ['left', 'Left']] }, ...buttonFields],
+    defaults: { eyebrow: 'Welcome', title: 'Welcome to Our School', subtitle: '', body: '<p>Write a warm welcome for parents and students here.</p>', image: '', imageSide: 'right', buttonText: 'Read more', buttonLink: '/about' },
+  },
+  messages: {
+    label: 'Chairman & Principal messages', group: 'Home sections', dynamic: ['messages'],
+    help: 'Photo, name and message text are edited on the Chairman / Principal message pages.',
+    fields: [...sectionHead, { name: 'showChairman', label: 'Show Chairman', type: 'checkbox' }, { name: 'showPrincipal', label: 'Show Principal', type: 'checkbox' }],
+    defaults: { eyebrow: 'From the desk', title: 'Leadership Messages', subtitle: '', showChairman: true, showPrincipal: true },
+    style: { bg: 'soft' },
+  },
+  stats: {
+    label: 'Achievements & statistics', group: 'Home sections',
+    fields: [...sectionHead, { name: 'items', label: 'Statistics', type: 'list', itemLabel: 'value', of: [
+      { name: 'value', label: 'Number / value', type: 'text', max: 20 }, { name: 'label', label: 'Label', type: 'text', max: 60 }, { name: 'icon', label: 'Icon (emoji)', type: 'text', max: 4 }] }],
+    defaults: { eyebrow: 'Our achievements', title: 'Numbers that speak', items: [{ value: '1500+', label: 'Students', icon: '🎓' }, { value: '90+', label: 'Teachers', icon: '👩‍🏫' }, { value: '25', label: 'Years of excellence', icon: '🏆' }, { value: '100%', label: 'Board results', icon: '📈' }] },
+    style: { bg: 'navy', align: 'center' },
+  },
+  noticesEvents: {
+    label: 'Notice board + Upcoming events (side by side)', group: 'Home sections', dynamic: ['notices', 'events'],
+    help: 'Notices and events are managed under Notice board and Events. Place this right below the banner so visitors see them first.',
+    fields: [{ name: 'noticeTitle', label: 'Notice column title', type: 'text', max: 60 }, { name: 'eventTitle', label: 'Events column title', type: 'text', max: 60 },
+      { name: 'noticeLimit', label: 'How many notices', type: 'number', min: 3, max: 12 }, { name: 'eventLimit', label: 'How many events', type: 'number', min: 2, max: 8 }],
+    defaults: { noticeTitle: 'Notice Board', eventTitle: 'Upcoming Events', noticeLimit: 6, eventLimit: 4 },
+    style: { bg: 'soft', paddingY: 'sm' },
+  },
+  quickLinks: {
+    label: 'Quick links (icon tiles)', group: 'Home sections',
+    fields: [{ name: 'items', label: 'Tiles', type: 'list', itemLabel: 'label', of: [
+      { name: 'icon', label: 'Icon (emoji)', type: 'text', max: 4 }, { name: 'label', label: 'Label', type: 'text', max: 40 }, { name: 'link', label: 'Link', type: 'url' }] }],
+    defaults: { items: [{ icon: '🎓', label: 'Admissions', link: '/admission-information' }, { icon: '📌', label: 'Notice Board', link: '/notices' }, { icon: '📅', label: 'Academic Calendar', link: '/academic-calendar' }, { icon: '📑', label: 'Mandatory Documents', link: '/documents' }, { icon: '🗓️', label: 'Events', link: '/events' }, { icon: '☎️', label: 'Contact Us', link: '/contact' }] },
+    style: { paddingY: 'sm', align: 'center' },
+  },
+  notices: {
+    label: 'Latest notices', group: 'Home sections', dynamic: ['notices'],
+    fields: [...sectionHead, { name: 'limit', label: 'How many notices', type: 'number', min: 3, max: 12 }],
+    defaults: { eyebrow: 'Notice board', title: 'Latest Notices', limit: 6 },
+  },
+  events: {
+    label: 'Upcoming events', group: 'Home sections', dynamic: ['events'],
+    fields: [...sectionHead, { name: 'limit', label: 'How many events', type: 'number', min: 2, max: 9 }],
+    defaults: { eyebrow: 'Mark your calendar', title: 'Upcoming Events', limit: 3 },
+    style: { bg: 'soft' },
+  },
+  news: {
+    label: 'Latest news & activities', group: 'Home sections', dynamic: ['news'],
+    fields: [...sectionHead, { name: 'limit', label: 'How many stories', type: 'number', min: 2, max: 9 }],
+    defaults: { eyebrow: 'Happenings', title: 'News & Activities', limit: 3 },
+  },
+  galleryFeatured: {
+    label: 'Featured gallery', group: 'Home sections', dynamic: ['gallery'],
+    fields: [...sectionHead, { name: 'limit', label: 'How many photos', type: 'number', min: 4, max: 12 }],
+    defaults: { eyebrow: 'Moments', title: 'Life at School', limit: 8 },
+    style: { bg: 'soft' },
+  },
+  toppers: {
+    label: 'Toppers & achievements', group: 'Home sections', dynamic: ['toppers'],
+    fields: [...sectionHead, { name: 'limit', label: 'How many toppers', type: 'number', min: 3, max: 12 }],
+    defaults: { eyebrow: 'Academic excellence', title: 'Our Star Performers', limit: 4 },
+    style: { bg: 'navy' },
+  },
+  teachers: {
+    label: 'Teacher highlights', group: 'Home sections', dynamic: ['teachers'],
+    fields: [...sectionHead, { name: 'limit', label: 'How many teachers', type: 'number', min: 3, max: 12 }],
+    defaults: { eyebrow: 'Our faculty', title: 'Meet Our Teachers', limit: 4 },
+  },
+  calendar: {
+    label: 'Academic calendar (upcoming)', group: 'Home sections', dynamic: ['calendar'],
+    fields: [...sectionHead, { name: 'limit', label: 'How many entries', type: 'number', min: 3, max: 12 }],
+    defaults: { eyebrow: 'Academic calendar', title: 'Coming Up at School', limit: 6 },
+    style: { bg: 'soft' },
+  },
+  facebook: {
+    label: 'Facebook feed', group: 'Home sections', dynamic: [],
+    help: 'Page ID and access token are configured securely under Settings → Facebook.',
+    fields: [...sectionHead],
+    defaults: { eyebrow: 'Social', title: 'Follow Us on Facebook', subtitle: '' },
+  },
+  admissionCta: {
+    label: 'Admission call-to-action', group: 'Home sections',
+    fields: [...sectionHead, { name: 'primaryText', label: 'Primary button', type: 'text', max: 40 }, { name: 'primaryLink', label: 'Primary link', type: 'url' },
+      { name: 'secondaryText', label: 'Secondary button', type: 'text', max: 40 }, { name: 'secondaryLink', label: 'Secondary link', type: 'url' }],
+    defaults: { eyebrow: 'Admissions open', title: 'Give your child the best start', subtitle: 'Send an admission enquiry in two minutes and our team will get back to you.', primaryText: 'Admission Enquiry', primaryLink: '/admission-enquiry', secondaryText: 'Admission Information', secondaryLink: '/admission-information' },
+    style: { bg: 'gold', align: 'center' },
+  },
+  contactMap: {
+    label: 'Contact details & map', group: 'Home sections',
+    help: 'Address, phone, e-mail and map come from Settings → Contact information.',
+    fields: [...sectionHead],
+    defaults: { eyebrow: 'Get in touch', title: 'Visit or Contact Us', subtitle: '' },
+  },
+
+  heading: {
+    label: 'Heading', group: 'Content blocks',
+    fields: sectionHead,
+    defaults: { eyebrow: '', title: 'Section heading', subtitle: '' },
+    style: { paddingY: 'sm' },
+  },
+  richText: {
+    label: 'Text', group: 'Content blocks',
+    fields: [...sectionHead, { name: 'body', label: 'Text', type: 'richtext' }],
+    defaults: { eyebrow: '', title: '', subtitle: '', body: '<p>Start writing…</p>' },
+  },
+  imageText: {
+    label: 'Image + text', group: 'Content blocks',
+    fields: [...sectionHead, { name: 'body', label: 'Text', type: 'richtext' }, { name: 'image', label: 'Image', type: 'image' }, { name: 'imageAlt', label: 'Image description (for accessibility)', type: 'text', max: 140 },
+      { name: 'imageSide', label: 'Image position', type: 'select', options: [['right', 'Right'], ['left', 'Left']] }, ...buttonFields],
+    defaults: { eyebrow: '', title: 'Title', subtitle: '', body: '<p>Describe this section.</p>', image: '', imageAlt: '', imageSide: 'right', buttonText: '', buttonLink: '' },
+  },
+  cards: {
+    label: 'Cards / feature grid', group: 'Content blocks',
+    fields: [...sectionHead, { name: 'columns', label: 'Columns', type: 'select', options: [['2', '2'], ['3', '3'], ['4', '4']] },
+      { name: 'items', label: 'Cards', type: 'list', itemLabel: 'title', of: [
+        { name: 'icon', label: 'Icon (emoji)', type: 'text', max: 4 }, { name: 'image', label: 'Image', type: 'image' },
+        { name: 'title', label: 'Title', type: 'text', max: 100 }, { name: 'text', label: 'Text', type: 'textarea', rows: 3, max: 600 }, { name: 'link', label: 'Link (optional)', type: 'url' }] }],
+    defaults: { eyebrow: '', title: 'Our strengths', subtitle: '', columns: '3', items: [{ icon: '📚', image: '', title: 'Card title', text: 'Short description.', link: '' }] },
+  },
+  banner: {
+    label: 'Image banner', group: 'Content blocks',
+    fields: [...sectionHead, { name: 'image', label: 'Background image', type: 'image' }, ...buttonFields,
+      { name: 'height', label: 'Height', type: 'select', options: [['sm', 'Small'], ['md', 'Medium'], ['lg', 'Large']] }],
+    defaults: { eyebrow: '', title: 'Banner title', subtitle: '', image: '', buttonText: '', buttonLink: '', height: 'md' },
+    style: { bg: 'navy', align: 'center', width: 'wide', paddingY: 'sm' },
+  },
+  imageGallery: {
+    label: 'Image gallery', group: 'Content blocks',
+    fields: [...sectionHead, { name: 'images', label: 'Images', type: 'images' }, { name: 'columns', label: 'Columns', type: 'select', options: [['2', '2'], ['3', '3'], ['4', '4']] }],
+    defaults: { eyebrow: '', title: 'Photo gallery', subtitle: '', images: [], columns: '3' },
+  },
+  buttons: {
+    label: 'Buttons', group: 'Content blocks',
+    fields: [{ name: 'items', label: 'Buttons', type: 'list', itemLabel: 'text', of: [
+      { name: 'text', label: 'Text', type: 'text', max: 50 }, { name: 'link', label: 'Link', type: 'url' },
+      { name: 'variant', label: 'Style', type: 'select', options: [['primary', 'Blue'], ['gold', 'Green'], ['outline', 'Outline']] }] }],
+    defaults: { items: [{ text: 'Contact Us', link: '/contact', variant: 'primary' }] },
+    style: { paddingY: 'sm', align: 'center' },
+  },
+  video: {
+    label: 'Video (YouTube / Vimeo)', group: 'Content blocks',
+    fields: [...sectionHead, { name: 'url', label: 'Video link', type: 'url' }],
+    defaults: { eyebrow: '', title: 'Watch', subtitle: '', url: '' },
+  },
+  spacer: {
+    label: 'Spacer', group: 'Content blocks',
+    fields: [{ name: 'size', label: 'Size', type: 'select', options: [['sm', 'Small'], ['md', 'Medium'], ['lg', 'Large']] }],
+    defaults: { size: 'md' },
+    style: { paddingY: 'sm' },
+  },
+};
+
+export const SECTION_GROUPS = ['Home sections', 'Content blocks'];
+
+export function newSection(type) {
+  const def = SECTION_TYPES[type];
+  if (!def) throw new Error('Unknown section type: ' + type);
+  return {
+    id: uid('sec'),
+    type,
+    visible: true,
+    content: JSON.parse(JSON.stringify(def.defaults)),
+    style: { ...DEFAULT_STYLE, ...(def.style || {}) },
+  };
+}
+
+export function dynamicNeeds(sections = []) {
+  const need = new Set();
+  for (const s of sections) for (const d of SECTION_TYPES[s.type]?.dynamic || []) need.add(d);
+  return [...need];
+}

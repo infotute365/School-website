@@ -1,0 +1,66 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+  body { @apply bg-white text-slate-800 antialiased; font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; }
+  h1, h2, h3, .font-display { font-family: Georgia, Cambria, "Times New Roman", serif; letter-spacing: -0.01em; }
+  :focus-visible { outline: 2px solid #12b76a; outline-offset: 2px; border-radius: 4px; }
+  ::selection { background: #a6f4c5; color: #0c2a5c; }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    *, *::before, *::after { animation-duration: .001ms !important; transition-duration: .001ms !important; }
+  }
+}
+
+@layer components {
+  .container-x { @apply mx-auto w-full max-w-6xl px-4 sm:px-6 lg:px-8; }
+  .btn { @apply inline-flex items-center justify-center gap-2 rounded-lg px-5 py-2.5 text-sm font-semibold transition duration-200 focus-visible:outline-gold-500 disabled:cursor-not-allowed disabled:opacity-60; }
+  .btn-primary { @apply bg-navy-800 text-white shadow-sm hover:bg-navy-700 hover:shadow-md active:translate-y-px; }
+  .btn-gold { @apply bg-gold-400 text-navy-950 shadow-sm hover:bg-gold-300 hover:shadow-md active:translate-y-px; }
+  .btn-outline { @apply border border-navy-800/30 bg-transparent text-navy-800 hover:border-navy-800 hover:bg-navy-50; }
+  .btn-outline-light { @apply border border-white/50 bg-transparent text-white hover:border-white hover:bg-white/10; }
+  .btn-danger { @apply bg-red-600 text-white hover:bg-red-700; }
+  .btn-ghost { @apply bg-transparent text-slate-600 hover:bg-slate-100; }
+  .btn-sm { @apply px-3 py-1.5 text-xs; }
+  .card { @apply rounded-2xl border border-slate-200/80 bg-white shadow-card transition duration-300; }
+  .card-hover { @apply hover:-translate-y-1 hover:shadow-lift; }
+  .label { @apply mb-1 block text-sm font-medium text-slate-700; }
+  .input { @apply block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 shadow-sm placeholder:text-slate-400 focus:border-navy-500 focus:outline-none focus:ring-2 focus:ring-navy-200 disabled:bg-slate-50; }
+  .badge { @apply inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold; }
+  .link { @apply text-navy-700 underline decoration-gold-400 decoration-2 underline-offset-4 hover:text-navy-900; }
+
+  /* Rendered rich text (sanitised on save) */
+  .prose-school { @apply text-[1.02rem] leading-relaxed text-slate-700; }
+  .prose-school > * + * { @apply mt-4; }
+  .prose-school h2 { @apply mt-8 text-2xl font-bold text-navy-900; }
+  .prose-school h3 { @apply mt-6 text-xl font-semibold text-navy-900; }
+  .prose-school h4 { @apply mt-5 text-lg font-semibold text-navy-800; }
+  .prose-school ul { @apply list-disc space-y-1 pl-6 marker:text-gold-500; }
+  .prose-school ol { @apply list-decimal space-y-1 pl-6 marker:font-semibold marker:text-navy-600; }
+  .prose-school a { @apply link; }
+  .prose-school blockquote { @apply border-l-4 border-gold-400 bg-gold-50/60 py-2 pl-4 italic text-slate-700; }
+  .prose-school img { @apply my-2 h-auto max-w-full rounded-xl; }
+  .prose-school hr { @apply my-8 border-slate-200; }
+  .prose-school table { @apply w-full border-collapse text-sm; }
+  .prose-school th, .prose-school td { @apply border border-slate-200 px-3 py-2 text-left align-top; }
+  .prose-school th { @apply bg-navy-50 font-semibold text-navy-900; }
+  .prose-dark { @apply text-white/85; }
+  .prose-dark h2, .prose-dark h3, .prose-dark h4 { @apply text-white; }
+  .prose-dark a { @apply text-gold-300 decoration-gold-400; }
+  .prose-dark blockquote { @apply bg-white/10 text-white/90; }
+
+  /* Edit-mode chrome */
+  .edit-outline { outline: 2px dashed rgba(18,183,106,.0); outline-offset: -2px; transition: outline-color .15s; }
+  .edit-outline:hover, .edit-outline.is-active { outline-color: rgba(18,183,106,.9); }
+}
+
+@layer utilities {
+  .text-balance { text-wrap: balance; }
+  .scrollbar-thin { scrollbar-width: thin; }
+}
+
+/* RichTextEditor surface */
+.rte-surface:empty:before { content: attr(data-placeholder); color: #94a3b8; }
+.rte-surface:focus { outline: none; }

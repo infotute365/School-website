@@ -1,0 +1,44 @@
+// Shared filter builder for admission / contact enquiry lists and their CSV export.
+import { AdmissionEnquiry, ContactEnquiry } from '../models/index.js';
+import { escapeRegex } from './text.js';
+
+export const KINDS = {
+  enquiries: {
+    Model: AdmissionEnquiry,
+    searchFields: ['studentName', 'guardianName', 'phone', 'email', 'ref'],
+    csv: [
+      { label: 'Reference', key: 'ref' }, { label: 'Submitted', get: (r) => r.createdAt }, { label: 'Status', key: 'status' },
+      { label: 'Student name', key: 'studentName' }, { label: 'Date of birth', get: (r) => r.dob }, { label: 'Gender', key: 'gender' },
+      { label: 'Applying for class', key: 'applyingClass' }, { label: 'Parent / guardian', key: 'guardianName' }, { label: 'Phone', key: 'phone' },
+      { label: 'Email', key: 'email' }, { label: 'Address', key: 'address' }, { label: 'Previous school', key: 'previousSchool' },
+      { label: 'Message', key: 'message' },
+      { label: 'Follow-up remarks', get: (r) => (r.remarks || []).map((x) => `[${new Date(x.at).toISOString().slice(0, 10)} ${x.by}] ${x.text}`).join(' | ') },
+    ],
+  },
+  contact_enquiries: {
+    Model: ContactEnquiry,
+    searchFields: ['name', 'email', 'phone', 'subject', 'message'],
+    csv: [
+      { label: 'Submitted', get: (r) => r.createdAt }, { label: 'Status', key: 'status' }, { label: 'Name', key: 'name' },
+      { label: 'Email', key: 'email' }, { label: 'Phone', key: 'phone' }, { label: 'Subject', key: 'subject' }, { label: 'Message', key: 'message' },
+    ],
+  },
+};
+
+export function buildInboxFilter(kind, sp) {
+  const k = KINDS[kind];
+  const f = {};
+  const q = (sp.get('q') || '').trim().slice(0, 100);
+  if (q) f.$or = k.searchFields.map((n) => ({ [n]: { $regex: escapeRegex(q), $options: 'i' } }));
+  if (sp.get('status')) f.status = sp.get('status');
+  if (kind === 'enquiries' && sp.get('class')) f.applyingClass = sp.get('class');
+  const from = sp.get('from');
+  const to = sp.get('to');
+  if (from || to) {
+    f.createdAt = {};
+    if (from && !isNaN(new Date(from))) f.createdAt.$gte = new Date(from);
+    if (to && !isNaN(new Date(to))) f.createdAt.$lte = new Date(new Date(to).getTime() + 86400000 - 1);
+    if (!Object.keys(f.createdAt).length) delete f.createdAt;
+  }
+  return f;
+}

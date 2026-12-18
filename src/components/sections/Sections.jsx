@@ -1,0 +1,604 @@
+'use client';
+// Renderers for every page-builder section type. Used by the public site and by the front-end editor.
+import { useEffect, useState } from 'react';
+import Link from 'next/link';
+import { Container, SectionHeading, LinkButton, Img, Avatar, RichText, Badge, DateBadge, TYPE_TONE, TYPE_LABEL } from '@/components/ui.jsx';
+import { GalleryGrid } from '@/components/site/GalleryGrid.jsx';
+import { cn, excerpt, fmtDate, safeUrl, videoEmbed, thumbOf } from '@/lib/utils.js';
+
+// ------------------------------------------------------------------ wrapper & style helpers
+function isDarkHex(hex = '#ffffff') {
+  const m = /^#([0-9a-f]{6})$/i.exec(hex);
+  if (!m) return false;
+  const n = parseInt(m[1], 16);
+  const lum = (0.299 * (n >> 16) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255)) / 255;
+  return lum < 0.55;
+}
+
+export function styleInfo(style = {}) {
+  const bg = style.bg || 'white';
+  const dark = bg === 'navy' || (bg === 'custom' && isDarkHex(style.customBg));
+  const cls = {
+    white: 'bg-white', soft: 'bg-slate-50', navy: 'bg-navy-900', gold: 'bg-gold-300', custom: '',
+  }[bg] ?? 'bg-white';
+  return { dark, cls, inline: bg === 'custom' ? { backgroundColor: style.customBg || '#ffffff' } : undefined };
+}
+
+const PAD = { sm: 'py-8 md:py-10', md: 'py-14 md:py-20', lg: 'py-20 md:py-28' };
+const ALIGN = { left: 'text-left', center: 'text-center', right: 'text-right' };
+
+export function SectionWrap({ section, children, id }) {
+  const st = section.style || {};
+  const { dark, cls, inline } = styleInfo(st);
+  const gold = st.bg === 'gold';
+  return (
+    <section id={id} style={inline} className={cn('relative', cls, PAD[st.paddingY] || PAD.md, ALIGN[st.align] || 'text-left', dark ? 'text-white' : gold ? 'text-navy-950' : 'text-slate-800')}>
+      <Container size={st.width === 'narrow' ? 'narrow' : st.width === 'wide' ? 'wide' : 'normal'}>{children}</Container>
+    </section>
+  );
+}
+
+const head = (c, st, dark) => <SectionHeading eyebrow={c.eyebrow} title={c.title} subtitle={c.subtitle} align={st.align || 'left'} dark={dark} />;
+const flexAlign = (a) => (a === 'center' ? 'justify-center' : a === 'right' ? 'justify-end' : 'justify-start');
+const more = (href, text, dark) => <div className="mt-8"><LinkButton href={href} variant={dark ? 'gold' : 'outline'}>{text} →</LinkButton></div>;
+
+// ------------------------------------------------------------------ hero slider
+function Hero({ content: c, data, settings }) {
+  const banners = data.banners || [];
+  const slides = banners.length ? banners : [{ id: 'fallback', title: settings.general.schoolName, subtitle: settings.general.tagline, image: '', buttonText: 'Admission Enquiry', buttonLink: '/admission-enquiry' }];
+  const [i, setI] = useState(0);
+  const [paused, setPaused] = useState(false);
+  const n = slides.length;
+  const idx = i % n;
+  useEffect(() => {
+    if (!c.autoplay || n < 2 || paused) return undefined;
+    if (typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined;
+    const t = setInterval(() => setI((x) => x + 1), Math.max(3, c.interval || 6) * 1000);
+    return () => clearInterval(t);
+  }, [c.autoplay, c.interval, n, paused]);
+  const overlay = { dark: 'bg-gradient-to-r from-navy-950/85 via-navy-900/55 to-transparent', light: 'bg-gradient-to-r from-white/70 via-white/30 to-transparent', none: '' }[c.overlay] ?? '';
+  return (
+    <div className="relative overflow-hidden bg-navy-900" onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)} role="region" aria-roledescription="carousel" aria-label="Featured banners">
+      <div className="relative h-[460px] sm:h-[520px] md:h-[600px]">
+        {slides.map((s, k) => (
+          <div key={s.id || k} className={cn('absolute inset-0 transition-opacity duration-700', k === idx ? 'opacity-100' : 'pointer-events-none opacity-0')} aria-hidden={k !== idx}>
+            {s.image
+              ? <Img src={s.image} alt="" className="h-full w-full object-cover" loading={k === 0 ? 'eager' : 'lazy'} />
+              : <div className="h-full w-full bg-[radial-gradient(circle_at_75%_20%,rgba(18,183,106,.35),transparent_50%),linear-gradient(135deg,#0c2a5c,#215cb5)]" />}
+            <div className={cn('absolute inset-0', overlay)} />
+            <div className="absolute inset-0 flex items-center">
+              <Container>
+                <div className={cn('max-w-2xl', c.overlay === 'light' ? 'text-navy-900' : 'text-white')}>
+                  {s.title && <h2 className={cn('text-balance text-4xl font-bold leading-tight sm:text-5xl md:text-6xl', k === idx && 'animate-fadeUp')}>{s.title}</h2>}
+                  {s.subtitle && <p className={cn('mt-4 text-lg sm:text-xl', c.overlay === 'light' ? 'text-navy-800' : 'text-white/85')}>{s.subtitle}</p>}
+                  {s.buttonText && s.buttonLink && <div className="mt-7 flex flex-wrap gap-3"><LinkButton href={s.buttonLink} variant="gold" tabIndex={k === idx ? 0 : -1}>{s.buttonText}</LinkButton></div>}
+                </div>
+              </Container>
+            </div>
+          </div>
+        ))}
+      </div>
+      {n > 1 && (
+        <>
+          <button className="absolute left-3 top-1/2 z-10 -translate-y-1/2 rounded-full bg-black/30 px-3.5 py-2 text-2xl text-white backdrop-blur hover:bg-black/50" onClick={() => setI(idx - 1 + n)} aria-label="Previous slide">‹</button>
+          <button className="absolute right-3 top-1/2 z-10 -translate-y-1/2 rounded-full bg-black/30 px-3.5 py-2 text-2xl text-white backdrop-blur hover:bg-black/50" onClick={() => setI(idx + 1)} aria-label="Next slide">›</button>
+          <div className="absolute inset-x-0 bottom-4 z-10 flex justify-center gap-2">
+            {slides.map((s, k) => <button key={s.id || k} onClick={() => setI(k)} className={cn('h-2.5 rounded-full transition-all', k === idx ? 'w-8 bg-gold-400' : 'w-2.5 bg-white/60 hover:bg-white')} aria-label={`Go to slide ${k + 1}`} aria-current={k === idx} />)}
+          </div>
+        </>
+      )}
+      <div className="absolute inset-x-0 bottom-0 h-1 bg-gradient-to-r from-gold-500 via-gold-300 to-gold-500" aria-hidden />
+    </div>
+  );
+}
+
+// ------------------------------------------------------------------ content sections
+function Welcome({ content: c, style: st }) {
+  const left = c.imageSide === 'left';
+  return (
+    <div className={cn('grid items-center gap-10 lg:grid-cols-2 lg:gap-16', !c.image && 'lg:grid-cols-1')}>
+      <div className={cn(left && c.image && 'lg:order-2')}>
+        {head(c, st, false)}
+        <RichText html={c.body} />
+        {c.buttonText && c.buttonLink && <div className="mt-7"><LinkButton href={c.buttonLink}>{c.buttonText}</LinkButton></div>}
+      </div>
+      {c.image && (
+        <div className={cn('relative', left && 'lg:order-1')}>
+          <div className="absolute -inset-3 -z-10 translate-x-3 translate-y-3 rounded-3xl bg-gold-200/60" aria-hidden />
+          <Img src={c.image} alt={c.imageAlt || ''} className="aspect-[4/3] w-full rounded-2xl object-cover shadow-lift" />
+        </div>
+      )}
+    </div>
+  );
+}
+
+function Messages({ content: c, style: st, data }) {
+  const m = data.messages || {};
+  const items = [c.showChairman !== false && m.chairman && { ...m.chairman, href: '/chairman-message', role: 'Chairman' }, c.showPrincipal !== false && m.principal && { ...m.principal, href: '/principal-message', role: 'Principal' }].filter(Boolean);
+  return (
+    <>
+      {head(c, st, false)}
+      {!items.length && <p className="text-slate-500">Messages will appear here once they are published.</p>}
+      <div className="grid gap-6 md:grid-cols-2">
+        {items.map((it) => (
+          <article key={it.href} className="card card-hover flex gap-5 p-6 text-left">
+            <Avatar src={it.photo} name={it.name} className="h-28 w-24 shrink-0 sm:h-36 sm:w-28" />
+            <div className="min-w-0">
+              <p className="text-xs font-bold uppercase tracking-widest text-gold-600">{it.role}’s message</p>
+              <h3 className="mt-1 text-xl font-bold text-navy-900">{it.name}</h3>
+              {it.designation && <p className="text-sm text-slate-500">{it.designation}</p>}
+              <p className="mt-3 text-slate-600">{excerpt(it.message, 230)}</p>
+              <Link href={it.href} className="link mt-3 inline-block text-sm font-semibold">Read full message →</Link>
+            </div>
+          </article>
+        ))}
+      </div>
+    </>
+  );
+}
+
+function Stats({ content: c, style: st }) {
+  return (
+    <>
+      {head(c, st, true)}
+      <ul className="grid grid-cols-2 gap-6 md:grid-cols-4">
+        {(c.items || []).map((s, i) => (
+          <li key={i} className="rounded-2xl border border-white/10 bg-white/5 p-6 backdrop-blur-sm">
+            {s.icon && <div className="mb-2 text-3xl" aria-hidden>{s.icon}</div>}
+            <div className="font-display text-4xl font-bold text-gold-300 sm:text-5xl">{s.value}</div>
+            <div className="mt-1 text-sm font-medium uppercase tracking-wider text-white/75">{s.label}</div>
+          </li>
+        ))}
+      </ul>
+    </>
+  );
+}
+
+function Notices({ content: c, style: st, data }) {
+  const items = (data.notices || []).slice(0, c.limit || 6);
+  return (
+    <>
+      {head(c, st, false)}
+      {!items.length && <p className="text-slate-500">No active notices right now.</p>}
+      <ul className="divide-y divide-slate-100 overflow-hidden rounded-2xl border border-slate-200 bg-white text-left shadow-card">
+        {items.map((n) => (
+          <li key={n.id}>
+            <Link href={`/notices/${n.slug}`} className={cn('flex items-center gap-4 p-4 transition hover:bg-navy-50/60 sm:p-5', n.important && 'bg-red-50/50')}>
+              <DateBadge date={n.publishDate} tone={n.important ? 'gold' : 'navy'} />
+              <div className="min-w-0 flex-1">
+                <div className="mb-1 flex flex-wrap items-center gap-2">
+                  {n.pinned && <span title="Pinned" aria-label="Pinned">📌</span>}
+                  {n.important && <Badge tone="red">Important</Badge>}
+                  <Badge tone="navy">{n.category}</Badge>
+                </div>
+                <p className="font-semibold text-navy-900">{n.title}</p>
+              </div>
+              {n.attachment && <span className="hidden text-sm font-semibold text-navy-700 sm:inline" aria-label="Has PDF attachment">📄 PDF</span>}
+              <span aria-hidden className="text-gold-600">→</span>
+            </Link>
+          </li>
+        ))}
+      </ul>
+      {more('/notices', 'View all notices')}
+    </>
+  );
+}
+
+export function EventCard({ e }) {
+  return (
+    <Link href={`/events/${e.slug}`} className="card card-hover group flex h-full flex-col overflow-hidden text-left">
+      <div className="relative aspect-[16/9] overflow-hidden bg-gradient-to-br from-navy-700 to-navy-900">
+        {e.banner && <Img src={e.banner} thumb alt="" className="h-full w-full object-cover transition duration-500 group-hover:scale-105" />}
+        <DateBadge date={e.date} tone="gold" className="absolute left-4 top-4 shadow-lg" />
+        {e.past && <span className="absolute right-3 top-3"><Badge tone="slate">Past event</Badge></span>}
+      </div>
+      <div className="flex flex-1 flex-col p-5">
+        <Badge tone="gold" className="self-start">{e.category}</Badge>
+        <h3 className="mt-2 text-lg font-bold text-navy-900 group-hover:text-navy-600">{e.title}</h3>
+        {(e.location || e.time) && <p className="mt-2 text-sm text-slate-500">{[e.time, e.location].filter(Boolean).join(' · ')}</p>}
+      </div>
+    </Link>
+  );
+}
+
+function Events({ content: c, style: st, data }) {
+  const items = (data.events || []).slice(0, c.limit || 3);
+  return (
+    <>
+      {head(c, st, false)}
+      {!items.length && <p className="text-slate-500">No events scheduled yet.</p>}
+      <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">{items.map((e) => <EventCard key={e.id} e={e} />)}</div>
+      {more('/events', 'All events')}
+    </>
+  );
+}
+
+function NoticesEvents({ content: c, data }) {
+  const notices = (data.notices || []).slice(0, c.noticeLimit || 6);
+  const events = (data.events || []).slice(0, c.eventLimit || 4);
+  return (
+    <div className="grid gap-6 text-left lg:grid-cols-5">
+      <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-card lg:col-span-3" aria-labelledby="nb-h">
+        <div className="flex items-center justify-between bg-navy-800 px-5 py-3 text-white">
+          <h2 id="nb-h" className="font-display text-lg font-bold">📌 {c.noticeTitle || 'Notice Board'}</h2>
+          <Link href="/notices" className="text-sm font-semibold text-gold-300 hover:underline">View all →</Link>
+        </div>
+        {!notices.length && <p className="p-5 text-slate-500">No active notices right now.</p>}
+        <ul className="max-h-[26rem] divide-y divide-slate-100 overflow-y-auto">
+          {notices.map((n) => (
+            <li key={n.id}>
+              <Link href={`/notices/${n.slug}`} className={cn('flex items-start gap-3 px-5 py-3 transition hover:bg-navy-50/70', n.important && 'bg-red-50/60')}>
+                <DateBadge date={n.publishDate} tone={n.important ? 'gold' : 'navy'} className="!h-14 !w-14" />
+                <div className="min-w-0 flex-1">
+                  <div className="mb-0.5 flex flex-wrap items-center gap-1.5">
+                    {n.pinned && <span title="Pinned" aria-label="Pinned">📌</span>}
+                    {n.important && <Badge tone="red">Important</Badge>}
+                    <Badge tone="navy">{n.category}</Badge>
+                    {n.attachment && <span className="text-xs font-semibold text-navy-700">📄 PDF</span>}
+                  </div>
+                  <p className="font-semibold leading-snug text-navy-900">{n.title}</p>
+                </div>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </section>
+      <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-card lg:col-span-2" aria-labelledby="ev-h">
+        <div className="flex items-center justify-between bg-gold-600 px-5 py-3 text-white">
+          <h2 id="ev-h" className="font-display text-lg font-bold">🗓️ {c.eventTitle || 'Upcoming Events'}</h2>
+          <Link href="/events" className="text-sm font-semibold text-white hover:underline">All events →</Link>
+        </div>
+        {!events.length && <p className="p-5 text-slate-500">No upcoming events scheduled.</p>}
+        <ul className="divide-y divide-slate-100">
+          {events.map((e) => (
+            <li key={e.id}>
+              <Link href={`/events/${e.slug}`} className="flex items-start gap-3 px-5 py-3 transition hover:bg-gold-50/70">
+                <DateBadge date={e.date} tone="gold" className="!h-14 !w-14" />
+                <div className="min-w-0 flex-1">
+                  <Badge tone="gold">{e.category}</Badge>
+                  <p className="mt-0.5 font-semibold leading-snug text-navy-900">{e.title}</p>
+                  {(e.time || e.location) && <p className="text-sm text-slate-500">{[e.time, e.location].filter(Boolean).join(' · ')}</p>}
+                </div>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </section>
+    </div>
+  );
+}
+
+function QuickLinks({ content: c }) {
+  const items = c.items || [];
+  return (
+    <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+      {items.map((it, i) => (
+        <li key={i}>
+          <Link href={safeUrl(it.link)} className="group flex h-full flex-col items-center gap-2 rounded-2xl border border-slate-200 bg-white px-3 py-5 text-center shadow-card transition hover:-translate-y-1 hover:border-gold-400 hover:shadow-lift">
+            <span className="flex h-12 w-12 items-center justify-center rounded-full bg-navy-50 text-2xl transition group-hover:bg-gold-100" aria-hidden>{it.icon}</span>
+            <span className="text-sm font-semibold text-navy-900">{it.label}</span>
+          </Link>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function News({ content: c, style: st, data }) {
+  const items = (data.news || []).slice(0, c.limit || 3);
+  return (
+    <>
+      {head(c, st, false)}
+      {!items.length && <p className="text-slate-500">No news stories yet.</p>}
+      <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        {items.map((n) => (
+          <Link key={n.id} href={`/news/${n.slug}`} className="card card-hover group flex h-full flex-col overflow-hidden text-left">
+            <div className="aspect-[16/10] overflow-hidden bg-gradient-to-br from-gold-200 to-gold-400">
+              {n.image && <Img src={n.image} thumb alt="" className="h-full w-full object-cover transition duration-500 group-hover:scale-105" />}
+            </div>
+            <div className="flex flex-1 flex-col p-5">
+              <p className="text-xs font-semibold uppercase tracking-wider text-gold-600">{fmtDate(n.date)}</p>
+              <h3 className="mt-1 text-lg font-bold text-navy-900 group-hover:text-navy-600">{n.title}</h3>
+              <p className="mt-2 text-sm text-slate-600">{excerpt(n.summary, 140)}</p>
+            </div>
+          </Link>
+        ))}
+      </div>
+      {more('/news', 'More news')}
+    </>
+  );
+}
+
+function GalleryFeatured({ content: c, style: st, data }) {
+  const items = (data.gallery || []).slice(0, c.limit || 8);
+  return (
+    <>
+      {head(c, st, false)}
+      {!items.length && <p className="text-slate-500">Photos will appear here soon.</p>}
+      <GalleryGrid items={items} columns={4} />
+      {more('/gallery', 'Open full gallery')}
+    </>
+  );
+}
+
+function Toppers({ content: c, style: st, data }) {
+  const items = (data.toppers || []).slice(0, c.limit || 4);
+  return (
+    <>
+      {head(c, st, true)}
+      {!items.length && <p className="text-white/70">Topper details will be published here.</p>}
+      <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+        {items.map((t) => (
+          <article key={t.id} className="rounded-2xl bg-white p-5 text-center text-navy-900 shadow-lift transition hover:-translate-y-1">
+            <div className="relative mx-auto h-28 w-28">
+              <Avatar src={t.photo} name={t.name} rounded="rounded-full" className="h-28 w-28 ring-4 ring-gold-300" />
+              {t.rank && <span className="absolute -bottom-1 -right-1 flex h-9 w-9 items-center justify-center rounded-full bg-gold-400 text-sm font-extrabold text-navy-950 shadow">#{t.rank}</span>}
+            </div>
+            <h3 className="mt-4 text-lg font-bold">{t.name}</h3>
+            <p className="text-sm text-slate-500">{t.className} · {t.academicYear}</p>
+            {t.percentage && <p className="mt-2 font-display text-3xl font-bold text-gold-600">{t.percentage}</p>}
+            {t.exam && <p className="text-xs uppercase tracking-wider text-slate-400">{t.exam}</p>}
+          </article>
+        ))}
+      </div>
+      {more('/toppers', 'All toppers', true)}
+    </>
+  );
+}
+
+function Teachers({ content: c, style: st, data }) {
+  const items = (data.teachers || []).slice(0, c.limit || 4);
+  return (
+    <>
+      {head(c, st, false)}
+      {!items.length && <p className="text-slate-500">Teacher profiles will appear here.</p>}
+      <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+        {items.map((t) => (
+          <Link key={t.id} href={`/teachers/${t.slug}`} className="card card-hover group overflow-hidden text-center">
+            <Avatar src={t.photo} name={t.name} rounded="rounded-none" className="aspect-[4/5] w-full text-6xl" />
+            <div className="p-4">
+              <h3 className="font-bold text-navy-900 group-hover:text-navy-600">{t.name}</h3>
+              <p className="text-sm text-slate-500">{t.designation}</p>
+              {t.subject && <Badge tone="gold" className="mt-2">{t.subject}</Badge>}
+            </div>
+          </Link>
+        ))}
+      </div>
+      {more('/teachers', 'All teachers')}
+    </>
+  );
+}
+
+export function CalendarRow({ e }) {
+  const same = !e.endDate || fmtDate(e.endDate) === fmtDate(e.startDate);
+  return (
+    <div className="flex items-center gap-4 p-4 sm:p-5">
+      <DateBadge date={e.startDate} tone={e.type === 'holiday' ? 'gold' : 'navy'} />
+      <div className="min-w-0 flex-1 text-left">
+        <p className="font-semibold text-navy-900">{e.title}</p>
+        <p className="text-sm text-slate-500">{same ? fmtDate(e.startDate) : `${fmtDate(e.startDate)} – ${fmtDate(e.endDate)}`}</p>
+      </div>
+      <Badge tone={TYPE_TONE[e.type]}>{TYPE_LABEL[e.type] || e.type}</Badge>
+    </div>
+  );
+}
+
+function Calendar({ content: c, style: st, data }) {
+  const items = (data.calendar || []).slice(0, c.limit || 6);
+  return (
+    <>
+      {head(c, st, false)}
+      {!items.length && <p className="text-slate-500">The calendar will be published soon.</p>}
+      <ul className="divide-y divide-slate-100 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-card">{items.map((e) => <li key={e.id}><CalendarRow e={e} /></li>)}</ul>
+      {more('/academic-calendar', 'Full academic calendar')}
+    </>
+  );
+}
+
+function Facebook({ content: c, style: st, settings }) {
+  const [state, setState] = useState({ loading: true });
+  useEffect(() => {
+    let off = false;
+    fetch('/api/public/facebook').then((r) => r.json()).then((j) => !off && setState({ loading: false, ...j })).catch(() => !off && setState({ loading: false, status: 'unreachable', posts: [] }));
+    return () => { off = true; };
+  }, []);
+  const pageUrl = state.pageUrl || settings.social.facebook;
+  const link = pageUrl && /^https:\/\/(www\.)?facebook\.com\//i.test(pageUrl) ? pageUrl : '';
+  const posts = state.posts || [];
+  return (
+    <>
+      {head(c, st, false)}
+      {state.loading && <div className="grid gap-5 md:grid-cols-3" aria-busy="true">{[0, 1, 2].map((k) => <div key={k} className="h-64 animate-pulse rounded-2xl bg-slate-100" />)}</div>}
+      {!state.loading && posts.length > 0 && (
+        <div className="grid gap-5 text-left sm:grid-cols-2 lg:grid-cols-3">
+          {posts.map((p) => (
+            <a key={p.id} href={safeUrl(p.url || link)} target="_blank" rel="noopener noreferrer" className="card card-hover flex flex-col overflow-hidden">
+              {p.image && <Img src={p.image} alt="" className="aspect-[16/10] w-full object-cover" />}
+              <div className="flex flex-1 flex-col p-5">
+                <p className="text-xs font-semibold text-sky-700">f · {fmtDate(p.date)}</p>
+                <p className="mt-2 line-clamp-5 whitespace-pre-line text-sm text-slate-700">{p.text || 'View this post on Facebook'}</p>
+                <span className="mt-auto pt-3 text-sm font-semibold text-navy-700">Read on Facebook →</span>
+              </div>
+            </a>
+          ))}
+        </div>
+      )}
+      {!state.loading && posts.length === 0 && state.enabled !== false && link && (
+        // API unavailable / not configured / token expired → official Page plugin (approved embed method)
+        <div className="mx-auto max-w-lg overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-card">
+          <iframe title="Facebook page" loading="lazy" className="h-[560px] w-full" style={{ border: 0 }}
+            src={`https://www.facebook.com/plugins/page.php?href=${encodeURIComponent(link)}&tabs=timeline&width=500&height=560&small_header=true&adapt_container_width=true&hide_cover=false&show_facepile=false`}
+            allow="encrypted-media" referrerPolicy="strict-origin-when-cross-origin" />
+        </div>
+      )}
+      {!state.loading && posts.length === 0 && (state.enabled === false || !link) && <p className="text-slate-500">Follow our latest updates on social media.</p>}
+      {link && <div className="mt-8"><LinkButton href={link} variant="outline">View on Facebook →</LinkButton></div>}
+    </>
+  );
+}
+
+function AdmissionCta({ content: c, style: st }) {
+  return (
+    <div className="mx-auto max-w-3xl">
+      {head(c, { ...st, align: 'center' }, false)}
+      <div className="flex flex-wrap justify-center gap-3">
+        {c.primaryText && <LinkButton href={c.primaryLink} variant="primary">{c.primaryText}</LinkButton>}
+        {c.secondaryText && <LinkButton href={c.secondaryLink} variant="outline">{c.secondaryText}</LinkButton>}
+      </div>
+    </div>
+  );
+}
+
+function mapSrc(u = '') {
+  return /^https:\/\/(www\.google\.com\/maps\/embed|maps\.google\.com\/maps)/i.test(u) ? u : '';
+}
+
+export function ContactBlocks({ settings }) {
+  const k = settings.contact;
+  const rows = [
+    k.address && ['📍', 'Address', <span key="a" className="whitespace-pre-line">{k.address}</span>],
+    (k.phone || k.phone2) && ['📞', 'Phone', [k.phone, k.phone2].filter(Boolean).map((p) => <a key={p} className="block hover:text-navy-600" href={`tel:${p.replace(/\s/g, '')}`}>{p}</a>)],
+    k.email && ['✉️', 'Email', <a key="e" className="break-all hover:text-navy-600" href={`mailto:${k.email}`}>{k.email}</a>],
+    k.officeHours && ['🕘', 'Office hours', k.officeHours],
+  ].filter(Boolean);
+  return (
+    <ul className="space-y-4 text-left">
+      {rows.map(([icon, label, val]) => (
+        <li key={label} className="flex gap-4 rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+          <span className="text-2xl" aria-hidden>{icon}</span>
+          <div><p className="text-xs font-bold uppercase tracking-wider text-gold-600">{label}</p><div className="mt-0.5 text-slate-700">{val}</div></div>
+        </li>
+      ))}
+      {k.whatsapp && <li><LinkButton href={`https://wa.me/${k.whatsapp.replace(/\D/g, '')}`} variant="gold">Chat on WhatsApp</LinkButton></li>}
+    </ul>
+  );
+}
+
+export function MapEmbed({ settings, className }) {
+  const src = mapSrc(settings.contact.mapEmbed);
+  if (!src) return null;
+  return <iframe title="School location on Google Maps" src={src} loading="lazy" referrerPolicy="no-referrer-when-downgrade" className={cn('h-80 w-full rounded-2xl border-0 shadow-card md:h-full md:min-h-[360px]', className)} allowFullScreen />;
+}
+
+function ContactMap({ content: c, style: st, settings }) {
+  const hasMap = !!mapSrc(settings.contact.mapEmbed);
+  return (
+    <>
+      {head(c, st, false)}
+      <div className={cn('grid gap-8', hasMap && 'lg:grid-cols-2')}>
+        <ContactBlocks settings={settings} />
+        <MapEmbed settings={settings} />
+      </div>
+      {settings.contact.mapLink && <div className="mt-6"><LinkButton href={settings.contact.mapLink} variant="outline">Get directions →</LinkButton></div>}
+    </>
+  );
+}
+
+// ------------------------------------------------------------------ generic blocks
+const Heading = ({ content: c, style: st }) => head(c, st, styleInfo(st).dark);
+
+function RichTextSection({ content: c, style: st }) {
+  const dark = styleInfo(st).dark;
+  return <>{head(c, st, dark)}<RichText html={c.body} dark={dark} className={cn(st.align === 'center' && 'mx-auto')} /></>;
+}
+
+function ImageText({ content: c, style: st }) {
+  const dark = styleInfo(st).dark;
+  const left = c.imageSide === 'left';
+  return (
+    <div className={cn('grid items-center gap-10 lg:gap-14', c.image && 'lg:grid-cols-2')}>
+      <div className={cn(left && c.image && 'lg:order-2')}>
+        {head(c, st, dark)}
+        <RichText html={c.body} dark={dark} />
+        {c.buttonText && c.buttonLink && <div className={cn('mt-6 flex', flexAlign(st.align))}><LinkButton href={c.buttonLink} variant={dark ? 'gold' : 'primary'}>{c.buttonText}</LinkButton></div>}
+      </div>
+      {c.image && <Img src={c.image} alt={c.imageAlt || ''} className={cn('aspect-[4/3] w-full rounded-2xl object-cover shadow-lift', left && 'lg:order-1')} />}
+    </div>
+  );
+}
+
+function Cards({ content: c, style: st }) {
+  const dark = styleInfo(st).dark;
+  const cols = { 2: 'md:grid-cols-2', 3: 'md:grid-cols-2 lg:grid-cols-3', 4: 'sm:grid-cols-2 lg:grid-cols-4' }[c.columns] || 'md:grid-cols-3';
+  return (
+    <>
+      {head(c, st, dark)}
+      <div className={cn('grid gap-5 text-left', cols)}>
+        {(c.items || []).map((it, i) => {
+          const body = (
+            <>
+              {it.image && <Img src={it.image} thumb alt="" className="mb-4 aspect-[16/10] w-full rounded-xl object-cover" />}
+              {it.icon && <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-xl bg-gold-100 text-2xl" aria-hidden>{it.icon}</div>}
+              {it.title && <h3 className="text-lg font-bold text-navy-900">{it.title}</h3>}
+              {it.text && <p className="mt-2 whitespace-pre-line text-slate-600">{it.text}</p>}
+            </>
+          );
+          const cls = 'card block h-full p-6 text-slate-700';
+          return it.link
+            ? <Link key={i} href={safeUrl(it.link)} className={cn(cls, 'card-hover')}>{body}</Link>
+            : <div key={i} className={cls}>{body}</div>;
+        })}
+      </div>
+    </>
+  );
+}
+
+function Banner({ content: c, style: st }) {
+  const h = { sm: 'min-h-[200px]', md: 'min-h-[320px]', lg: 'min-h-[460px]' }[c.height] || 'min-h-[320px]';
+  return (
+    <div className={cn('relative flex items-center overflow-hidden rounded-2xl', h)}>
+      {c.image ? <Img src={c.image} alt="" className="absolute inset-0 h-full w-full object-cover" /> : <div className="absolute inset-0 bg-gradient-to-br from-navy-700 to-navy-900" />}
+      <div className="absolute inset-0 bg-navy-950/55" />
+      <div className={cn('relative w-full p-8 text-white md:p-14', ALIGN[st.align])}>
+        {head(c, st, true)}
+        {c.buttonText && c.buttonLink && <div className={cn('flex', flexAlign(st.align))}><LinkButton href={c.buttonLink} variant="gold">{c.buttonText}</LinkButton></div>}
+      </div>
+    </div>
+  );
+}
+
+function ImageGallerySection({ content: c, style: st }) {
+  const items = (c.images || []).map((url) => ({ url }));
+  return <>{head(c, st, styleInfo(st).dark)}{items.length ? <GalleryGrid items={items} columns={Number(c.columns) || 3} /> : <p className="text-slate-500">Add images to this gallery.</p>}</>;
+}
+
+function Buttons({ content: c, style: st }) {
+  return (
+    <div className={cn('flex flex-wrap gap-3', flexAlign(st.align))}>
+      {(c.items || []).map((b, i) => <LinkButton key={i} href={b.link} variant={b.variant === 'gold' ? 'gold' : b.variant === 'outline' ? 'outline' : 'primary'}>{b.text}</LinkButton>)}
+    </div>
+  );
+}
+
+function Video({ content: c, style: st }) {
+  const embed = videoEmbed(c.url);
+  return (
+    <>
+      {head(c, st, styleInfo(st).dark)}
+      {embed
+        ? <div className="mx-auto aspect-video max-w-4xl overflow-hidden rounded-2xl shadow-lift"><iframe src={embed} title={c.title || 'Video'} className="h-full w-full" loading="lazy" allow="encrypted-media; picture-in-picture" allowFullScreen referrerPolicy="strict-origin-when-cross-origin" /></div>
+        : <p className="text-slate-500">Paste a YouTube or Vimeo link to show the video.</p>}
+    </>
+  );
+}
+
+const Spacer = ({ content: c }) => <div className={{ sm: 'h-4', md: 'h-12', lg: 'h-24' }[c.size] || 'h-12'} aria-hidden />;
+
+export const SECTION_COMPONENTS = {
+  hero: Hero, noticesEvents: NoticesEvents, quickLinks: QuickLinks, welcome: Welcome, messages: Messages, stats: Stats, notices: Notices, events: Events, news: News,
+  galleryFeatured: GalleryFeatured, toppers: Toppers, teachers: Teachers, calendar: Calendar, facebook: Facebook,
+  admissionCta: AdmissionCta, contactMap: ContactMap,
+  heading: Heading, richText: RichTextSection, imageText: ImageText, cards: Cards, banner: Banner,
+  imageGallery: ImageGallerySection, buttons: Buttons, video: Video, spacer: Spacer,
+};
+
+// Hero is full-bleed, so it skips the padded container.
+export function RenderSection({ section, data, settings }) {
+  const Comp = SECTION_COMPONENTS[section.type];
+  if (!Comp) return null;
+  const props = { content: section.content || {}, style: section.style || {}, data: data || {}, settings };
+  if (section.type === 'hero') return <Comp {...props} />;
+  return <SectionWrap section={section} id={section.id}><Comp {...props} /></SectionWrap>;
+}
+
+export { thumbOf };

@@ -1,0 +1,152 @@
+// Read-side data layer for the public website (server only). Everything returned is plain JSON.
+import {
+  WebsiteSettings, SEOSettings, Page, Banner, Notice, Event, News, GalleryAlbum, GalleryImage,
+  Topper, Teacher, CalendarEvent, ChairmanMessage, PrincipalMessage, ChangeRequest,
+} from '@/models/index.js';
+import { connectDB } from './db.js';
+import { plain, SETTINGS_DEFAULTS } from './content.js';
+import { escapeRegex } from './text.js';
+
+const TZ = process.env.SITE_TZ || 'Asia/Kolkata';
+
+// "today" as UTC midnight of the school's local calendar date — matches how date inputs are stored.
+export function today() {
+  const ymd = new Date().toLocaleDateString('en-CA', { timeZone: TZ });
+  return new Date(ymd + 'T00:00:00.000Z');
+}
+
+export function noticeStatus(n, now = today()) {
+  return n.expiryDate && new Date(n.expiryDate) < now ? 'expired' : 'active';
+}
+
+export async function getSiteSettings() {
+  await connectDB();
+  const d = await WebsiteSettings.findOne({ key: 'main' }).lean();
+  const j = d ? JSON.parse(JSON.stringify(d)) : {};
+  return {
+    general: { ...SETTINGS_DEFAULTS.general, ...(j.general || {}) },
+    contact: { ...SETTINGS_DEFAULTS.contact, ...(j.contact || {}) },
+    social: { ...SETTINGS_DEFAULTS.social, ...(j.social || {}) },
+    nav: { items: j.nav?.items || [] },
+    footer: { ...SETTINGS_DEFAULTS.footer, ...(j.footer || {}) },
+  };
+}
+
+export async function getSeo() {
+  await connectDB();
+  const d = await SEOSettings.findOne({ key: 'main' }).lean();
+  return { titleTemplate: '%s', defaultTitle: '', defaultDescription: '', keywords: '', ogImage: '', googleVerification: '', robotsIndex: true, overrides: [], ...(d ? JSON.parse(JSON.stringify(d)) : {}) };
+}
+
+/**
+ * mode: 'live' | 'draft' | 'cr:<id>' (a pending approval request). Draft/CR modes must only be
+ * requested after the caller has verified the visitor is a signed-in admin.
+ */
+export async function getPageForRender(slug, mode = 'live') {
+  await connectDB();
+  const page = await Page.findOne({ slug }).lean();
+  if (!page) return null;
+  const p = plain(page);
+  let sections = p.sections;
+  let title = p.title;
+  let seo = p.seo || {};
+  let state = { hasDraft: !!p.draft?.exists, savedAt: p.draft?.savedAt || null, savedByName: p.draft?.savedByName || '', pendingRequest: p.draft?.pendingRequest || null, lastRejection: p.draft?.lastRejection || '' };
+
+  if (mode === 'draft' && p.draft?.exists) {
+    sections = p.draft.sections || [];
+    title = p.draft.title || title;
+    seo = p.draft.seo || seo;
+  } else if (mode.startsWith('cr:')) {
+    const cr = await ChangeRequest.findOne({ _id: mode.slice(3), resource: 'pages', docId: slug }).lean();
+    if (cr?.data) { sections = cr.data.sections || []; title = cr.data.title || title; seo = cr.data.seo || seo; }
+  } else if (mode === 'live' && !p.published) {
+    return { ...p, hidden: true, sections: [], title, seo, state };
+  }
+  return { id: p.id, slug: p.slug, title, seo, sections, published: p.published, system: p.system, state };
+}
+
+const published = { published: true };
+
+export async function getBanners() {
+  return plain2(await Banner.find({ active: true, placement: 'home' }).sort({ order: 1, createdAt: -1 }).lean());
+}
+
+export async function getMessages() {
+  const [chairman, principal] = await Promise.all([
+    ChairmanMessage.findOne(published).sort({ updatedAt: -1 }).lean(),
+    PrincipalMessage.findOne(published).sort({ updatedAt: -1 }).lean(),
+  ]);
+  return { chairman: chairman ? plain(chairman) : null, principal: principal ? plain(principal) : null };
+}
+
+function activeNoticeFilter(now = today()) {
+  return { ...published, publishDate: { $lte: new Date(now.getTime() + 86400000 - 1) } };
+}
+
+export async function getHomeNotices(limit = 12) {
+  const now = today();
+  const rows = await Notice.find({ ...activeNoticeFilter(now), $or: [{ expiryDate: null }, { expiryDate: { $exists: false } }, { expiryDate: { $gte: now } }] })
+    .select('-description').sort({ pinned: -1, important: -1, publishDate: -1 }).limit(limit).lean();
+  return plain2(rows).map((n) => ({ ...n, status: 'active' }));
+}
+
+export async function getUpcomingEvents(limit = 9) {
+  const now = today();
+  const up = await Event.find({ ...published, $or: [{ date: { $gte: now } }, { endDate: { $gte: now } }] }).select('-description -photos').sort({ date: 1 }).limit(limit).lean();
+  if (up.length) return plain2(up);
+  // Nothing upcoming — show the most recent past events instead of an empty block.
+  return plain2(await Event.find(published).select('-description -photos').sort({ date: -1 }).limit(Math.min(limit, 3)).lean()).map((e) => ({ ...e, past: true }));
+}
+
+export async function getLatestNews(limit = 9) {
+  return plain2(await News.find(published).select('-content').sort({ date: -1 }).limit(limit).lean());
+}
+
+export async function getFeaturedGallery(limit = 12) {
+  let albums = await GalleryAlbum.find({ ...published, featured: true }).select('_id title slug').lean();
+  if (!albums.length) albums = await GalleryAlbum.find(published).sort({ eventDate: -1 }).limit(4).select('_id title slug').lean();
+  const map = Object.fromEntries(albums.map((a) => [String(a._id), a]));
+  const imgs = await GalleryImage.find({ album: { $in: albums.map((a) => a._id) }, type: 'image' }).sort({ createdAt: -1 }).limit(limit).lean();
+  return plain2(imgs).map((i) => ({ ...i, albumTitle: map[i.album]?.title, albumSlug: map[i.album]?.slug }));
+}
+
+export async function getFeaturedToppers(limit = 12) {
+  return plain2(await Topper.find({ ...published, featured: true }).sort({ academicYear: -1, rank: 1 }).limit(limit).lean());
+}
+
+export async function getFeaturedTeachers(limit = 12) {
+  let rows = await Teacher.find({ ...published, featured: true }).select('-bio').sort({ order: 1 }).limit(limit).lean();
+  if (!rows.length) rows = await Teacher.find(published).select('-bio').sort({ order: 1 }).limit(limit).lean();
+  return plain2(rows);
+}
+
+export async function getUpcomingCalendar(limit = 12) {
+  const now = today();
+  return plain2(await CalendarEvent.find({ ...published, $or: [{ startDate: { $gte: now } }, { endDate: { $gte: now } }] }).sort({ startDate: 1 }).limit(limit).lean());
+}
+
+const LOADERS = {
+  banners: getBanners, messages: getMessages, notices: getHomeNotices, events: getUpcomingEvents, news: getLatestNews,
+  gallery: getFeaturedGallery, toppers: getFeaturedToppers, teachers: getFeaturedTeachers, calendar: getUpcomingCalendar,
+};
+
+export const DYNAMIC_KEYS = Object.keys(LOADERS);
+
+export async function getDynamicData(keys = []) {
+  await connectDB();
+  const wanted = [...new Set(keys)].filter((k) => LOADERS[k]);
+  const vals = await Promise.all(wanted.map((k) => LOADERS[k]()));
+  return Object.fromEntries(wanted.map((k, i) => [k, vals[i]]));
+}
+
+export function plain2(rows) {
+  return rows.map((r) => plain(r));
+}
+
+// -------- listing helpers used by public module pages ------------------------------------------
+export function pageParams(sp, size = 12) {
+  const page = Math.max(1, parseInt(sp?.page || '1', 10) || 1);
+  return { page, size, skip: (page - 1) * size };
+}
+
+export { escapeRegex };

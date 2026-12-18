@@ -1,0 +1,57 @@
+# School CMS – dynamic school website with admin panel and on-page editing
+
+Next.js 14 (App Router) · blue & green theme · MongoDB (Mongoose) · Tailwind CSS · JWT cookie auth.
+Every page, notice, photo, menu item and setting is stored in the database and editable without redeploying.
+
+## What's included
+- **Public site:** homepage (hero slider, welcome, Chairman/Principal, stats, notices, academic calendar, events, news, gallery, toppers, teachers, Facebook feed, admission CTA, contact + map), About, messages, notices (search, archive, PDF), gallery (albums, lightbox, video), admission enquiry (reference number, e-mail, status tracking), teachers, staff, mandatory documents (14 categories), toppers, events, academic calendar (+ `.ics` feed), contact, global search, WhatsApp button, cookie notice, privacy / terms, sitemap and robots.
+- **Edit Website mode:** sign in, open any page with `?edit=1` (or "Edit website visually" in the admin sidebar). Click any section to edit it in a side panel; drag to reorder; hide/show, duplicate, delete, add new sections; change background, alignment and spacing; preview desktop / tablet / mobile; Save draft → Publish.
+- **Admin panel (`/admin`):** dashboard, pages, banners, Chairman/Principal, notices, gallery (multi-upload, video links, covers), events, calendar, news, toppers, teachers, staff, documents, admission and contact inboxes (status, remarks, CSV export), navigation, footer, SEO, Facebook, users and roles, backup/restore, activity log.
+- **Approval workflow:** Content Editors' changes become *pending requests*; an Administrator reviews a before/after view and approves or rejects. Administrators and Super Admins publish directly.
+- **Version history:** every published change is stored; restore an earlier version from *Version history*.
+- **Roles:** Super Admin, Administrator, Content Editor, Admission Manager (permissions editable per role under *Users & roles*).
+
+## Theme
+Brand colours are set in `tailwind.config.cjs`. The colour scales are still *named* `navy` (= brand blue) and `gold` (= brand green) so existing components recolour in one place; change the hex values there to re-theme the whole site. The homepage puts the **Notice board + Upcoming events** block directly under the banner, followed by quick-link tiles. An already-seeded site keeps its old order: in Edit Website mode use *Add section → Notice board + Upcoming events* and drag it up.
+
+## Requirements
+Node 20+, MongoDB 6+ (local, Docker or Atlas).
+
+## Quick start
+```bash
+cp .env.example .env.local        # set MONGODB_URI, JWT_SECRET (32+ random chars), SITE_URL
+npm install
+npm run seed                      # demo content + first Super Admin; the password is printed ONCE
+npm run dev                       # http://localhost:3000   admin: /admin/login
+```
+`npm run seed` refuses to run on a database that already has users (`-- --reset` wipes everything – fresh installs only). Set `SEED_ADMIN_EMAIL` / `SEED_ADMIN_PASSWORD` to choose the first login; otherwise the email is `admin@example.com` and the password is random. You must change the password at first sign-in. Add or reset users later with `npm run create-admin -- --email you@school.org --name "Name" --role admin`.
+
+The demo images in `public/demo/` are placeholders; replace them from the admin panel with real photographs, and replace the demo text (names, address, phone, legal pages).
+
+## Production
+Docker: `cp .env.example .env` (set JWT_SECRET, SITE_URL, SMTP…) → `docker compose up -d --build` → `docker compose run --rm app npm run seed`.
+Without Docker: `npm ci && npm run build`, then `pm2 start ecosystem.config.cjs`. Put nginx in front (`deploy/nginx.conf`) and add HTTPS with certbot. Production refuses to start with a weak `JWT_SECRET`. Keep MongoDB private (bind to localhost or an internal network, enable auth).
+
+## Configuration (`.env`)
+| Variable | Purpose |
+|---|---|
+| `MONGODB_URI`, `JWT_SECRET`, `ENCRYPTION_KEY`, `SITE_URL` | core; ENCRYPTION_KEY protects the stored Facebook token |
+| `UPLOAD_DIR` | local upload folder (mount a persistent volume) |
+| `CLOUDINARY_*` | if all three are set, uploads go to Cloudinary (not tested here) |
+| `SMTP_*`, `MAIL_FROM`, `ADMIN_NOTIFY_EMAIL` | enquiry e-mails; with no SMTP host they are printed to the server log |
+| `INSECURE_COOKIES=true` | only for testing over plain HTTP |
+| `SITE_TZ` | calendar "today" (default Asia/Kolkata) |
+
+## Facebook feed
+Admin → *Facebook integration*. Enter the Page ID and a **long-lived Page access token** (needs `pages_read_engagement` and `pages_show_list`, Graph API v21). The token is encrypted in the database and used only on the server; it is never sent to the browser. If the token is missing or expired, visitors see Facebook's official Page plugin instead, and the admin screen shows the error. Use *Test connection* after saving.
+
+## Backups
+- *Admin → Backup & restore* downloads a full JSON export; restoring takes a safety backup first and needs you to type `RESTORE`.
+- Scheduled: `0 2 * * * cd /path/to/app && npm run backup` (writes gzip files to `BACKUP_DIR`, keeps the newest 14).
+- **Uploaded files are not inside the JSON backup** – also back up `UPLOAD_DIR` (rsync / volume snapshot), and MongoDB itself (`mongodump`) if you can.
+
+## Security notes
+bcrypt (cost 12) passwords with lock-out after repeated failures; httpOnly SameSite cookies; sessions re-checked against the database on every request; role-based access on every API route; server-side validation and HTML sanitising; upload type/size checks by file signature (SVG uploads refused); same-origin checks; rate limiting (in-memory, per server process – use a shared store if you run several instances); self-hosted math CAPTCHA + honeypot on public forms; security headers; activity log of logins and edits. Behind a proxy, make sure it **overwrites** `X-Forwarded-For` (the sample nginx config does).
+
+## Tests
+`npm test` runs logic tests that need no database (sanitising, CSV, CAPTCHA, permissions, encryption).

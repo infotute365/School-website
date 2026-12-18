@@ -1,0 +1,198 @@
+// Server-side validation + sanitising driven by the same field definitions the UI uses.
+import sanitizeHtml from 'sanitize-html';
+import { isSafeUrl } from './utils.js';
+
+export class ValidationError extends Error {
+  constructor(errors) {
+    super('Validation failed');
+    this.errors = errors;
+    this.status = 422;
+  }
+}
+
+const RICH = {
+  allowedTags: ['p', 'br', 'strong', 'b', 'em', 'i', 'u', 's', 'ul', 'ol', 'li', 'h2', 'h3', 'h4', 'blockquote', 'a', 'img', 'hr',
+    'table', 'thead', 'tbody', 'tr', 'th', 'td', 'span', 'div'],
+  allowedAttributes: { a: ['href', 'target', 'rel', 'title'], img: ['src', 'alt', 'width', 'height'], '*': ['style'] },
+  allowedStyles: { '*': { 'text-align': [/^(left|right|center|justify)$/] } },
+  allowedSchemes: ['http', 'https', 'mailto', 'tel'],
+  allowedSchemesByTag: { img: ['http', 'https'] },
+  allowProtocolRelative: false,
+  transformTags: {
+    a: (tag, attribs) => ({
+      tagName: 'a',
+      attribs: { ...attribs, ...(attribs.target === '_blank' ? { rel: 'noopener noreferrer' } : {}) },
+    }),
+  },
+};
+
+export function cleanRich(html) {
+  return sanitizeHtml(String(html || '').slice(0, 200000), RICH);
+}
+
+const FILE_RE = /^(\/api\/files\/[A-Za-z0-9._\-/]+|\/demo\/[A-Za-z0-9._\-/]+|https?:\/\/[^\s"'<>]+)$/;
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+const TEL_RE = /^[0-9+()\-\s]{6,20}$/;
+const COLOR_RE = /^#[0-9a-fA-F]{6}$/;
+const OID_RE = /^[a-f0-9]{24}$/i;
+
+function optionValues(opts = []) {
+  return opts.map((o) => (Array.isArray(o) ? o[0] : o));
+}
+
+function isEmpty(v) {
+  return v === undefined || v === null || v === '' || (Array.isArray(v) && v.length === 0);
+}
+
+function cleanValue(f, v, path, errors) {
+  const label = f.label || f.name;
+  const req = (msg) => errors.push({ path, message: msg || `${label} is required` });
+
+  switch (f.type) {
+    case 'manage':
+      return undefined;
+    case 'checkbox':
+      return v === true || v === 'true' || v === 'on' || v === 1;
+    case 'number': {
+      if (isEmpty(v)) { if (f.required) req(); return null; }
+      let n = Number(v);
+      if (!Number.isFinite(n)) { errors.push({ path, message: `${label} must be a number` }); return null; }
+      if (f.min !== undefined && n < f.min) n = f.min;
+      if (f.max !== undefined && n > f.max) n = f.max;
+      return n;
+    }
+    case 'date':
+    case 'datetime': {
+      if (isEmpty(v)) { if (f.required) req(); return null; }
+      const d = new Date(v);
+      if (isNaN(d)) { errors.push({ path, message: `${label} is not a valid date` }); return null; }
+      return d;
+    }
+    case 'select': {
+      if (isEmpty(v)) { if (f.required) req(); return ''; }
+      if (!optionValues(f.options).includes(String(v))) { errors.push({ path, message: `${label} has an invalid value` }); return ''; }
+      return String(v);
+    }
+    case 'richtext': {
+      const s = cleanRich(v);
+      if (f.required && !s.replace(/<[^>]*>/g, '').trim()) req();
+      return s;
+    }
+    case 'image':
+    case 'file': {
+      const s = String(v ?? '').trim();
+      if (!s) { if (f.required) req(); return ''; }
+      if (!FILE_RE.test(s)) { errors.push({ path, message: `${label} must be an uploaded file or a web link` }); return ''; }
+      return s;
+    }
+    case 'images': {
+      const arr = Array.isArray(v) ? v : [];
+      return arr.map((x) => String(x || '').trim()).filter((x) => FILE_RE.test(x)).slice(0, 200);
+    }
+    case 'url': {
+      const s = String(v ?? '').trim().slice(0, 600);
+      if (!s) { if (f.required) req(); return ''; }
+      if (!isSafeUrl(s)) { errors.push({ path, message: `${label} must start with http://, https://, / , mailto: or tel:` }); return ''; }
+      return s;
+    }
+    case 'email': {
+      const s = String(v ?? '').trim().toLowerCase();
+      if (!s) { if (f.required) req(); return ''; }
+      if (!EMAIL_RE.test(s)) { errors.push({ path, message: `${label} is not a valid email address` }); return ''; }
+      return s.slice(0, 200);
+    }
+    case 'tel': {
+      const s = String(v ?? '').trim();
+      if (!s) { if (f.required) req(); return ''; }
+      if (!TEL_RE.test(s)) { errors.push({ path, message: `${label} is not a valid phone number` }); return ''; }
+      return s;
+    }
+    case 'color': {
+      const s = String(v ?? '').trim();
+      return COLOR_RE.test(s) ? s : '';
+    }
+    case 'relation': {
+      const s = String(v ?? '');
+      if (!s) { if (f.required) req(); return null; }
+      if (!OID_RE.test(s)) { errors.push({ path, message: `${label} is invalid` }); return null; }
+      return s;
+    }
+    case 'tags': {
+      const arr = Array.isArray(v) ? v : String(v || '').split(',');
+      return arr.map((x) => String(x).trim().slice(0, 40)).filter(Boolean).slice(0, 30);
+    }
+    case 'list': {
+      const arr = Array.isArray(v) ? v.slice(0, f.maxItems || 100) : [];
+      if (f.required && arr.length === 0) req();
+      return arr.map((item, i) => {
+        const r = sanitizeFields(f.of, item || {}, `${path}[${i}]`);
+        errors.push(...r.errors);
+        return r.data;
+      });
+    }
+    case 'secret':
+      return typeof v === 'string' ? v.trim().slice(0, 2000) : '';
+    case 'textarea':
+    case 'text':
+    default: {
+      const max = f.max || (f.type === 'textarea' ? 5000 : 300);
+      const s = String(v ?? '').replace(/\u0000/g, '').trim().slice(0, max);
+      if (!s && f.required) req();
+      return s;
+    }
+  }
+}
+
+// Returns { data, errors }. Only keys present in `input` are validated when partial=true.
+export function sanitizeFields(fields, input, basePath = '', { partial = false } = {}) {
+  const errors = [];
+  const data = {};
+  const src = input && typeof input === 'object' ? input : {};
+  for (const f of fields) {
+    if (f.type === 'manage') continue;
+    if (partial && !(f.name in src)) continue;
+    const path = basePath ? `${basePath}.${f.name}` : f.name;
+    const val = cleanValue(f, src[f.name], path, errors);
+    if (val !== undefined) data[f.name] = val;
+  }
+  return { data, errors };
+}
+
+export function validateOrThrow(fields, input, opts) {
+  const { data, errors } = sanitizeFields(fields, input, '', opts);
+  if (errors.length) throw new ValidationError(errors);
+  return data;
+}
+
+// --- page-builder sections ----------------------------------------------------------------------
+import { SECTION_TYPES, STYLE_FIELDS, DEFAULT_STYLE } from './sections.js';
+
+export function sanitizeSections(sections) {
+  if (!Array.isArray(sections)) throw new ValidationError([{ path: 'sections', message: 'Sections must be a list' }]);
+  if (sections.length > 80) throw new ValidationError([{ path: 'sections', message: 'Too many sections on one page (max 80)' }]);
+  const errors = [];
+  const out = [];
+  const seen = new Set();
+  sections.forEach((s, i) => {
+    const def = SECTION_TYPES[s?.type];
+    if (!def) { errors.push({ path: `sections[${i}]`, message: `Unknown section type “${s?.type}”` }); return; }
+    const c = sanitizeFields(def.fields, s.content || {}, `sections[${i}].content`);
+    const st = sanitizeFields(STYLE_FIELDS, { ...DEFAULT_STYLE, ...(s.style || {}) }, `sections[${i}].style`);
+    errors.push(...c.errors.map((e) => ({ ...e, message: `${def.label}: ${e.message}` })), ...st.errors);
+    let id = String(s.id || '').replace(/[^A-Za-z0-9_-]/g, '').slice(0, 40);
+    if (!id || seen.has(id)) id = 'sec_' + Math.random().toString(36).slice(2, 10);
+    seen.add(id);
+    out.push({ id, type: s.type, visible: s.visible !== false, content: c.data, style: st.data });
+  });
+  if (errors.length) throw new ValidationError(errors);
+  return out;
+}
+
+export function sanitizeSeo(seo = {}) {
+  const f = [
+    { name: 'title', type: 'text', max: 120, label: 'SEO title' },
+    { name: 'description', type: 'textarea', max: 200, label: 'SEO description' },
+    { name: 'ogImage', type: 'image', label: 'Share image' },
+  ];
+  return validateOrThrow(f, seo || {});
+}
