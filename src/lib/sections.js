@@ -44,10 +44,10 @@ export const SECTION_TYPES = {
     defaults: { eyebrow: 'Welcome', title: 'Welcome to Our School', subtitle: '', body: '<p>Write a warm welcome for parents and students here.</p>', image: '', imageSide: 'right', buttonText: 'Read more', buttonLink: '/about' },
   },
   messages: {
-    label: 'Chairman & Principal messages', group: 'Home sections', dynamic: ['messages'],
-    help: 'Photo, name and message text are edited on the Chairman / Principal message pages.',
-    fields: [...sectionHead, { name: 'showChairman', label: 'Show Chairman', type: 'checkbox' }, { name: 'showPrincipal', label: 'Show Principal', type: 'checkbox' }],
-    defaults: { eyebrow: 'From the desk', title: 'Leadership Messages', subtitle: '', showChairman: true, showPrincipal: true },
+    label: 'Leadership messages', group: 'Home sections', dynamic: ['messages'],
+    help: 'Leaders are added, edited and ordered under Leadership messages in the admin panel (use “Show on the homepage” per leader).',
+    fields: [...sectionHead, { name: 'limit', label: 'Maximum leaders to show', type: 'number', min: 1, max: 12 }],
+    defaults: { eyebrow: 'From the desk', title: 'Leadership Messages', subtitle: '', limit: 6 },
     style: { bg: 'soft' },
   },
   stats: {

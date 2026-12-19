@@ -15,7 +15,7 @@ const NAV = [
   ] },
   { group: 'Content', items: [
     { href: '/admin/r/banners', label: 'Banners / sliders', icon: '🖼️', perm: 'banners' },
-    { href: '/admin/messages', label: 'Chairman & Principal', icon: '💬', perm: 'messages' },
+    { href: '/admin/r/leaders', label: 'Leadership messages', icon: '💬', perm: 'messages' },
     { href: '/admin/r/notices', label: 'Notice board', icon: '📌', perm: 'notices' },
     { href: '/admin/r/events', label: 'Events', icon: '🗓️', perm: 'events' },
     { href: '/admin/r/calendar', label: 'Academic calendar', icon: '📅', perm: 'calendar' },

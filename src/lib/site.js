@@ -1,7 +1,7 @@
 // Read-side data layer for the public website (server only). Everything returned is plain JSON.
 import {
   WebsiteSettings, SEOSettings, Page, Banner, Notice, Event, News, GalleryAlbum, GalleryImage,
-  Topper, Teacher, CalendarEvent, ChairmanMessage, PrincipalMessage, ChangeRequest,
+  Topper, Teacher, CalendarEvent, Leader, ChangeRequest,
 } from '@/models/index.js';
 import { connectDB } from './db.js';
 import { excerpt, stripHtml } from './utils.js';
@@ -72,12 +72,19 @@ export async function getBanners() {
   return plain2(await Banner.find({ active: true, placement: 'home' }).sort({ order: 1, createdAt: -1 }).lean());
 }
 
-export async function getMessages() {
-  const [chairman, principal] = await Promise.all([
-    ChairmanMessage.findOne(published).sort({ updatedAt: -1 }).lean(),
-    PrincipalMessage.findOne(published).sort({ updatedAt: -1 }).lean(),
-  ]);
-  return { chairman: chairman ? plain(chairman) : null, principal: principal ? plain(principal) : null };
+// Published leadership messages in display order (used by the homepage section, /leadership and the message pages)
+export async function getLeaders({ homeOnly = false } = {}) {
+  const rows = await Leader.find({ ...published, ...(homeOnly ? { showOnHome: { $ne: false } } : {}) }).sort({ order: 1, createdAt: 1 }).lean();
+  return plain2(rows);
+}
+export const getMessages = () => getLeaders({ homeOnly: true });
+
+// /chairman-message and /principal-message stay valid: match by slug, else by designation
+export async function getLeaderByKey(key) {
+  const direct = await Leader.findOne({ ...published, slug: key }).lean();
+  if (direct) return plain(direct);
+  const alt = await Leader.findOne({ ...published, designation: { $regex: `^${escapeRegex(key)}$`, $options: 'i' } }).sort({ order: 1 }).lean();
+  return alt ? plain(alt) : null;
 }
 
 function activeNoticeFilter(now = today()) {

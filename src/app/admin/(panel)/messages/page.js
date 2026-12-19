@@ -1,3 +1,3 @@
-import { MessagesPage } from '@/components/admin/Wrappers.jsx';
-export const metadata = { title: 'Messages' };
-export default function Page() { return <MessagesPage />; }
+import { redirect } from 'next/navigation';
+// Old bookmark → the dynamic Leadership messages list
+export default function Page() { redirect('/admin/r/leaders'); }

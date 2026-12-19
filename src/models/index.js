@@ -202,6 +202,20 @@ const messageSchema = () => new Schema({
 export const ChairmanMessage = define('ChairmanMessage', messageSchema());
 export const PrincipalMessage = define('PrincipalMessage', messageSchema());
 
+export const Leader = define('Leader', new Schema({
+  name: { type: String, required: true, trim: true },
+  slug: { type: String, unique: true, sparse: true },
+  designation: { type: String, trim: true },
+  qualification: String,
+  photo: String,
+  quote: String,
+  message: { type: String, required: true },
+  showOnHome: { type: Boolean, default: true },
+  order: { type: Number, default: 0 },
+  published: pub,
+  updatedBy: { type: ObjectId, ref: 'AdminUser' },
+}, T));
+
 export const MandatoryDocument = define('MandatoryDocument', new Schema({
   category: { type: String, required: true, index: true },
   title: { type: String, required: true, trim: true },
@@ -289,7 +303,7 @@ export const Counter = define('Counter', new Schema({ key: { type: String, uniqu
 // ---------------------------------------------------------------- registry (resource key → model)
 export const MODELS = {
   banners: Banner, notices: Notice, albums: GalleryAlbum, teachers: Teacher, staff: Staff,
-  chairman: ChairmanMessage, principal: PrincipalMessage, documents: MandatoryDocument,
+  leaders: Leader, documents: MandatoryDocument,
   toppers: Topper, events: Event, news: News, calendar: CalendarEvent,
   pages: Page, enquiries: AdmissionEnquiry, contact_enquiries: ContactEnquiry,
 };

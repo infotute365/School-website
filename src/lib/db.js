@@ -16,6 +16,10 @@ export async function connectDB() {
       });
   }
   g.__mongo.conn = await g.__mongo.promise;
+  if (!g.__leadersChecked) {
+    g.__leadersChecked = true;
+    try { await (await import('./leaders.js')).migrateLegacyLeaders(); } catch (e) { g.__leadersChecked = false; console.error('[leaders] migration skipped:', e.message); }
+  }
   return g.__mongo.conn;
 }
 

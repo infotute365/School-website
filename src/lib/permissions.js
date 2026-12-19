@@ -2,7 +2,7 @@
 export const MODULES = [
   { key: 'pages', label: 'Pages & front-end editing' },
   { key: 'banners', label: 'Banners / sliders' },
-  { key: 'messages', label: 'Chairman & Principal messages' },
+  { key: 'messages', label: 'Leadership messages (Chairman, Principal, …)' },
   { key: 'notices', label: 'Notice board' },
   { key: 'gallery', label: 'Gallery' },
   { key: 'events', label: 'Events' },

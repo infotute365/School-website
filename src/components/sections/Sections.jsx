@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { Container, SectionHeading, LinkButton, Img, Avatar, RichText, Badge, DateBadge, TYPE_TONE, TYPE_LABEL } from '@/components/ui.jsx';
 import { GalleryGrid } from '@/components/site/GalleryGrid.jsx';
-import { cn, excerpt, fmtDate, safeUrl, videoEmbed, thumbOf } from '@/lib/utils.js';
+import { cn, excerpt, stripHtml, fmtDate, safeUrl, videoEmbed, thumbOf } from '@/lib/utils.js';
 
 // ------------------------------------------------------------------ wrapper & style helpers
 function isDarkHex(hex = '#ffffff') {
@@ -168,23 +168,19 @@ function Welcome({ content: c, style: st }) {
 }
 
 function Messages({ content: c, style: st, data }) {
-  const m = data.messages || {};
-  const items = [c.showChairman !== false && m.chairman && { ...m.chairman, href: '/chairman-message', role: 'Chairman' }, c.showPrincipal !== false && m.principal && { ...m.principal, href: '/principal-message', role: 'Principal' }].filter(Boolean);
+  const items = (Array.isArray(data.messages) ? data.messages : []).slice(0, c.limit || 6);
   return (
     <>
       {head(c, st, false)}
       {!items.length && <p className="text-slate-500">Messages will appear here once they are published.</p>}
-      <div className="grid gap-6 md:grid-cols-2">
+      <div className={cn('grid gap-6 text-left', items.length === 1 ? 'mx-auto max-w-2xl' : items.length === 3 ? 'md:grid-cols-3' : 'md:grid-cols-2')}>
         {items.map((it) => (
-          <article key={it.href} className="card card-hover flex gap-5 p-6 text-left">
-            <Avatar src={it.photo} name={it.name} className="h-28 w-24 shrink-0 sm:h-36 sm:w-28" />
-            <div className="min-w-0">
-              <p className="text-xs font-bold uppercase tracking-widest text-gold-600">{it.role}’s message</p>
-              <h3 className="mt-1 text-xl font-bold text-navy-900">{it.name}</h3>
-              {it.designation && <p className="text-sm text-slate-500">{it.designation}</p>}
-              <p className="mt-3 text-slate-600">{excerpt(it.message, 230)}</p>
-              <Link href={it.href} className="link mt-3 inline-block text-sm font-semibold">Read full message →</Link>
-            </div>
+          <article key={it.id} className="card card-hover flex h-full flex-col items-center p-6 text-center">
+            <Avatar src={it.photo} name={it.name} rounded="rounded-full" className="h-28 w-28 shrink-0 shadow-card ring-2 ring-gold-400" />
+            <p className="mt-4 text-xs font-bold uppercase tracking-widest text-gold-600">{it.designation}</p>
+            <h3 className="mt-1 text-xl font-bold text-navy-900">{it.name}</h3>
+            <p className="mt-3 flex-1 text-slate-600">{it.quote ? `“${it.quote}”` : excerpt(stripHtml(it.message), 200)}</p>
+            <Link href={`/leadership/${it.slug}`} className="link mt-4 inline-block text-sm font-semibold">Read full message →</Link>
           </article>
         ))}
       </div>
