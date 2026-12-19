@@ -73,10 +73,10 @@ function Detail({ kind, id, statuses, onClose, onChanged }) {
   );
 }
 
-function InboxInner({ kind }) {
+function InboxInner({ kind, initialStatus }) {
   const isEnq = kind === 'enquiries';
   const statuses = isEnq ? ENQUIRY_STATUSES : CONTACT_STATUSES;
-  const [f, setF] = useState({ q: '', status: '', class: '', from: '', to: '' });
+  const [f, setF] = useState({ q: '', status: initialStatus || '', class: '', from: '', to: '' });
   const [page, setPage] = useState(1);
   const [open, setOpen] = useState(null);
   const sp = new URLSearchParams({ page: String(page) });
@@ -140,6 +140,6 @@ function InboxInner({ kind }) {
   );
 }
 
-export default function Inbox({ kind }) {
-  return <Guard perm={kind}><InboxInner kind={kind} /></Guard>;
+export default function Inbox({ kind, initialStatus }) {
+  return <Guard perm={kind}><InboxInner kind={kind} initialStatus={initialStatus} /></Guard>;
 }

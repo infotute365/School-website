@@ -3,7 +3,7 @@ import { useState } from 'react';
 import Link from 'next/link';
 import { api, errorMap } from '@/lib/client.js';
 import { RESOURCES, SPECIAL, resourceLabel } from '@/lib/resources.js';
-import { MODULES, FLAGS, can } from '@/lib/permissions.js';
+import { MODULES, FLAGS, can, canAny } from '@/lib/permissions.js';
 import { fmtDate, fmtDateTime, thumbOf, stripHtml, cn } from '@/lib/utils.js';
 import { Badge } from '@/components/ui.jsx';
 import { useMe, useToast } from '@/components/Toast.jsx';
@@ -11,7 +11,8 @@ import { useFetch, PageTitle, Card, ErrorBox } from './bits.jsx';
 
 // ------------------------------------------------------------------ dashboard
 const STAT_DEFS = [
-  ['enquiries', 'Admission enquiries', '/admin/inbox/enquiries', 'enquiries'], ['newEnquiries', 'New enquiries', '/admin/inbox/enquiries?status=new', 'enquiries'],
+  ['enquiries', 'Admission enquiries', '/admin/inbox/enquiries', 'enquiries'], ['contactTotal', 'Contact messages', '/admin/inbox/contact_enquiries', 'contact_enquiries'],
+  ['newEnquiries', 'New enquiries', null, ['enquiries', 'contact_enquiries']],
   ['notices', 'Published notices', '/admin/r/notices', 'notices'], ['events', 'Upcoming events', '/admin/r/events', 'events'],
   ['teachers', 'Teachers', '/admin/r/teachers', 'teachers'], ['staff', 'Staff', '/admin/r/staff', 'staff'],
   ['albums', 'Gallery albums', '/admin/r/albums', 'gallery'], ['calendar', 'Upcoming calendar entries', '/admin/r/calendar', 'calendar'],
@@ -32,11 +33,16 @@ export function Dashboard() {
       {loading && <p className="text-slate-500">Loading…</p>}
       {s && (
         <div className="grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-5">
-          {STAT_DEFS.filter(([, , , perm]) => !perm || can(me, perm)).map(([k, label, href]) => (
+          {STAT_DEFS.filter(([, , , perm]) => !perm || canAny(me, [].concat(perm))).map(([k, label, href0]) => {
+            // "New enquiries" opens whichever inbox has something new (admission first)
+            const href = href0 || (s.newAdmission > 0 || !can(me, 'contact_enquiries') ? '/admin/inbox/enquiries?status=new' : '/admin/inbox/contact_enquiries?status=new');
+            return (
             <Link key={k} href={href} className={cn('rounded-2xl border bg-white p-4 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md', (k === 'pending' || k === 'newEnquiries') && s[k] > 0 ? 'border-gold-400 bg-gold-50' : 'border-slate-200')}>
               <p className="font-display text-3xl font-bold text-navy-900">{s[k]}</p><p className="mt-1 text-xs font-semibold uppercase tracking-wide text-slate-500">{label}</p>
+              {k === 'newEnquiries' && <p className="mt-1 text-xs text-slate-500">{[can(me, 'enquiries') && `${s.newAdmission} admission`, can(me, 'contact_enquiries') && `${s.newContact} contact`].filter(Boolean).join(' · ')}</p>}
             </Link>
-          ))}
+            );
+          })}
         </div>
       )}
       <div className="mt-8 grid gap-6 lg:grid-cols-2">
@@ -44,6 +50,11 @@ export function Dashboard() {
           <Card><h2 className="mb-3 font-display text-lg font-bold text-navy-900">Latest admission enquiries</h2>
             <ul className="divide-y divide-slate-100 text-sm">{data.recentEnq.map((e) => <li key={e.id} className="flex items-center justify-between gap-3 py-2"><span><b>{e.studentName}</b> <span className="text-slate-500">· {e.applyingClass}</span><br /><span className="font-mono text-xs text-slate-400">{e.ref}</span></span><Badge tone={e.status === 'new' ? 'gold' : 'slate'}>{e.status.replace('_', ' ')}</Badge></li>)}</ul>
             <Link href="/admin/inbox/enquiries" className="link mt-3 inline-block text-sm">View all →</Link></Card>
+        )}
+        {data?.recentContact?.length > 0 && (
+          <Card><h2 className="mb-3 font-display text-lg font-bold text-navy-900">Latest contact messages</h2>
+            <ul className="divide-y divide-slate-100 text-sm">{data.recentContact.map((m) => <li key={m.id} className="flex items-center justify-between gap-3 py-2"><span><b>{m.name}</b>{m.subject && <span className="text-slate-500"> · {m.subject}</span>}<br /><span className="text-xs text-slate-500">{fmtDateTime(m.createdAt)}</span></span><Badge tone={m.status === 'new' ? 'blue' : 'slate'}>{m.status}</Badge></li>)}</ul>
+            <Link href="/admin/inbox/contact_enquiries" className="link mt-3 inline-block text-sm">View all →</Link></Card>
         )}
         {data?.recent?.length > 0 && (
           <Card><h2 className="mb-3 font-display text-lg font-bold text-navy-900">Recent website updates</h2>
