@@ -245,7 +245,7 @@ function AddSectionModal({ onClose, onPick }) {
         <div key={g} className="mb-6">
           <h3 className="mb-2 text-xs font-bold uppercase tracking-wider text-slate-500">{g}</h3>
           <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
-            {Object.entries(SECTION_TYPES).filter(([, d]) => d.group === g).map(([type, d]) => (
+            {Object.entries(SECTION_TYPES).filter(([, d]) => d.group === g && !d.legacy).map(([type, d]) => (
               <button key={type} onClick={() => onPick(type)} className="flex items-center gap-3 rounded-xl border border-slate-200 p-3 text-left transition hover:border-gold-400 hover:bg-gold-50">
                 <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-navy-50 text-lg" aria-hidden>{ICON[type]}</span>
                 <span className="text-sm font-semibold text-navy-900">{d.label}</span>

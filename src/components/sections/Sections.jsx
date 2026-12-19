@@ -268,44 +268,41 @@ function Events({ content: c, style: st, data }) {
   );
 }
 
-function NoticesEvents({ content: c, data }) {
-  const notices = (data.notices || []).slice(0, c.noticeLimit || 6);
+function NewsEvents({ content: c, data }) {
+  const news = (data.news || []).slice(0, c.newsLimit || 3);
   const events = (data.events || []).slice(0, c.eventLimit || 4);
-  const both = c.showNotices !== false;
   return (
-    <div className={cn('grid gap-6 text-left', both && 'lg:grid-cols-5')}>
-      {both && <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-card lg:col-span-3" aria-labelledby="nb-h">
+    <div className="grid gap-6 text-left lg:grid-cols-5">
+      <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-card lg:col-span-3" aria-labelledby="nw-h">
         <div className="flex items-center justify-between bg-navy-800 px-5 py-3 text-white">
-          <h2 id="nb-h" className="font-display text-lg font-bold">📌 {c.noticeTitle || 'Notice Board'}</h2>
-          <Link href="/notices" className="text-sm font-semibold text-gold-300 hover:underline">View all →</Link>
+          <h2 id="nw-h" className="font-display text-lg font-bold">📰 {c.newsTitle || 'Latest News'}</h2>
+          <Link href="/news" className="text-sm font-semibold text-gold-300 hover:underline">All news →</Link>
         </div>
-        {!notices.length && <p className="p-5 text-slate-500">No active notices right now.</p>}
-        <ul className="max-h-[26rem] divide-y divide-slate-100 overflow-y-auto">
-          {notices.map((n) => (
+        {!news.length && <p className="p-5 text-slate-500">No news stories yet.</p>}
+        <ul className="divide-y divide-slate-100">
+          {news.map((n) => (
             <li key={n.id}>
-              <Link href={`/notices/${n.slug}`} className={cn('flex items-start gap-3 px-5 py-3 transition hover:bg-navy-50/70', n.important && 'bg-red-50/60')}>
-                <DateBadge date={n.publishDate} tone={n.important ? 'gold' : 'navy'} className="!h-14 !w-14" />
-                <div className="min-w-0 flex-1">
-                  <div className="mb-0.5 flex flex-wrap items-center gap-1.5">
-                    {n.pinned && <span title="Pinned" aria-label="Pinned">📌</span>}
-                    {n.important && <Badge tone="red">Important</Badge>}
-                    <Badge tone="navy">{n.category}</Badge>
-                    {n.attachment && <span className="text-xs font-semibold text-navy-700">📄 PDF</span>}
-                  </div>
-                  <p className="font-semibold leading-snug text-navy-900">{n.title}</p>
-                </div>
+              <Link href={`/news/${n.slug}`} className="group flex items-start gap-4 px-5 py-4 transition hover:bg-navy-50/70">
+                <span className="h-20 w-28 shrink-0 overflow-hidden rounded-xl bg-gradient-to-br from-navy-100 to-gold-100 sm:h-24 sm:w-36">
+                  {n.image && <Img src={n.image} thumb alt="" className="h-full w-full object-cover transition duration-500 group-hover:scale-105" />}
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="text-xs font-semibold uppercase tracking-wider text-gold-600">{fmtDate(n.date)}</span>
+                  <span className="mt-0.5 block font-bold leading-snug text-navy-900 group-hover:text-navy-600">{n.title}</span>
+                  {n.summary && <span className="mt-1 line-clamp-2 block text-sm text-slate-600">{excerpt(n.summary, 140)}</span>}
+                </span>
               </Link>
             </li>
           ))}
         </ul>
-      </section>}
-      <section className={cn('overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-card', both && 'lg:col-span-2')} aria-labelledby="ev-h">
+      </section>
+      <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-card lg:col-span-2" aria-labelledby="ev-h">
         <div className="flex items-center justify-between bg-gold-600 px-5 py-3 text-white">
           <h2 id="ev-h" className="font-display text-lg font-bold">🗓️ {c.eventTitle || 'Upcoming Events'}</h2>
           <Link href="/events" className="text-sm font-semibold text-white hover:underline">All events →</Link>
         </div>
         {!events.length && <p className="p-5 text-slate-500">No upcoming events scheduled.</p>}
-        <ul className={cn('divide-y divide-slate-100', !both && 'sm:grid sm:grid-cols-2 sm:divide-y-0')}>
+        <ul className="divide-y divide-slate-100">
           {events.map((e) => (
             <li key={e.id}>
               <Link href={`/events/${e.slug}`} className="flex items-start gap-3 px-5 py-3 transition hover:bg-gold-50/70">
@@ -641,7 +638,7 @@ function Video({ content: c, style: st }) {
 const Spacer = ({ content: c }) => <div className={{ sm: 'h-4', md: 'h-12', lg: 'h-24' }[c.size] || 'h-12'} aria-hidden />;
 
 export const SECTION_COMPONENTS = {
-  hero: Hero, noticesEvents: NoticesEvents, quickLinks: QuickLinks, welcome: Welcome, messages: Messages, stats: Stats, notices: Notices, events: Events, news: News,
+  hero: Hero, newsEvents: NewsEvents, noticesEvents: NewsEvents, quickLinks: QuickLinks, welcome: Welcome, messages: Messages, stats: Stats, notices: Notices, events: Events, news: News,
   galleryFeatured: GalleryFeatured, toppers: Toppers, teachers: Teachers, calendar: Calendar, facebook: Facebook,
   admissionCta: AdmissionCta, contactMap: ContactMap,
   heading: Heading, richText: RichTextSection, imageText: ImageText, cards: Cards, banner: Banner,

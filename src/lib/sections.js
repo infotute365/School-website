@@ -57,12 +57,12 @@ export const SECTION_TYPES = {
     defaults: { eyebrow: 'Our achievements', title: 'Numbers that speak', items: [{ value: '1500+', label: 'Students', icon: '🎓' }, { value: '90+', label: 'Teachers', icon: '👩‍🏫' }, { value: '25', label: 'Years of excellence', icon: '🏆' }, { value: '100%', label: 'Board results', icon: '📈' }] },
     style: { bg: 'navy', align: 'center' },
   },
-  noticesEvents: {
-    label: 'Notice board + Upcoming events (side by side)', group: 'Home sections', dynamic: ['notices', 'events'],
-    help: 'Notices and events are managed under Notice board and Events. Place this right below the banner so visitors see them first.',
-    fields: [{ name: 'showNotices', label: 'Show notices column (turn off if the hero already shows the Notice Board)', type: 'checkbox' }, { name: 'noticeTitle', label: 'Notice column title', type: 'text', max: 60 }, { name: 'eventTitle', label: 'Events column title', type: 'text', max: 60 },
-      { name: 'noticeLimit', label: 'How many notices', type: 'number', min: 3, max: 12 }, { name: 'eventLimit', label: 'How many events', type: 'number', min: 2, max: 8 }],
-    defaults: { showNotices: true, noticeTitle: 'Notice Board', eventTitle: 'Upcoming Events', noticeLimit: 6, eventLimit: 4 },
+  newsEvents: {
+    label: 'News + Upcoming events (side by side)', group: 'Home sections', dynamic: ['news', 'events'],
+    help: 'Stories come from News & activities and events from Events. The Notice Board is shown next to the banner slider.',
+    fields: [{ name: 'newsTitle', label: 'News column title', type: 'text', max: 60 }, { name: 'eventTitle', label: 'Events column title', type: 'text', max: 60 },
+      { name: 'newsLimit', label: 'How many news stories', type: 'number', min: 2, max: 8 }, { name: 'eventLimit', label: 'How many events', type: 'number', min: 2, max: 8 }],
+    defaults: { newsTitle: 'Latest News', eventTitle: 'Upcoming Events', newsLimit: 3, eventLimit: 4 },
     style: { bg: 'soft', paddingY: 'sm' },
   },
   quickLinks: {
@@ -188,6 +188,9 @@ export const SECTION_TYPES = {
     style: { paddingY: 'sm' },
   },
 };
+
+// Older pages stored this type (Notice board + Events). It now renders the same as `newsEvents` and is hidden from the Add menu.
+SECTION_TYPES.noticesEvents = { ...SECTION_TYPES.newsEvents, label: 'News + Upcoming events (older version)', legacy: true };
 
 export const SECTION_GROUPS = ['Home sections', 'Content blocks'];
 

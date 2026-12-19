@@ -12,7 +12,7 @@ Every page, notice, photo, menu item and setting is stored in the database and e
 - **Roles:** Super Admin, Administrator, Content Editor, Admission Manager (permissions editable per role under *Users & roles*).
 
 ## Theme
-Brand colours are set in `tailwind.config.cjs`. The colour scales are still *named* `navy` (= brand blue) and `gold` (= brand green) so existing components recolour in one place; change the hex values there to re-theme the whole site. The homepage puts the **Notice board + Upcoming events** block directly under the banner, followed by quick-link tiles. An already-seeded site keeps its old order: in Edit Website mode use *Add section → Notice board + Upcoming events* and drag it up.
+Brand colours are set in `tailwind.config.cjs`. The colour scales are still *named* `navy` (= brand blue) and `gold` (= brand green) so existing components recolour in one place; change the hex values there to re-theme the whole site. The homepage shows the **Notice Board beside the banner slider**, then a **News + Upcoming events** block, followed by quick-link tiles. An already-seeded site keeps its old order: in Edit Website mode use *Add section → News + Upcoming events* and drag it up.
 
 ## Requirements
 Node 20+, MongoDB 6+ (local, Docker or Atlas).

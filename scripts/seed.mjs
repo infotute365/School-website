@@ -137,12 +137,12 @@ await M.CalendarEvent.insertMany([
 const S = (type, content = {}, style = {}) => { const s = newSection(type); Object.assign(s.content, content); Object.assign(s.style, style); return s; };
 const home = [
   S('hero', { withNotices: true }),     // slider + Notice Board side by side
-  S('noticesEvents', { showNotices: false, eventLimit: 4 }),   // upcoming events right below
+  S('newsEvents'),              // news + upcoming events side by side, right below the banner
   S('quickLinks'),
   S('welcome', { title: `Welcome to ${SCHOOL}`, body: p('For more than two decades we have helped children grow into confident, curious and compassionate individuals.', 'Our experienced teachers, safe campus and rich co-curricular programme give every learner room to flourish.'), image: demo('campus'), buttonText: 'Know more about us', buttonLink: '/about' }),
   S('messages'),
   S('stats', { eyebrow: 'Our achievements', title: 'Numbers that speak', items: [{ value: '1500+', label: 'Students', icon: '🎓' }, { value: '80+', label: 'Teachers', icon: '👩‍🏫' }, { value: '28', label: 'Years of excellence', icon: '🏆' }, { value: '98%', label: 'Board results', icon: '📈' }] }),
-  S('calendar'), S('news'), S('galleryFeatured'), S('toppers'), S('teachers'), S('facebook'), S('admissionCta'), S('contactMap'),
+  S('calendar'), S('galleryFeatured'), S('toppers'), S('teachers'), S('facebook'), S('admissionCta'), S('contactMap'),
 ];
 const about = [
   S('banner', { title: 'About Us', subtitle: `${SCHOOL} – our story, vision and values`, image: demo('campus') }),
