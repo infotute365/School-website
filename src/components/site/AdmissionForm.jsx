@@ -2,7 +2,7 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { PublicForm } from './PublicForm.jsx';
-import { ADMISSION_FIELDS } from '@/lib/forms.js';
+import { ADMISSION_LAYOUT } from '@/lib/forms.js';
 
 export default function AdmissionForm({ school }) {
   const [done, setDone] = useState(null);
@@ -18,5 +18,5 @@ export default function AdmissionForm({ school }) {
       </div>
     );
   }
-  return <PublicForm fields={ADMISSION_FIELDS} endpoint="/api/public/admission" submitLabel="Submit admission enquiry" onSuccess={setDone} />;
+  return <PublicForm fields={ADMISSION_LAYOUT} endpoint="/api/public/admission" submitLabel="Submit Registration" wideSubmit footnote="Fields marked * are compulsory. Please verify all details before submitting." onSuccess={setDone} />;
 }

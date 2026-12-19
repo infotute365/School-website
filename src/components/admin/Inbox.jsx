@@ -21,7 +21,7 @@ function Detail({ kind, id, statuses, onClose, onChanged }) {
   const [busy, setBusy] = useState(false);
   const d = data?.doc;
   const fields = kind === 'enquiries'
-    ? [['Reference', d?.ref], ['Student', d?.studentName], ['Date of birth', d?.dob && fmtDate(d.dob)], ['Gender', d?.gender], ['Applying for', d?.applyingClass], ['Parent / guardian', d?.guardianName], ['Phone', d?.phone], ['Email', d?.email], ['Address', d?.address], ['Previous school', d?.previousSchool], ['Message', d?.message], ['Submitted', d && fmtDateTime(d.createdAt)]]
+    ? [['Reference', d?.ref], ['Student', d?.studentName], ['Date of birth', d?.dob && fmtDate(d.dob)], ['Gender', d?.gender], ['Applying for', d?.applyingClass], ['Father', d?.fatherName], ['Mother', d?.motherName], ['Guardian', d?.guardianName], ['Phone', d?.phone], ['Email', d?.email], ['Address', d?.address], ['Previous school', d?.previousSchool], ['Heard about us via', d?.hearAbout], ['Other information', d?.message], ['Declaration accepted', d ? (d.declaration ? 'Yes' : 'No') : ''], ['Submitted', d && fmtDateTime(d.createdAt)]]
     : [['Name', d?.name], ['Email', d?.email], ['Phone', d?.phone], ['Subject', d?.subject], ['Message', d?.message], ['Submitted', d && fmtDateTime(d.createdAt)]];
   const save = async () => {
     setBusy(true);

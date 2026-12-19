@@ -1,13 +1,17 @@
 // DB-free logic tests:  npm test
 import assert from 'node:assert/strict';
 process.env.ENCRYPTION_KEY ||= 'test-key-test-key-test-key-1234';
-const { sanitizeFields, cleanRich, sanitizeSections, ValidationError } = await import('../src/lib/validate.js');
+const { ADMISSION_FIELDS, CONTACT_FIELDS } = await import('../src/lib/forms.js');
+const validateMod = await import('../src/lib/validate.js');
+const { sanitizeFields, cleanRich, sanitizeSections, ValidationError } = validateMod;
+const validateOrThrowForms = (b) => validateMod.validateOrThrow(ADMISSION_FIELDS, b);
 const { toCsv } = await import('../src/lib/text.js');
 const { makeCaptcha, verifyCaptcha, rateLimit } = await import('../src/lib/ratelimit.js');
 const { can, DEFAULT_ROLES } = await import('../src/lib/permissions.js');
 const { encrypt, decrypt } = await import('../src/lib/crypto.js');
 const { videoEmbed, slugify, isSafeUrl } = await import('../src/lib/utils.js');
 const { newSection, SECTION_TYPES } = await import('../src/lib/sections.js');
+const M = await import('../src/models/index.js');
 let n = 0; const t = (name, fn) => { try { fn(); n++; console.log('✔', name); } catch (e) { console.error('✘', name, '\n ', e.message); process.exitCode = 1; } };
 
 t('rich text strips scripts, handlers and javascript: links', () => {
@@ -53,4 +57,18 @@ t('permissions: editor cannot publish; admin can approve; only super admin has u
 });
 t('video embeds', () => { assert.match(videoEmbed('https://youtu.be/abc123XYZ_-'), /youtube/); assert.equal(videoEmbed('https://example.com/x'), null); });
 t('slugify', () => assert.equal(slugify('Annual Day 2026!'), 'annual-day-2026'));
+t('admission form: valid data passes, normalises phone and fits the model', () => {
+  const good = { studentName: 'Aarav Sharma', dob: '2018-05-04', gender: 'Male', applyingClass: 'Class 1', address: '12 Road, Guwahati 781001', fatherName: 'R Sharma', motherName: 'S Sharma', phone: '+91 98765 43210', email: 'a@b.co', declaration: true };
+  const d = validateOrThrowForms(good);
+  assert.equal(d.phone, '9876543210');
+  assert.equal(new M.AdmissionEnquiry({ ...d, ref: 'ADM-2026-00001' }).validateSync(), undefined);
+  for (const [k, v] of [['phone', '12345'], ['phone', '5876543210'], ['declaration', false], ['fatherName', ''], ['motherName', ''], ['address', '']]) {
+    assert.throws(() => validateOrThrowForms({ ...good, [k]: v }), ValidationError, `${k}=${v}`);
+  }
+});
+t('contact form data fits the model', () => {
+  const { validateOrThrow } = validateMod;
+  const c = validateOrThrow(CONTACT_FIELDS, { name: 'A', email: 'a@b.co', message: 'hello' });
+  assert.equal(new M.ContactEnquiry({ ...c }).validateSync(), undefined);
+});
 console.log(`\n${n} checks passed`);

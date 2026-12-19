@@ -11,7 +11,7 @@ export const dynamic = 'force-dynamic';
 export const POST = route(async ({ req, ip }) => {
   const body = await readJson(req, 20_000);
   if (body.website) return { ok: true };
-  if (Date.now() - Number(body.t || 0) < 2500) throw new HttpError(429, 'Please review your message and send it again.');
+  if (!(Number(body.elapsed) >= 2500)) throw new HttpError(429, 'Please review your message and send it again.');
   if (!verifyCaptcha(body.captchaToken, body.captchaAnswer)) throw new HttpError(422, 'The answer to the security question is incorrect or has expired. Please try again.');
   const data = validateOrThrow(CONTACT_FIELDS, body);
   await ContactEnquiry.create({ ...data, ip });

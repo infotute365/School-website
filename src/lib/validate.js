@@ -51,8 +51,11 @@ function cleanValue(f, v, path, errors) {
   switch (f.type) {
     case 'manage':
       return undefined;
-    case 'checkbox':
-      return v === true || v === 'true' || v === 'on' || v === 1;
+    case 'checkbox': {
+      const on = v === true || v === 'true' || v === 'on' || v === 1;
+      if (f.required && !on) req(`Please tick: ${label.length > 60 ? 'the declaration' : label}`);
+      return on;
+    }
     case 'number': {
       if (isEmpty(v)) { if (f.required) req(); return null; }
       let n = Number(v);
@@ -105,6 +108,14 @@ function cleanValue(f, v, path, errors) {
       const s = String(v ?? '').trim();
       if (!s) { if (f.required) req(); return ''; }
       if (!TEL_RE.test(s)) { errors.push({ path, message: `${label} is not a valid phone number` }); return ''; }
+      return s;
+    }
+    case 'mobile': {
+      // 10-digit Indian mobile number; a leading +91 / 91 / 0 and spaces or dashes are tolerated and removed.
+      let s = String(v ?? '').replace(/[\s\-()]/g, '');
+      if (!s) { if (f.required) req(); return ''; }
+      s = s.replace(/^(\+91|91|0)(?=\d{10}$)/, '');
+      if (!/^[6-9]\d{9}$/.test(s)) { errors.push({ path, message: `${label} must be a valid 10-digit Indian mobile number` }); return ''; }
       return s;
     }
     case 'color': {

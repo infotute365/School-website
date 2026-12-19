@@ -4,6 +4,7 @@ import { getSession } from './auth.js';
 import { can } from './permissions.js';
 import { ValidationError } from './validate.js';
 import { rateLimit, clientIp } from './ratelimit.js';
+import { env } from './env.js';
 
 export class HttpError extends Error {
   constructor(status, message, extra) {
@@ -19,8 +20,12 @@ function sameOrigin(req) {
   const origin = req.headers.get('origin');
   if (!origin) return true; // non-browser clients and same-origin GET-like navigations
   try {
-    const host = req.headers.get('x-forwarded-host') || req.headers.get('host');
-    return new URL(origin).host === host;
+    // Behind a reverse proxy the Host header can differ from the public name, so also accept the configured SITE_URL
+    // (with or without "www.") and X-Forwarded-Host. Any other origin is still refused.
+    const strip = (h = '') => String(h).split(',')[0].trim().toLowerCase().replace(/^www\./, '');
+    const o = strip(new URL(origin).host);
+    const allowed = [req.headers.get('x-forwarded-host'), req.headers.get('host'), new URL(env.SITE_URL).host].map(strip);
+    return allowed.includes(o);
   } catch {
     return false;
   }
@@ -40,10 +45,12 @@ export function route(handler, opts = {}) {
         throw new HttpError(403, 'Cross-site request blocked.');
       }
       if (opts.limit) {
-        const r = rateLimit(`${opts.limit.key || req.nextUrl.pathname}:${ip}`, opts.limit);
+        // If the proxy does not forward the visitor's IP, everyone would share one bucket – loosen the limit instead of locking visitors out.
+        const lim = ip === 'unknown' ? { ...opts.limit, limit: opts.limit.limit * 20 } : opts.limit;
+        const r = rateLimit(`${opts.limit.key || req.nextUrl.pathname}:${ip}`, lim);
         if (!r.ok) throw new HttpError(429, `Too many requests. Please try again in ${Math.ceil(r.retryAfter / 60)} minute(s).`);
       }
-      await connectDB();
+      if (opts.db !== false) await connectDB();
       let user = null;
       if (opts.auth && opts.auth !== 'none') {
         user = await getSession();

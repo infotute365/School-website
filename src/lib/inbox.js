@@ -5,12 +5,12 @@ import { escapeRegex } from './text.js';
 export const KINDS = {
   enquiries: {
     Model: AdmissionEnquiry,
-    searchFields: ['studentName', 'guardianName', 'phone', 'email', 'ref'],
+    searchFields: ['studentName', 'fatherName', 'motherName', 'guardianName', 'phone', 'email', 'ref'],
     csv: [
       { label: 'Reference', key: 'ref' }, { label: 'Submitted', get: (r) => r.createdAt }, { label: 'Status', key: 'status' },
       { label: 'Student name', key: 'studentName' }, { label: 'Date of birth', get: (r) => r.dob }, { label: 'Gender', key: 'gender' },
-      { label: 'Applying for class', key: 'applyingClass' }, { label: 'Parent / guardian', key: 'guardianName' }, { label: 'Phone', key: 'phone' },
-      { label: 'Email', key: 'email' }, { label: 'Address', key: 'address' }, { label: 'Previous school', key: 'previousSchool' },
+      { label: 'Applying for class', key: 'applyingClass' }, { label: 'Father', key: 'fatherName' }, { label: 'Mother', key: 'motherName' }, { label: 'Guardian', key: 'guardianName' }, { label: 'Phone', key: 'phone' },
+      { label: 'Email', key: 'email' }, { label: 'Address', key: 'address' }, { label: 'Previous school', key: 'previousSchool' }, { label: 'Heard about us via', key: 'hearAbout' },
       { label: 'Message', key: 'message' },
       { label: 'Follow-up remarks', get: (r) => (r.remarks || []).map((x) => `[${new Date(x.at).toISOString().slice(0, 10)} ${x.by}] ${x.text}`).join(' | ') },
     ],

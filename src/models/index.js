@@ -149,7 +149,11 @@ const enquirySchema = new Schema({
   studentName: { type: String, required: true, trim: true },
   dob: Date,
   gender: String,
-  guardianName: { type: String, required: true, trim: true },
+  fatherName: { type: String, trim: true },
+  motherName: { type: String, trim: true },
+  guardianName: { type: String, trim: true },
+  hearAbout: String,
+  declaration: { type: Boolean, default: false },
   phone: { type: String, required: true },
   email: { type: String, required: true, lowercase: true },
   address: String,
@@ -161,7 +165,7 @@ const enquirySchema = new Schema({
   ip: String,
   updatedBy: { type: ObjectId, ref: 'AdminUser' },
 }, T);
-enquirySchema.index({ studentName: 'text', guardianName: 'text', phone: 'text', ref: 'text' });
+enquirySchema.index({ studentName: 'text', fatherName: 'text', motherName: 'text', guardianName: 'text', phone: 'text', ref: 'text' });
 export const AdmissionEnquiry = define('AdmissionEnquiry', enquirySchema);
 
 export const ContactEnquiry = define('ContactEnquiry', new Schema({

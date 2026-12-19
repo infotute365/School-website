@@ -16,8 +16,8 @@ export default async function Admission() {
       <Container className="py-12">
         <div className="grid gap-10 lg:grid-cols-[1fr_340px]">
           <div className="card p-6 sm:p-8">
-            <h2 className="mb-1 font-display text-2xl font-bold text-navy-900">Enquiry form</h2>
-            <p className="mb-6 text-sm text-slate-500">Fields marked <span className="text-red-500">*</span> are required. You will get a reference number once you submit.</p>
+            <h2 className="mb-1 font-display text-2xl font-bold text-navy-900">Admission registration form</h2>
+            <p className="mb-6 text-sm text-slate-500">You will get a reference number once you submit.</p>
             <AdmissionForm school={settings.general.schoolName} />
           </div>
           <aside className="space-y-5">
