@@ -68,3 +68,16 @@ Implementation: Tailwind colours and radii read CSS variables (`src/app/globals.
 
 The homepage section and `/academic-calendar` show a filterable list beside a month picker; public Events are merged in,
 and the `.ics` feed includes them too.
+
+## Awards & achievements
+
+Admin → Content → **Awards & achievements** (category, level, medal, year, awardee, photos; *Featured* and *Show on the homepage* flags).
+Public pages: `/achievements` (featured banner, year/level/category filters, Cards ⇄ Timeline) and `/achievements/<slug>`.
+Add the **Awards & achievements** section to the homepage from the page editor (statistics are counted automatically).
+
+## Layout & table blocks
+
+In the page editor, **Add section → Layout → Container (rows & columns)**. Each row has 1–4 columns (equal, ⅔/⅓, ⅓/⅔ or ¼/½/¼), and each column holds blocks:
+text, heading, image, button, **table** (4 styles, paste from Excel, ₹ / badge / colour-dot cells), alert banner, info cards, rules list and sanitised raw HTML
+(scripts and event handlers are stripped; YouTube, Vimeo and Google Maps iframes are allowed).
+The seed creates a demo `/fee-structure` page built only from these blocks. An already-seeded site keeps its old pages: add the new sections by hand.

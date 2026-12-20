@@ -1,4 +1,4 @@
-import { Notice, Event, News, Teacher, MandatoryDocument, Page, GalleryAlbum } from '../models/index.js';
+import { Notice, Event, News, Teacher, MandatoryDocument, Page, GalleryAlbum, Award } from '../models/index.js';
 import { escapeRegex } from './text.js';
 import { excerpt } from './utils.js';
 
@@ -8,7 +8,7 @@ export async function searchSite(q) {
   const re = { $regex: escapeRegex(q), $options: 'i' };
   const pub = { published: true };
   const L = 8;
-  const [notices, events, news, teachers, docs, pages, albums] = await Promise.all([
+  const [notices, events, news, teachers, docs, pages, albums, awards] = await Promise.all([
     Notice.find({ ...pub, $or: [{ title: re }, { description: re }, { category: re }] }).select('title slug publishDate description').sort({ publishDate: -1 }).limit(L).lean(),
     Event.find({ ...pub, $or: [{ title: re }, { description: re }, { location: re }] }).select('title slug date description').sort({ date: -1 }).limit(L).lean(),
     News.find({ ...pub, $or: [{ title: re }, { summary: re }, { content: re }] }).select('title slug date summary').sort({ date: -1 }).limit(L).lean(),
@@ -16,10 +16,12 @@ export async function searchSite(q) {
     MandatoryDocument.find({ ...pub, $or: [{ title: re }, { category: re }, { description: re }] }).select('title category').limit(L).lean(),
     Page.find({ published: true, title: re }).select('title slug').limit(L).lean(),
     GalleryAlbum.find({ ...pub, $or: [{ title: re }, { description: re }] }).select('title slug description').limit(L).lean(),
+    Award.find({ ...pub, $or: [{ title: re }, { awardee: re }, { awardedBy: re }] }).select('title slug year awardee').sort({ year: -1 }).limit(L).lean(),
   ]);
   return [
     ...pages.map((p) => ({ type: 'Page', title: p.title, url: p.slug === 'home' ? '/' : `/${p.slug}` })),
     ...notices.map((n) => ({ type: 'Notice', title: n.title, url: `/notices/${n.slug}`, date: n.publishDate, snippet: excerpt(n.description, 140) })),
+    ...awards.map((a) => ({ type: 'Achievement', title: a.title, url: `/achievements/${a.slug}`, snippet: [a.awardee, a.year].filter(Boolean).join(' · ') })),
     ...events.map((n) => ({ type: 'Event', title: n.title, url: `/events/${n.slug}`, date: n.date, snippet: excerpt(n.description, 140) })),
     ...news.map((n) => ({ type: 'News', title: n.title, url: `/news/${n.slug}`, date: n.date, snippet: excerpt(n.summary, 140) })),
     ...teachers.map((t) => ({ type: 'Teacher', title: t.name, url: `/teachers/${t.slug}`, snippet: [t.designation, t.subject].filter(Boolean).join(' · ') })),

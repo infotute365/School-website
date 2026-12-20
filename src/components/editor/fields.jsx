@@ -7,7 +7,7 @@ import { cn, thumbOf, toInputDate, isSafeUrl } from '@/lib/utils.js';
 const opt = (o) => (Array.isArray(o) ? o : [o, o]);
 
 export function FieldsForm({ fields, values = {}, onChange, errors = {}, path = '', onManage, disabled }) {
-  const visible = fields.filter((f) => !f.showIf || Object.entries(f.showIf).every(([k, v]) => values[k] === v));
+  const visible = fields.filter((f) => !f.showIf || Object.entries(f.showIf).every(([k, v]) => (Array.isArray(v) ? v.includes(values[k]) : values[k] === v)));
   return (
     <div className="space-y-4">
       {visible.map((f) => (
@@ -77,6 +77,10 @@ function Control({ f, id, value, onChange, errors, path, onManage, disabled }) {
       return <FileField value={value} onChange={onChange} />;
     case 'list':
       return <ListField f={f} value={value} onChange={onChange} errors={errors} path={path} onManage={onManage} />;
+    case 'table':
+      return <TableField value={value} onChange={onChange} />;
+    case 'rawhtml':
+      return <textarea id={id} className="input font-mono text-xs" rows={10} spellCheck={false} value={value ?? ''} onChange={(e) => onChange(e.target.value)} disabled={disabled} placeholder="<div>…</div>" />;
     case 'secret':
       return <input id={id} type="password" autoComplete="new-password" className="input" value={value ?? ''} onChange={(e) => onChange(e.target.value)} placeholder="••••••••" disabled={disabled} />;
     default:
@@ -193,6 +197,84 @@ function FileField({ value, onChange }) {
   );
 }
 
+// ------------------------------------------------------------------ table editor (grid; paste from Excel / Google Sheets)
+const ALIGN_OPTS = [['left', 'Left'], ['center', 'Centre'], ['right', 'Right']];
+const TYPE_OPTS = [['text', 'Text'], ['currency', '₹ Amount'], ['badge', 'Badge pill'], ['dot', 'Colour dot + text']];
+
+function TableField({ value, onChange }) {
+  const t = value && Array.isArray(value.headers) ? value : { headers: [], rows: [] };
+  const cols = t.headers.length;
+  const put = (headers, rows) => onChange({ headers, rows });
+  const setHead = (i, k, v) => put(t.headers.map((h, x) => (x === i ? { ...h, [k]: v } : h)), t.rows);
+  const setCell = (r, c, v) => put(t.headers, t.rows.map((row, y) => (y === r ? row.map((cell, x) => (x === c ? v : cell)) : row)));
+  const addCol = () => put([...t.headers, { label: '', sub: '', align: 'left', type: 'text' }], t.rows.map((r) => [...r, '']));
+  const delCol = (i) => cols > 1 && put(t.headers.filter((_, x) => x !== i), t.rows.map((r) => r.filter((_, x) => x !== i)));
+  const addRow = () => put(t.headers, [...t.rows, Array(cols).fill('')]);
+  const delRow = (i) => put(t.headers, t.rows.filter((_, y) => y !== i));
+  const moveRow = (i, d) => { const a = [...t.rows]; const j = i + d; if (j < 0 || j >= a.length) return; [a[i], a[j]] = [a[j], a[i]]; put(t.headers, a); };
+  // Paste a block copied from a spreadsheet (tab / newline separated) starting at the focused cell.
+  const paste = (e, r0, c0) => {
+    const text = e.clipboardData.getData('text/plain');
+    if (!/[\t\n]/.test(text.trim())) return;
+    e.preventDefault();
+    const grid = text.replace(/\r/g, '').replace(/\n+$/, '').split('\n').map((l) => l.split('\t'));
+    const need = Math.min(12, Math.max(cols, c0 + Math.max(...grid.map((g) => g.length))));
+    const headers = [...t.headers, ...Array(need - cols).fill(0).map(() => ({ label: '', sub: '', align: 'left', type: 'text' }))];
+    const rows = t.rows.map((r) => [...r, ...Array(need - cols).fill('')]);
+    grid.forEach((line, dy) => {
+      const y = r0 + dy;
+      while (rows.length <= y && rows.length < 300) rows.push(Array(need).fill(''));
+      line.forEach((cell, dx) => { if (rows[y] && c0 + dx < need) rows[y][c0 + dx] = cell.trim().slice(0, 200); });
+    });
+    put(headers, rows);
+  };
+  return (
+    <div className="space-y-2">
+      <p className="text-xs text-slate-500">Set each column’s heading, alignment and cell style, then fill the cells. You can paste a block copied from Excel or Google Sheets into any cell.</p>
+      <div className="max-h-[420px] overflow-auto rounded-lg border border-slate-200">
+        <table className="min-w-full border-collapse text-xs">
+          <thead className="sticky top-0 z-10 bg-slate-50">
+            <tr>
+              <th className="w-14 border-b border-slate-200 p-1" />
+              {t.headers.map((h, i) => (
+                <th key={i} className="min-w-[150px] border-b border-l border-slate-200 p-1.5 align-top font-normal">
+                  <input className="input !py-1 text-xs font-semibold" placeholder="Heading" value={h.label} maxLength={80} onChange={(e) => setHead(i, 'label', e.target.value)} aria-label={`Column ${i + 1} heading`} />
+                  <input className="input mt-1 !py-1 text-xs" placeholder="Small text under heading" value={h.sub} maxLength={60} onChange={(e) => setHead(i, 'sub', e.target.value)} aria-label={`Column ${i + 1} sub-heading`} />
+                  <div className="mt-1 grid gap-1">
+                    <select className="input !px-1 !py-1 text-xs" value={h.type} onChange={(e) => setHead(i, 'type', e.target.value)} aria-label="Cell style">{TYPE_OPTS.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select>
+                    <select className="input !px-1 !py-1 text-xs" value={h.align} onChange={(e) => setHead(i, 'align', e.target.value)} aria-label="Alignment">{ALIGN_OPTS.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select>
+                    <button type="button" className="btn btn-ghost btn-sm !py-0.5 text-red-600" onClick={() => delCol(i)} disabled={cols <= 1}>Remove column ✕</button>
+                  </div>
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {t.rows.map((row, r) => (
+              <tr key={r}>
+                <td className="whitespace-nowrap border-b border-slate-100 p-1 text-center">
+                  <button type="button" className="px-1 text-slate-500 disabled:opacity-30" onClick={() => moveRow(r, -1)} disabled={r === 0} aria-label="Move row up">↑</button>
+                  <button type="button" className="px-1 text-slate-500 disabled:opacity-30" onClick={() => moveRow(r, 1)} disabled={r === t.rows.length - 1} aria-label="Move row down">↓</button>
+                  <button type="button" className="px-1 text-red-600" onClick={() => delRow(r)} aria-label={`Remove row ${r + 1}`}>✕</button>
+                </td>
+                {row.map((cell, c) => (
+                  <td key={c} className="border-b border-l border-slate-100 p-1">
+                    <input className="input !py-1 text-xs" value={cell} maxLength={200} onChange={(e) => setCell(r, c, e.target.value)} onPaste={(e) => paste(e, r, c)} aria-label={`Row ${r + 1}, column ${c + 1}`} />
+                  </td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <div className="flex gap-2">
+        <button type="button" className="btn btn-outline btn-sm" onClick={addRow} disabled={t.rows.length >= 300}>+ Add row</button>
+        <button type="button" className="btn btn-outline btn-sm" onClick={addCol} disabled={cols >= 12}>+ Add column</button>
+      </div>
+    </div>
+  );
+}
+
 // ------------------------------------------------------------------ repeatable lists
 function ListField({ f, value, onChange, errors, path, onManage }) {
   const list = Array.isArray(value) ? value : [];
@@ -204,7 +286,7 @@ function ListField({ f, value, onChange, errors, path, onManage }) {
     <div className="space-y-2">
       {list.map((item, i) => {
         const isOpen = open === i;
-        const title = (f.itemLabel && item?.[f.itemLabel]) || `Item ${i + 1}`;
+        const title = (typeof f.itemLabel === 'function' ? f.itemLabel(item) : f.itemLabel && item?.[f.itemLabel]) || `${(f.itemNoun || 'Item').replace(/^./, (c) => c.toUpperCase())} ${i + 1}`;
         return (
           <div key={i} className="rounded-lg border border-slate-200 bg-white">
             <div className="flex items-center gap-1 px-2 py-1.5">

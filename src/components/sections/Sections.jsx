@@ -1,6 +1,8 @@
 'use client';
 // Renderers for every page-builder section type. Used by the public site and by the front-end editor.
 import CalendarBoard from '@/components/site/CalendarBoard.jsx';
+import { ContainerSection } from '@/components/sections/Blocks.jsx';
+import AwardsBoard, { AwardStats } from '@/components/site/AwardsBoard.jsx';
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { Container, SectionHeading, LinkButton, Img, Avatar, RichText, Badge, DateBadge, TYPE_TONE, TYPE_LABEL } from '@/components/ui.jsx';
@@ -428,6 +430,18 @@ function Calendar({ content: c, style: st, data }) {
   );
 }
 
+function Awards({ content: c, style: st, data }) {
+  const d = data.awards || { items: [], stats: null };
+  return (
+    <>
+      {head(c, st, false)}
+      {c.showStats !== false && d.stats?.total > 0 && <AwardStats stats={d.stats} />}
+      {!d.items.length ? <p className="text-slate-500">Awards and achievements will be published soon.</p> : <AwardsBoard items={d.items} variant="home" limit={c.limit || 6} />}
+      {more('/achievements', 'All awards & achievements')}
+    </>
+  );
+}
+
 function Facebook({ content: c, style: st, settings }) {
   const [state, setState] = useState({ loading: true });
   useEffect(() => {
@@ -619,10 +633,10 @@ const Spacer = ({ content: c }) => <div className={{ sm: 'h-4', md: 'h-12', lg: 
 
 export const SECTION_COMPONENTS = {
   hero: Hero, newsEvents: NewsEvents, noticesEvents: NewsEvents, quickLinks: QuickLinks, welcome: Welcome, messages: Messages, stats: Stats, notices: Notices, events: Events, news: News,
-  galleryFeatured: GalleryFeatured, toppers: Toppers, teachers: Teachers, calendar: Calendar, facebook: Facebook,
+  galleryFeatured: GalleryFeatured, toppers: Toppers, teachers: Teachers, calendar: Calendar, awards: Awards, facebook: Facebook,
   admissionCta: AdmissionCta, contactMap: ContactMap,
   heading: Heading, richText: RichTextSection, imageText: ImageText, cards: Cards, banner: Banner,
-  imageGallery: ImageGallerySection, buttons: Buttons, video: Video, spacer: Spacer,
+  imageGallery: ImageGallerySection, container: ContainerSection, buttons: Buttons, video: Video, spacer: Spacer,
 };
 
 // Hero is full-bleed, so it skips the padded container.

@@ -44,7 +44,7 @@ await M.WebsiteSettings.create({
   nav: { items: [
     { label: 'Home', href: '/' },
     { label: 'About', href: '/about', children: [{ label: 'About Us', href: '/about' }, { label: 'Chairman’s Message', href: '/chairman-message' }, { label: 'Principal’s Message', href: '/principal-message' }, { label: 'All Leadership Messages', href: '/leadership' }] },
-    { label: 'Academics', href: '', children: [{ label: 'Teachers', href: '/teachers' }, { label: 'Staff', href: '/staff' }, { label: 'Toppers', href: '/toppers' }, { label: 'Academic Calendar', href: '/academic-calendar' }] },
+    { label: 'Academics', href: '', children: [{ label: 'Teachers', href: '/teachers' }, { label: 'Staff', href: '/staff' }, { label: 'Toppers', href: '/toppers' }, { label: 'Awards & Achievements', href: '/achievements' }, { label: 'Fee Structure', href: '/fee-structure' }, { label: 'Academic Calendar', href: '/academic-calendar' }] },
     { label: 'Admissions', href: '', children: [{ label: 'Admission Information', href: '/admission-information' }, { label: 'Admission Enquiry', href: '/admission-enquiry' }] },
     { label: 'Notices', href: '/notices' }, { label: 'Events', href: '/events' }, { label: 'Gallery', href: '/gallery' }, { label: 'News', href: '/news' },
     { label: 'Mandatory Documents', href: '/documents' }, { label: 'Contact', href: '/contact' },
@@ -128,6 +128,16 @@ await M.Topper.insertMany([
 
 const docStatus = ['available', 'available', 'available', 'available', 'available', 'available', 'updating', 'available', 'available', 'available', 'available', 'available', 'available', 'available'];
 const { DOCUMENT_CATEGORIES } = await import('../src/lib/resources.js');
+const YR = new Date().getUTCFullYear();
+await M.Award.insertMany([
+  ['Best CBSE School – North East', 'school', 'national', 'winner', YR, 'Greenfield Public School', 'Education Excellence Council', true],
+  ['State Athletics Champions – 400m', 'sports', 'state', 'gold', YR, 'Aarav Sharma', 'State Sports Authority', false],
+  ['Inter-school Art Competition', 'arts', 'district', 'winner', YR - 1, 'Ananya Verma (Class 9)', 'District Cultural Forum', false],
+  ['National Science Olympiad', 'academic', 'national', 'silver', YR - 1, 'Rohan Mehta (Class 10)', 'Science Olympiad Foundation', false],
+  ['Best Teacher Award', 'teacher', 'state', 'certificate', YR - 2, 'Demo Teacher', 'State Education Board', false],
+  ['District Chess Champions', 'sports', 'district', 'gold', YR - 2, 'School chess team', 'District Chess Association', false],
+].map(([title, category, level, rank, year, awardee, awardedBy, featured], i) => ({ title, slug: title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''), category, level, rank, year, awardee, awardedBy, featured, showOnHome: true, order: i, published: true, description: p('Demo entry – replace it from Awards & achievements in the admin panel.') })));
+
 await M.MandatoryDocument.insertMany(DOCUMENT_CATEGORIES.map(([c], i) => ({ category: c, title: c, description: 'Upload the PDF from the admin panel (Mandatory documents).', file: '', publishDate: D(-100), docStatus: docStatus[i] || 'available', order: i, published: true })));
 
 await M.CalendarEvent.insertMany([
@@ -145,7 +155,7 @@ const home = [
   S('welcome', { title: `Welcome to ${SCHOOL}`, body: p('For more than two decades we have helped children grow into confident, curious and compassionate individuals.', 'Our experienced teachers, safe campus and rich co-curricular programme give every learner room to flourish.'), image: demo('campus'), buttonText: 'Know more about us', buttonLink: '/about' }),
   S('messages'),
   S('stats', { eyebrow: 'Our achievements', title: 'Numbers that speak', items: [{ value: '1500+', label: 'Students', icon: '🎓' }, { value: '80+', label: 'Teachers', icon: '👩‍🏫' }, { value: '28', label: 'Years of excellence', icon: '🏆' }, { value: '98%', label: 'Board results', icon: '📈' }] }),
-  S('calendar'), S('galleryFeatured'), S('toppers'), S('teachers'), S('facebook'), S('admissionCta'), S('contactMap'),
+  S('calendar'), S('galleryFeatured'), S('toppers'), S('awards'), S('teachers'), S('facebook'), S('admissionCta'), S('contactMap'),
 ];
 const about = [
   S('banner', { title: 'About Us', subtitle: `${SCHOOL} – our story, vision and values`, image: demo('campus') }),
@@ -159,11 +169,26 @@ const admission = [
   S('richText', { eyebrow: 'How to apply', title: 'Admission information', body: p('Admissions are open from Nursery to Class 12, subject to availability of seats.') + '<ol><li>Submit the online <a href="/admission-enquiry">admission enquiry</a>.</li><li>Our office will contact you within two working days.</li><li>Visit the school with the documents listed below for an interaction and counselling.</li><li>Complete the registration and fee formalities.</li></ol>' + '<h3>Documents required</h3><ul><li>Birth certificate</li><li>Previous school report card and transfer certificate (where applicable)</li><li>Aadhaar card of the student and parents</li><li>Passport-size photographs</li></ul><p><em>Demo text – replace with your school’s own admission policy and age criteria.</em></p>' }),
   S('admissionCta'),
 ];
+const blk = (kind, o = {}) => ({ kind, body: '', heading: '', level: 'h2', image: '', alt: '', caption: '', link: '', buttonText: '', buttonLink: '', buttonStyle: 'primary', tableTitle: '', tableSubtitle: '', tableStyle: 'gradient', zebra: true, footLeft: '', footRight: '', alertTone: 'warning', alertTitle: '', alertText: '', cards: [], rulesTitle: '', rulesCols: '2', rules: [], html: '', ...o });
+const row = (layout, cols, o = {}) => ({ layout, gap: 'md', valign: 'start', col1: cols[0] || [], col2: cols[1] || [], col3: cols[2] || [], col4: cols[3] || [], ...o });
+const fees = [
+  S('banner', { title: 'Fee Structure', subtitle: 'Demo data – edit every figure from the page editor', image: demo('banner-2'), height: 'sm' }),
+  S('container', { rows: [
+    row('1', [[blk('alert', { alertTitle: 'Fees are received by the school’s bank on behalf of the Institution', alertText: 'No bills are issued. Parents/guardians should ensure timely payment.' })]]),
+    row('1', [[blk('table', { table: { headers: [{ label: 'Class', sub: '', align: 'left', type: 'dot' }, { label: 'Annual fees', sub: '(per instalment)', align: 'center', type: 'currency' }, { label: 'Tuition fees', sub: '(per instalment)', align: 'center', type: 'currency' }, { label: 'Instalment', sub: 'period', align: 'center', type: 'badge' }],
+      rows: [['KG', '9150', '', '3 Months'], ['I - III', '3630', '6300', '3 Months'], ['IV - V', '3640', '6300', '3 Months'], ['VI - VIII', '3680', '6300', '3 Months'], ['IX - X', '3775', '6300', '3 Months'], ['XI - XII (Science)', '8480', '8800', '4 Months']] }, footLeft: 'Fees cover twelve calendar months', footRight: 'Updated: 2025-26' })]]),
+    row('2', [[blk('table', { tableStyle: 'cards', tableTitle: 'Instalment schedule', tableSubtitle: '(KG – X)', zebra: false, table: { headers: [{ label: 'Month', sub: '', align: 'left', type: 'text' }, { label: 'Dates', sub: '', align: 'center', type: 'text' }, { label: 'Classes', sub: '', align: 'right', type: 'badge' }], rows: [['April', '10th – 20th', 'KG to X'], ['July', '10th – 20th', 'KG to X'], ['October', '10th – 20th', 'KG to X'], ['January', '10th – 20th', 'KG to X']] } })],
+      [blk('table', { tableStyle: 'minimal', tableTitle: 'Instalment schedule', tableSubtitle: '(XI – XII)', zebra: false, table: { headers: [{ label: 'Month', sub: '', align: 'left', type: 'text' }, { label: 'Classes', sub: '', align: 'right', type: 'badge' }], rows: [['June', 'XI & XII'], ['September', 'XI & XII'], ['December', 'XI & XII']] } }), blk('alert', { alertTone: 'info', alertTitle: 'Note: Science stream annual fees are higher due to laboratory resources.' })]]),
+    row('1', [[blk('rules', { rulesTitle: 'Important fee rules & guidelines', rules: ['Fees cover twelve calendar months – no reduction for holidays or broken periods.', 'Late payment fine of Rs. 100/- will be levied on all late payments.', 'Students are liable to pay fees as long as their names are on the rolls.', 'Results will be withheld for students with outstanding dues.'].map((text) => ({ text })) })]]),
+    row('1', [[blk('infoCards', { cards: [{ icon: '🏦', label: 'Bank', value: 'Your Bank Ltd.', sub: 'Main Branch', tone: 'blue' }, { icon: '💳', label: 'Payment mode', value: 'Bank deposit', sub: 'On behalf of the Institution', tone: 'green' }, { icon: '⚠', label: 'Late fee', value: '₹ 100', sub: 'Levied on late payments', tone: 'red' }] })]]),
+  ] }, { bg: 'soft' }),
+];
 const legal = (title, body) => [S('richText', { eyebrow: 'Legal', title, body })];
 const PAGES = [
   ['home', 'Home', home, { title: `${SCHOOL} – Quality education, strong values`, description: `Official website of ${SCHOOL}: admissions, notices, events and gallery.` }],
   ['about', 'About Us', about, { title: 'About Us', description: `Learn about ${SCHOOL}, our vision, mission and values.` }],
   ['admission-information', 'Admission Information', admission, { title: 'Admission Information', description: 'How to apply, documents required and admission process.' }],
+  ['fee-structure', 'Fee Structure', fees, { title: 'Fee Structure', description: 'Class-wise fees, instalment schedule and payment rules.' }],
   ['privacy-policy', 'Privacy Policy', legal('Privacy Policy', p('This is a template. Replace it with your own policy reviewed by a legal adviser.', 'We collect only the information you submit through our enquiry and contact forms, and use it solely to respond to you. We do not sell personal data. Our website uses essential cookies only.', 'To request correction or deletion of your data, write to the school office.')), { title: 'Privacy Policy', description: 'How the school handles your personal information.' }],
   ['terms-and-conditions', 'Terms & Conditions', legal('Terms & Conditions', p('This is a template. Replace it with your own terms reviewed by a legal adviser.', 'The content of this website is provided for general information about the school. Information may change without notice. Using the site means you agree not to misuse it or attempt to disrupt its operation.')), { title: 'Terms & Conditions', description: 'Terms of use for the school website.' }],
 ];

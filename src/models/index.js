@@ -236,6 +236,20 @@ export const Topper = define('Topper', new Schema({
   updatedBy: { type: ObjectId, ref: 'AdminUser' },
 }, T));
 
+export const Award = define('Award', new Schema({
+  title: { type: String, required: true, trim: true },
+  slug: { type: String, unique: true, sparse: true },
+  category: { type: String, default: 'academic', index: true },
+  level: { type: String, default: 'school', index: true },
+  rank: { type: String, default: '' },
+  year: { type: Number, required: true, index: true },
+  date: Date, awardee: String, className: String, awardedBy: String,
+  photo: String, photos: [String], description: String,
+  featured: { type: Boolean, default: false }, showOnHome: { type: Boolean, default: true },
+  order: { type: Number, default: 0 }, published: pub,
+  updatedBy: { type: ObjectId, ref: 'AdminUser' },
+}, T));
+
 export const Event = define('Event', new Schema({
   title: { type: String, required: true, trim: true },
   slug: { type: String, unique: true, sparse: true },
@@ -305,7 +319,7 @@ export const Counter = define('Counter', new Schema({ key: { type: String, uniqu
 export const MODELS = {
   banners: Banner, notices: Notice, albums: GalleryAlbum, teachers: Teacher, staff: Staff,
   leaders: Leader, documents: MandatoryDocument,
-  toppers: Topper, events: Event, news: News, calendar: CalendarEvent,
+  toppers: Topper, awards: Award, events: Event, news: News, calendar: CalendarEvent,
   pages: Page, enquiries: AdmissionEnquiry, contact_enquiries: ContactEnquiry,
 };
 

@@ -1,7 +1,7 @@
 // Read-side data layer for the public website (server only). Everything returned is plain JSON.
 import {
   WebsiteSettings, SEOSettings, Page, Banner, Notice, Event, News, GalleryAlbum, GalleryImage,
-  Topper, Teacher, CalendarEvent, Leader, ChangeRequest,
+  Topper, Teacher, CalendarEvent, Award, Leader, ChangeRequest,
 } from '@/models/index.js';
 import { connectDB } from './db.js';
 import { excerpt, stripHtml } from './utils.js';
@@ -135,6 +135,27 @@ export async function getUpcomingCalendar(limit = 12) {
   return plain2(await CalendarEvent.find({ ...published, $or: [{ startDate: { $gte: now } }, { endDate: { $gte: now } }] }).sort({ startDate: 1 }).limit(limit).lean());
 }
 
+/** Awards for lists: no long description. `homeOnly` → only those flagged for the homepage. */
+export async function getAwards({ homeOnly = false, limit = 400 } = {}) {
+  const rows = await Award.find({ ...published, ...(homeOnly && { showOnHome: true }) }).select('-description -photos').sort({ featured: -1, year: -1, order: 1, createdAt: -1 }).limit(limit).lean();
+  return plain2(rows);
+}
+
+export async function getAwardStats() {
+  const [total, high, sports, years] = await Promise.all([
+    Award.countDocuments(published),
+    Award.countDocuments({ ...published, level: { $in: ['national', 'international'] } }),
+    Award.countDocuments({ ...published, category: 'sports' }),
+    Award.distinct('year', published),
+  ]);
+  return { total, high, sports, years: years.length };
+}
+
+export async function getHomeAwards() {
+  const [items, stats] = await Promise.all([getAwards({ homeOnly: true, limit: 60 }), getAwardStats()]);
+  return { items, stats };
+}
+
 const iso = (d) => new Date(d).toISOString().slice(0, 10);
 
 /**
@@ -158,7 +179,7 @@ export async function getCalendarFeed() {
 
 const LOADERS = {
   banners: getBanners, messages: getMessages, notices: getHomeNotices, events: getUpcomingEvents, news: getLatestNews,
-  gallery: getFeaturedGallery, toppers: getFeaturedToppers, teachers: getFeaturedTeachers, calendar: getCalendarFeed,
+  gallery: getFeaturedGallery, toppers: getFeaturedToppers, teachers: getFeaturedTeachers, calendar: getCalendarFeed, awards: getHomeAwards,
 };
 
 export const DYNAMIC_KEYS = Object.keys(LOADERS);

@@ -87,4 +87,26 @@ t('theme: scales, css and validation', async () => {
   assert.equal(clean.primary, '#112233');
   assert.throws(() => validateMod.validateOrThrow(SETTINGS_GROUPS.theme.fields, { preset: 'x', primary: '#112233', accent: '#abcdef', headingFont: 'georgia', bodyFont: 'system', radius: 'round' }), ValidationError);
 });
+t('layout blocks: container, tables, raw html and awards', async () => {
+  const { sanitizeSections } = validateMod;
+  const { newSection } = await import('../src/lib/sections.js');
+  const sec = newSection('container');
+  sec.content.rows[0].col1.push({ kind: 'html', html: '<p onclick="x()" style="color:red;position:fixed">Hi</p><script>alert(1)</script><iframe src="https://evil.example/x"></iframe><iframe src="https://www.youtube.com/embed/abc"></iframe>' });
+  sec.content.rows[0].col2.push({ kind: 'table', tableStyle: 'grid', zebra: true, table: { headers: [{ label: 'A', align: 'weird', type: 'currency' }, { label: 'B' }], rows: [['1', '2', 'extra'], ['3']] } });
+  const [out] = sanitizeSections([sec]);
+  const html = out.content.rows[0].col1.find((b) => b.kind === 'html').html;
+  assert.ok(!/script|onclick|position|evil\.example/.test(html), html);
+  assert.match(html, /color:red/);
+  assert.match(html, /youtube\.com/);
+  const tb = out.content.rows[0].col2.find((b) => b.kind === 'table').table;
+  assert.deepEqual(tb.rows, [['1', '2'], ['3', '']]);
+  assert.equal(tb.headers[0].align, 'left');
+  assert.equal(tb.headers[1].type, 'text');
+  const bad = structuredClone(sec); bad.content.rows[0].layout = 'zzz';
+  assert.throws(() => sanitizeSections([bad]), ValidationError);
+  const { RESOURCES } = await import('../src/lib/resources.js');
+  const a = validateMod.validateOrThrow(RESOURCES.awards.fields, { title: 'Test', category: 'sports', level: 'state', rank: 'gold', year: 2026 });
+  assert.equal(new M.Award({ ...a }).validateSync(), undefined);
+  assert.throws(() => validateMod.validateOrThrow(RESOURCES.awards.fields, { title: 'T', category: 'nope', level: 'state', year: 2026 }), ValidationError);
+});
 console.log(`\n${n} checks passed`);

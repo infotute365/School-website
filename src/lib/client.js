@@ -35,7 +35,8 @@ export function defaultsFor(fields, base = {}) {
   const v = { ...base };
   for (const f of fields) {
     if (f.name in v || f.type === 'manage') continue;
-    if (f.type === 'checkbox') v[f.name] = false;
+    if ('default' in f) v[f.name] = typeof f.default === 'function' ? f.default() : JSON.parse(JSON.stringify(f.default));
+    else if (f.type === 'checkbox') v[f.name] = false;
     else if (f.type === 'list' || f.type === 'images' || f.type === 'tags') v[f.name] = [];
     else if (f.type === 'select') v[f.name] = Array.isArray(f.options?.[0]) ? f.options[0][0] : f.options?.[0] ?? '';
     else v[f.name] = '';

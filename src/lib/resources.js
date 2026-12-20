@@ -7,6 +7,9 @@ export const NOTICE_CATEGORIES = ['General', 'Academic', 'Examination', 'Admissi
 export const EVENT_CATEGORIES = ['Annual Function', 'Sports Day', 'Cultural Activities', 'Independence Day', 'Republic Day', 'Educational Tours', 'Competitions', 'Parent Meet', 'Other Activities'].map((x) => [x, x]);
 export const GALLERY_CATEGORIES = ['Annual Function', 'Sports Day', 'Cultural Activities', 'Independence Day', 'Republic Day', 'Educational Tours', 'School Infrastructure', 'Other Activities'].map((x) => [x, x]);
 export const DOCUMENT_CATEGORIES = ['School Recognition Certificate', 'Affiliation Certificate', 'NOC', 'Building Safety Certificate', 'Fire Safety Certificate', 'Health and Sanitation Certificate', 'Water Testing Report', 'Land Certificate', 'School Infrastructure Details', 'Fee Structure', 'Academic Calendar', 'School Management Committee Details', 'Teacher Details', 'Other Mandatory Disclosures'].map((x) => [x, x]);
+export const AWARD_CATEGORIES = [['academic', 'Academic'], ['sports', 'Sports'], ['arts', 'Arts & Culture'], ['school', 'School recognition'], ['teacher', 'Teacher / Staff'], ['other', 'Other']];
+export const AWARD_LEVELS = [['school', 'School'], ['district', 'District'], ['state', 'State'], ['national', 'National'], ['international', 'International']];
+export const AWARD_RANKS = [['gold', 'Gold / First'], ['silver', 'Silver / Second'], ['bronze', 'Bronze / Third'], ['winner', 'Winner'], ['runnerup', 'Runner-up'], ['certificate', 'Certificate / Recognition']];
 export const CALENDAR_TYPES = [['holiday', 'Holiday'], ['exam', 'Examination'], ['ptm', 'Parent-Teacher Meeting'], ['activity', 'School activity'], ['other', 'Other']];
 export const CLASS_OPTIONS = ['Nursery', 'LKG', 'UKG', ...Array.from({ length: 12 }, (_, i) => 'Class ' + (i + 1))].map((x) => [x, x]);
 export const ENQUIRY_STATUSES = [['new', 'New'], ['contacted', 'Contacted'], ['under_process', 'Under Process'], ['converted', 'Converted'], ['rejected', 'Rejected']];
@@ -156,6 +159,32 @@ export const RESOURCES = {
       { name: 'rank', label: 'Rank / position', type: 'number', min: 1, max: 999 },
       { name: 'description', label: 'Achievement description', type: 'textarea', rows: 3, max: 600 },
       { name: 'featured', label: 'Feature on homepage', type: 'checkbox' },
+      published,
+    ],
+  },
+  awards: {
+    key: 'awards', label: 'Award', plural: 'Awards & achievements', module: 'awards', workflow: true, versioned: true, slugFrom: 'title',
+    titleField: 'title', sort: { year: -1, order: 1, createdAt: -1 }, publicPath: '/achievements/{slug}',
+    columns: [{ key: 'photo', type: 'image' }, { key: 'title' }, { key: 'category' }, { key: 'level' }, { key: 'year' }],
+    search: ['title', 'awardee', 'awardedBy', 'className'],
+    filters: [{ name: 'category', options: AWARD_CATEGORIES }, { name: 'level', options: AWARD_LEVELS }],
+    defaults: { category: 'academic', level: 'school', year: new Date().getFullYear(), showOnHome: true, published: true },
+    fields: [
+      { name: 'title', label: 'Award / achievement title', type: 'text', required: true, max: 200 },
+      { name: 'category', label: 'Category', type: 'select', options: AWARD_CATEGORIES, required: true },
+      { name: 'level', label: 'Level', type: 'select', options: AWARD_LEVELS, required: true },
+      { name: 'rank', label: 'Medal / position', type: 'select', options: AWARD_RANKS },
+      { name: 'year', label: 'Year', type: 'number', required: true, min: 1950, max: 2100 },
+      { name: 'date', label: 'Date (optional)', type: 'date' },
+      { name: 'awardee', label: 'Awarded to (student / teacher / team)', type: 'text', max: 200 },
+      { name: 'className', label: 'Class (for students)', type: 'text', max: 40 },
+      { name: 'awardedBy', label: 'Awarded by (organisation)', type: 'text', max: 200 },
+      { name: 'photo', label: 'Main photo', type: 'image' },
+      { name: 'photos', label: 'More photographs', type: 'images' },
+      { name: 'description', label: 'Details', type: 'richtext' },
+      { name: 'featured', label: 'Feature on the Achievements page (large banner)', type: 'checkbox' },
+      { name: 'showOnHome', label: 'Show on the homepage', type: 'checkbox' },
+      order,
       published,
     ],
   },

@@ -1,6 +1,7 @@
 // Client-safe registry of page-builder section types. Used by the editor UI, the renderer
 // and by the server to validate / sanitise whatever an administrator saves.
 import { uid } from './utils.js';
+import { containerFields, containerDefaults } from './blocks.js';
 
 const buttonFields = [
   { name: 'buttonText', label: 'Button text', type: 'text', max: 60 },
@@ -111,6 +112,14 @@ export const SECTION_TYPES = {
     defaults: { eyebrow: 'Academic calendar', title: 'Coming Up at School', limit: 6 },
     style: { bg: 'soft' },
   },
+  awards: {
+    label: 'Awards & achievements', group: 'Home sections', dynamic: ['awards'],
+    help: 'Awards are added under Awards & achievements in the admin panel (tick “Show on the homepage”).',
+    fields: [...sectionHead, { name: 'showStats', label: 'Show the statistics band (counted automatically)', type: 'checkbox' },
+      { name: 'limit', label: 'How many awards to show', type: 'number', min: 3, max: 12 }],
+    defaults: { eyebrow: 'Pride of our school', title: 'Awards & Achievements', subtitle: '', showStats: true, limit: 6 },
+    style: { bg: 'soft' },
+  },
   facebook: {
     label: 'Facebook feed', group: 'Home sections', dynamic: [],
     help: 'Page ID and access token are configured securely under Settings → Facebook.',
@@ -181,6 +190,13 @@ export const SECTION_TYPES = {
     fields: [...sectionHead, { name: 'url', label: 'Video link', type: 'url' }],
     defaults: { eyebrow: '', title: 'Watch', subtitle: '', url: '' },
   },
+  container: {
+    label: 'Container (rows & columns)', group: 'Layout',
+    help: 'A flexible area: add rows, choose 1–4 columns, then put text, images, tables, alerts, cards or HTML into each column. Use the style settings for background, spacing and width.',
+    fields: containerFields(sectionHead),
+    get defaults() { return containerDefaults(); },
+    style: { paddingY: 'md' },
+  },
   spacer: {
     label: 'Spacer', group: 'Content blocks',
     fields: [{ name: 'size', label: 'Size', type: 'select', options: [['sm', 'Small'], ['md', 'Medium'], ['lg', 'Large']] }],
@@ -192,7 +208,7 @@ export const SECTION_TYPES = {
 // Older pages stored this type (Notice board + Events). It now renders the same as `newsEvents` and is hidden from the Add menu.
 SECTION_TYPES.noticesEvents = { ...SECTION_TYPES.newsEvents, label: 'News + Upcoming events (older version)', legacy: true };
 
-export const SECTION_GROUPS = ['Home sections', 'Content blocks'];
+export const SECTION_GROUPS = ['Layout', 'Home sections', 'Content blocks'];
 
 export function newSection(type) {
   const def = SECTION_TYPES[type];

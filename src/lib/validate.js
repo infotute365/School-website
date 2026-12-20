@@ -44,6 +44,41 @@ function isEmpty(v) {
   return v === undefined || v === null || v === '' || (Array.isArray(v) && v.length === 0);
 }
 
+const RAW = {
+  allowedTags: [...RICH.allowedTags, 'h1', 'h5', 'h6', 'section', 'article', 'header', 'footer', 'nav', 'aside', 'figure', 'figcaption', 'small', 'sub', 'sup', 'mark', 'code', 'pre', 'dl', 'dt', 'dd', 'caption', 'colgroup', 'col', 'iframe', 'details', 'summary', 'abbr', 'cite', 'del', 'ins'],
+  allowedAttributes: {
+    a: ['href', 'target', 'rel', 'title'], img: ['src', 'alt', 'width', 'height', 'loading'], iframe: ['src', 'width', 'height', 'title', 'allowfullscreen', 'loading'],
+    td: ['colspan', 'rowspan'], th: ['colspan', 'rowspan', 'scope'], col: ['span'], colgroup: ['span'], '*': ['style', 'class', 'id', 'title'],
+  },
+  allowedStyles: { '*': {
+    color: [/^#[0-9a-f]{3,8}$/i, /^rgba?\([\d\s,.%]+\)$/i, /^[a-z]+$/i], 'background-color': [/^#[0-9a-f]{3,8}$/i, /^rgba?\([\d\s,.%]+\)$/i, /^[a-z]+$/i],
+    'text-align': [/^(left|right|center|justify)$/], 'font-size': [/^[\d.]+(px|em|rem|%)$/], 'font-weight': [/^(normal|bold|[1-9]00)$/], 'font-style': [/^(normal|italic)$/],
+    'text-decoration': [/^(none|underline|line-through)$/], padding: [/^[\d.\s]+(px|em|rem|%)?(\s[\d.]+(px|em|rem|%)?){0,3}$/], margin: [/^-?[\d.\s]+(px|em|rem|%|auto)?(\s-?[\d.]+(px|em|rem|%|auto)?){0,3}$/],
+    border: [/^[\w\s#.(),%-]{1,60}$/], 'border-radius': [/^[\d.\s]+(px|em|rem|%)(\s[\d.]+(px|em|rem|%)){0,3}$/], width: [/^[\d.]+(px|em|rem|%)$/], 'max-width': [/^[\d.]+(px|em|rem|%)$/], height: [/^[\d.]+(px|em|rem)$/],
+  } },
+  allowedSchemes: ['http', 'https', 'mailto', 'tel'],
+  allowedSchemesByTag: { img: ['http', 'https'], iframe: ['https'] },
+  allowedIframeHostnames: ['www.youtube.com', 'www.youtube-nocookie.com', 'player.vimeo.com', 'www.google.com', 'maps.google.com'],
+  allowProtocolRelative: false,
+  transformTags: RICH.transformTags,
+};
+function cleanRaw(v) { return sanitizeHtml(String(v || '').slice(0, 100000), RAW); }
+
+const ALIGNS = ['left', 'center', 'right'];
+const CELL_TYPES = ['text', 'currency', 'badge', 'dot'];
+function cleanTable(v) {
+  const src = v && typeof v === 'object' ? v : {};
+  const headers = (Array.isArray(src.headers) ? src.headers : []).slice(0, 12).map((h) => ({
+    label: String(h?.label ?? '').slice(0, 80).trim(), sub: String(h?.sub ?? '').slice(0, 60).trim(),
+    align: ALIGNS.includes(h?.align) ? h.align : 'left', type: CELL_TYPES.includes(h?.type) ? h.type : 'text',
+  }));
+  const rows = (Array.isArray(src.rows) ? src.rows : []).slice(0, 300).map((r) => {
+    const arr = Array.isArray(r) ? r : [];
+    return headers.map((_, i) => String(arr[i] ?? '').replace(/\u0000/g, '').slice(0, 200).trim());
+  });
+  return { headers, rows };
+}
+
 function cleanValue(f, v, path, errors) {
   const label = f.label || f.name;
   const req = (msg) => errors.push({ path, message: msg || `${label} is required` });
@@ -141,6 +176,8 @@ function cleanValue(f, v, path, errors) {
         return r.data;
       });
     }
+    case 'table': return cleanTable(v);
+    case 'rawhtml': return cleanRaw(v);
     case 'secret':
       return typeof v === 'string' ? v.trim().slice(0, 2000) : '';
     case 'textarea':
@@ -163,7 +200,9 @@ export function sanitizeFields(fields, input, basePath = '', { partial = false }
     if (f.type === 'manage') continue;
     if (partial && !(f.name in src)) continue;
     const path = basePath ? `${basePath}.${f.name}` : f.name;
-    const val = cleanValue(f, src[f.name], path, errors);
+    // A field hidden by its showIf (e.g. table options on a text block) can never be "required".
+    const hidden = f.showIf && !Object.entries(f.showIf).every(([k, v]) => (Array.isArray(v) ? v.includes(src[k]) : src[k] === v));
+    const val = cleanValue(hidden && f.required ? { ...f, required: false } : f, src[f.name], path, errors);
     if (val !== undefined) data[f.name] = val;
   }
   return { data, errors };

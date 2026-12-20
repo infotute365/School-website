@@ -217,7 +217,7 @@ export async function createPage({ title, slug }, user, ip) {
   const cleanTitle = String(title || '').trim().slice(0, 120);
   if (!cleanTitle) throw new ValidationError([{ path: 'title', message: 'Page title is required' }]);
   const base = slugify(slug || cleanTitle);
-  const RESERVED = ['admin', 'api', 'notices', 'gallery', 'events', 'news', 'teachers', 'staff', 'documents', 'toppers', 'search', 'contact', 'admission-enquiry', 'academic-calendar', 'chairman-message', 'principal-message', 'leadership', 'about', 'home', 'sitemap', 'robots'];
+  const RESERVED = ['achievements', 'admin', 'api', 'notices', 'gallery', 'events', 'news', 'teachers', 'staff', 'documents', 'toppers', 'search', 'contact', 'admission-enquiry', 'academic-calendar', 'chairman-message', 'principal-message', 'leadership', 'about', 'home', 'sitemap', 'robots'];
   if (!base || RESERVED.includes(base)) throw new ValidationError([{ path: 'slug', message: 'That address is reserved. Please choose another page address.' }]);
   if (await Page.exists({ slug: base })) throw new ValidationError([{ path: 'slug', message: 'A page with that address already exists.' }]);
   const heading = [{ id: 'sec_intro', type: 'heading', visible: true, content: { eyebrow: '', title: cleanTitle, subtitle: '' }, style: { bg: 'soft', align: 'center', paddingY: 'md', width: 'normal', customBg: '#ffffff' } }];
