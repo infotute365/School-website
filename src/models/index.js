@@ -40,6 +40,7 @@ export const WebsiteSettings = define('WebsiteSettings', new Schema({
   contact: { type: Mixed, default: {} },
   social: { type: Mixed, default: {} },
   nav: { items: [navItem] },
+  theme: { type: Mixed, default: {} },
   footer: { about: String, columns: [{ title: String, links: [link] }], copyright: String },
   updatedBy: { type: ObjectId, ref: 'AdminUser' },
 }, T));

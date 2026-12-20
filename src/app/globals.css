@@ -3,11 +3,39 @@
 @tailwind utilities;
 
 @layer base {
+  /* Theme tokens: defaults here, overridden at runtime by the admin Theme settings (see lib/theme.js). */
+  :root {
+    --c-navy-50: 240 246 253;
+    --c-navy-100: 219 232 250;
+    --c-navy-200: 188 212 245;
+    --c-navy-300: 143 182 238;
+    --c-navy-400: 93 147 226;
+    --c-navy-500: 51 116 207;
+    --c-navy-600: 33 92 181;
+    --c-navy-700: 26 74 148;
+    --c-navy-800: 20 57 122;
+    --c-navy-900: 12 42 92;
+    --c-navy-950: 7 26 60;
+    --c-gold-50: 236 253 243;
+    --c-gold-100: 209 250 223;
+    --c-gold-200: 166 244 197;
+    --c-gold-300: 108 233 166;
+    --c-gold-400: 50 213 131;
+    --c-gold-500: 18 183 106;
+    --c-gold-600: 2 122 72;
+    --c-gold-700: 5 96 58;
+    --c-gold-800: 5 79 49;
+    --c-gold-900: 4 64 41;
+    --c-gold-950: 2 44 28;
+    --r-md: 0.375rem; --r-lg: 0.5rem; --r-xl: 0.75rem; --r-2xl: 1rem;
+    --font-heading: Georgia, Cambria, "Times New Roman", serif;
+    --font-body: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  }
   html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
-  body { @apply bg-white text-slate-800 antialiased; font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; }
-  h1, h2, h3, .font-display { font-family: Georgia, Cambria, "Times New Roman", serif; letter-spacing: -0.01em; }
-  :focus-visible { outline: 2px solid #12b76a; outline-offset: 2px; border-radius: 4px; }
-  ::selection { background: #a6f4c5; color: #0c2a5c; }
+  body { @apply bg-white text-slate-800 antialiased; font-family: var(--font-body); }
+  h1, h2, h3, .font-display { font-family: var(--font-heading); letter-spacing: -0.01em; }
+  :focus-visible { outline: 2px solid rgb(var(--c-gold-500)); outline-offset: 2px; border-radius: 4px; }
+  ::selection { background: rgb(var(--c-gold-200)); color: rgb(var(--c-navy-900)); }
   @media (prefers-reduced-motion: reduce) {
     html { scroll-behavior: auto; }
     *, *::before, *::after { animation-duration: .001ms !important; transition-duration: .001ms !important; }
@@ -52,8 +80,8 @@
   .prose-dark blockquote { @apply bg-white/10 text-white/90; }
 
   /* Edit-mode chrome */
-  .edit-outline { outline: 2px dashed rgba(18,183,106,.0); outline-offset: -2px; transition: outline-color .15s; }
-  .edit-outline:hover, .edit-outline.is-active { outline-color: rgba(18,183,106,.9); }
+  .edit-outline { outline: 2px dashed rgb(var(--c-gold-500) / 0); outline-offset: -2px; transition: outline-color .15s; }
+  .edit-outline:hover, .edit-outline.is-active { outline-color: rgb(var(--c-gold-500) / .9); }
 }
 
 @layer utilities {

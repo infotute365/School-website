@@ -110,7 +110,7 @@ export function Pagination({ page, pages, basePath, params = {} }) {
 export function PageHero({ title, subtitle, eyebrow, crumbs = [] }) {
   return (
     <header className="relative overflow-hidden bg-navy-900 text-white">
-      <div className="absolute inset-0 bg-[radial-gradient(circle_at_80%_0%,rgba(18,183,106,.25),transparent_55%)]" aria-hidden />
+      <div className="absolute inset-0 bg-[radial-gradient(circle_at_80%_0%,rgb(var(--c-gold-500)/.25),transparent_55%)]" aria-hidden />
       <div className="absolute -bottom-px left-0 right-0 h-1 bg-gradient-to-r from-gold-500 via-gold-300 to-gold-500" aria-hidden />
       <Container className="relative py-12 md:py-16">
         <nav aria-label="Breadcrumb" className="mb-3 text-xs text-white/60">

@@ -71,4 +71,20 @@ t('contact form data fits the model', () => {
   const c = validateOrThrow(CONTACT_FIELDS, { name: 'A', email: 'a@b.co', message: 'hello' });
   assert.equal(new M.ContactEnquiry({ ...c }).validateSync(), undefined);
 });
+t('theme: scales, css and validation', async () => {
+  const th = await import('../src/lib/theme.js');
+  const { SETTINGS_GROUPS } = await import('../src/lib/settingsForms.js');
+  assert.equal(th.themeCss({}), '', 'default theme emits no overrides');
+  const sc = th.scale('#4a1d6b', 'primary');
+  assert.equal(sc[800], '#4a1d6b');
+  assert.equal(Object.keys(sc).length, 11);
+  const css = th.themeCss({ preset: 'plum-teal', radius: 'sharp', headingFont: 'verdana' });
+  assert.match(css, /--c-navy-800:74 29 107/);
+  assert.match(css, /--r-2xl:4px/);
+  assert.ok(!/[<>]/.test(css));
+  assert.equal(th.resolveTheme({ preset: 'custom', primary: 'red;}</style>' }).primary, th.DEFAULT_PRIMARY);
+  const clean = validateMod.validateOrThrow(SETTINGS_GROUPS.theme.fields, { preset: 'custom', primary: '#112233', accent: '#abcdef', headingFont: 'georgia', bodyFont: 'system', radius: 'round' });
+  assert.equal(clean.primary, '#112233');
+  assert.throws(() => validateMod.validateOrThrow(SETTINGS_GROUPS.theme.fields, { preset: 'x', primary: '#112233', accent: '#abcdef', headingFont: 'georgia', bodyFont: 'system', radius: 'round' }), ValidationError);
+});
 console.log(`\n${n} checks passed`);

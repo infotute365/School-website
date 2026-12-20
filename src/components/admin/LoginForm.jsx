@@ -15,7 +15,7 @@ export default function LoginForm({ school }) {
     } catch (err) { setMsg(err.message); setBusy(false); }
   };
   return (
-    <div className="flex min-h-screen items-center justify-center bg-[radial-gradient(circle_at_20%_10%,rgba(18,183,106,.25),transparent_45%),linear-gradient(135deg,#0c2a5c,#1a4d9c)] p-4">
+    <div className="flex min-h-screen items-center justify-center bg-[radial-gradient(circle_at_20%_10%,rgb(var(--c-gold-500)/.25),transparent_45%),linear-gradient(135deg,rgb(var(--c-navy-900)),rgb(var(--c-navy-700)))] p-4">
       <form onSubmit={submit} className="w-full max-w-md rounded-3xl bg-white p-8 shadow-2xl" noValidate>
         <p className="text-center text-xs font-bold uppercase tracking-[0.2em] text-gold-600">Admin panel</p>
         <h1 className="mt-1 text-center font-display text-3xl font-bold text-navy-900">{school}</h1>

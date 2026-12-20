@@ -1,5 +1,5 @@
 import { route } from '@/lib/api.js';
-import { CalendarEvent } from '@/models/index.js';
+import { CalendarEvent, Event } from '@/models/index.js';
 import { getSiteSettings } from '@/lib/site.js';
 
 export const dynamic = 'force-dynamic';
@@ -9,7 +9,8 @@ const esc = (s = '') => String(s).replace(/\\/g, '\\\\').replace(/;/g, '\;').rep
 
 // Subscribe-able / downloadable iCalendar feed of the academic calendar.
 export const GET = route(async () => {
-  const [rows, settings] = await Promise.all([CalendarEvent.find({ published: true }).sort({ startDate: 1 }).lean(), getSiteSettings()]);
+  const [cal, evs, settings] = await Promise.all([CalendarEvent.find({ published: true }).sort({ startDate: 1 }).lean(), Event.find({ published: true }).select('title date endDate location').sort({ date: 1 }).lean(), getSiteSettings()]);
+  const rows = [...cal, ...evs.map((e) => ({ _id: e._id, title: e.title, startDate: e.date, endDate: e.endDate, description: e.location ? `Venue: ${e.location}` : '', type: 'event', updatedAt: e.updatedAt }))];
   const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', `PRODID:-//${esc(settings.general.schoolName)}//Academic Calendar//EN`, 'CALSCALE:GREGORIAN', `X-WR-CALNAME:${esc(settings.general.schoolName)} – Academic Calendar`];
   for (const r of rows) {
     const end = new Date(new Date(r.endDate || r.startDate).getTime() + 86400000); // DTEND is exclusive for all-day events

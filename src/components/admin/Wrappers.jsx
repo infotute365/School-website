@@ -3,6 +3,7 @@ import { RESOURCES } from '@/lib/resources.js';
 import { SETTINGS_GROUPS } from '@/lib/settingsForms.js';
 import { ResourceManager } from '@/components/editor/ResourceManager.jsx';
 import { SettingsForm } from '@/components/editor/RecordForm.jsx';
+import ThemeEditor from './ThemeEditor.jsx';
 import { PageTitle, Card, Guard } from './bits.jsx';
 
 export function ResourcePage({ resource }) {
@@ -20,7 +21,7 @@ export function SettingsPage({ group }) {
   return (
     <Guard perm="settings">
       <PageTitle title={g.label} sub={g.help} />
-      <Card><SettingsForm group={group} /></Card>
+      <Card>{group === 'theme' ? <ThemeEditor /> : <SettingsForm group={group} />}</Card>
     </Guard>
   );
 }

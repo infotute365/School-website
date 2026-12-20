@@ -1,5 +1,6 @@
 'use client';
 // Renderers for every page-builder section type. Used by the public site and by the front-end editor.
+import CalendarBoard from '@/components/site/CalendarBoard.jsx';
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { Container, SectionHeading, LinkButton, Img, Avatar, RichText, Badge, DateBadge, TYPE_TONE, TYPE_LABEL } from '@/components/ui.jsx';
@@ -119,7 +120,7 @@ function Slider({ content: c, data, settings, contained }) {
           <div key={s.id || k} className={cn('absolute inset-0 transition-opacity duration-700', k === idx ? 'opacity-100' : 'pointer-events-none opacity-0')} aria-hidden={k !== idx}>
             {s.image
               ? <Img src={s.image} alt="" className="h-full w-full object-cover" loading={k === 0 ? 'eager' : 'lazy'} />
-              : <div className="h-full w-full bg-[radial-gradient(circle_at_75%_20%,rgba(18,183,106,.35),transparent_50%),linear-gradient(135deg,#0c2a5c,#215cb5)]" />}
+              : <div className="h-full w-full bg-[radial-gradient(circle_at_75%_20%,rgb(var(--c-gold-500)/.35),transparent_50%),linear-gradient(135deg,rgb(var(--c-navy-900)),rgb(var(--c-navy-600)))]" />}
             <div className={cn('absolute inset-0', overlay)} />
             <div className="absolute inset-0 flex items-center">
               <Wrap contained={contained}>
@@ -418,28 +419,11 @@ function Teachers({ content: c, style: st, data }) {
   );
 }
 
-export function CalendarRow({ e }) {
-  const same = !e.endDate || fmtDate(e.endDate) === fmtDate(e.startDate);
-  return (
-    <div className="flex items-center gap-4 p-4 sm:p-5">
-      <DateBadge date={e.startDate} tone={e.type === 'holiday' ? 'gold' : 'navy'} />
-      <div className="min-w-0 flex-1 text-left">
-        <p className="font-semibold text-navy-900">{e.title}</p>
-        <p className="text-sm text-slate-500">{same ? fmtDate(e.startDate) : `${fmtDate(e.startDate)} – ${fmtDate(e.endDate)}`}</p>
-      </div>
-      <Badge tone={TYPE_TONE[e.type]}>{TYPE_LABEL[e.type] || e.type}</Badge>
-    </div>
-  );
-}
-
 function Calendar({ content: c, style: st, data }) {
-  const items = (data.calendar || []).slice(0, c.limit || 6);
   return (
     <>
       {head(c, st, false)}
-      {!items.length && <p className="text-slate-500">The calendar will be published soon.</p>}
-      <ul className="divide-y divide-slate-100 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-card">{items.map((e) => <li key={e.id}><CalendarRow e={e} /></li>)}</ul>
-      {more('/academic-calendar', 'Full academic calendar')}
+      <CalendarBoard feed={data.calendar} limit={c.limit || 6} moreHref="/academic-calendar" />
     </>
   );
 }

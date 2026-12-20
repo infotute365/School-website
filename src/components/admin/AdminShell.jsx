@@ -36,6 +36,7 @@ const NAV = [
   ] },
   { group: 'Site settings', items: [
     { href: '/admin/settings/general', label: 'Website settings', icon: '⚙️', perm: 'settings' },
+    { href: '/admin/settings/theme', label: 'Theme & appearance', icon: '🎨', perm: 'settings' },
     { href: '/admin/settings/contact', label: 'Contact information', icon: '📞', perm: 'settings' },
     { href: '/admin/settings/social', label: 'Social media', icon: '🔗', perm: 'settings' },
     { href: '/admin/settings/nav', label: 'Navigation menu', icon: '☰', perm: 'settings' },

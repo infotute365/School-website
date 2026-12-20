@@ -1,6 +1,7 @@
 import './globals.css';
 import { env } from '@/lib/env.js';
 import { getSeo, getSiteSettings } from '@/lib/site.js';
+import { themeCss, resolveTheme, scale } from '@/lib/theme.js';
 
 export const dynamic = 'force-dynamic';
 
@@ -20,12 +21,21 @@ export async function generateMetadata() {
   };
 }
 
-export const viewport = { width: 'device-width', initialScale: 1, themeColor: '#0c2a5c' };
+export async function generateViewport() {
+  let color = '#0c2a5c';
+  try { color = scale(resolveTheme((await getSiteSettings()).theme).primary, 'primary')[900]; } catch { /* default */ }
+  return { width: 'device-width', initialScale: 1, themeColor: color };
+}
 
-export default function RootLayout({ children }) {
+export default async function RootLayout({ children }) {
+  let css = '';
+  try { css = themeCss((await getSiteSettings()).theme); } catch { /* database offline: stylesheet defaults apply */ }
   return (
     <html lang="en">
-      <body>{children}</body>
+      <body>
+        {css && <style id="site-theme" dangerouslySetInnerHTML={{ __html: css }} />}
+        {children}
+      </body>
     </html>
   );
 }

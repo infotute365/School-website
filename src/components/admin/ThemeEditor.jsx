@@ -1,0 +1,113 @@
+'use client';
+import { useEffect, useState } from 'react';
+import { api, errorMap } from '@/lib/client.js';
+import { useToast } from '@/components/Toast.jsx';
+import { PRESETS, FONTS, RADII, THEME_DEFAULTS, resolveTheme, themeVars, scale } from '@/lib/theme.js';
+import { cn } from '@/lib/utils.js';
+
+function Swatch({ p, a }) {
+  return <span className="flex h-6 w-14 overflow-hidden rounded-md border border-slate-200"><i className="block flex-1" style={{ background: p }} /><i className="block flex-1" style={{ background: a }} /></span>;
+}
+
+export function Preview({ theme }) {
+  // Same Tailwind classes as the real site, scoped to this box by inline CSS variables.
+  const style = { ...themeVars(theme, { all: true }), fontFamily: 'var(--font-body)' };
+  return (
+    <div style={style} className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-card">
+      <div className="bg-navy-900 px-4 py-1.5 text-xs text-white/80">☎ +91 00000 00000 · office@school.example</div>
+      <div className="flex items-center justify-between px-4 py-3">
+        <div><p className="font-display text-lg font-bold text-navy-900">Your School Name</p><p className="text-xs text-slate-500">Affiliated to CBSE</p></div>
+        <span className="btn btn-gold btn-sm">Apply Now</span>
+      </div>
+      <div className="bg-navy-800 px-4 py-2 text-sm font-semibold text-white">Home &nbsp; About &nbsp; Admissions &nbsp; Gallery &nbsp; Contact</div>
+      <div className="bg-[linear-gradient(135deg,rgb(var(--c-navy-900)),rgb(var(--c-navy-600)))] px-5 py-8 text-white">
+        <p className="text-xs font-bold uppercase tracking-widest text-gold-300">Welcome</p>
+        <h3 className="font-display mt-1 text-2xl font-bold">Learning that lasts a lifetime</h3>
+        <div className="mt-4 flex gap-2"><span className="btn btn-gold btn-sm">Admissions</span><span className="btn btn-outline-light btn-sm">Contact us</span></div>
+      </div>
+      <div className="grid gap-3 p-4 sm:grid-cols-2">
+        <div className="card p-4"><span className="badge bg-gold-100 text-gold-800">Notice</span><p className="font-display mt-2 font-bold text-navy-900">Annual day celebrations</p><p className="mt-1 text-sm text-slate-600">Sample body text in the chosen font. <span className="link">Read more</span></p></div>
+        <div className="card p-4"><p className="font-display font-bold text-navy-900">Admission enquiry</p><input className="input mt-2" placeholder="Student name" readOnly /><span className="btn btn-primary btn-sm mt-3">Submit</span></div>
+      </div>
+    </div>
+  );
+}
+
+export default function ThemeEditor() {
+  const toast = useToast();
+  const [v, setV] = useState(null);
+  const [msg, setMsg] = useState('');
+  const [busy, setBusy] = useState(false);
+
+  useEffect(() => { api('/api/admin/settings/theme').then((r) => setV({ ...THEME_DEFAULTS, ...r.values })).catch((e) => setMsg(e.message)); }, []);
+  if (!v) return <div className="py-10 text-center text-sm text-slate-500">{msg || 'Loading…'}</div>;
+
+  const set = (k, val) => setV((x) => ({ ...x, [k]: val }));
+  const pick = (id) => setV((x) => ({ ...x, preset: id, ...(PRESETS[id] ? { primary: PRESETS[id].primary, accent: PRESETS[id].accent } : {}) }));
+  const eff = resolveTheme(v);
+  const custom = v.preset === 'custom';
+
+  const save = async (body) => {
+    setBusy(true); setMsg('');
+    try {
+      const r = await api('/api/admin/settings/theme', { method: 'PUT', body });
+      setV({ ...THEME_DEFAULTS, ...r.values });
+      toast('Theme saved. Refresh the website to see it.');
+    } catch (e) { setMsg(Object.values(errorMap(e)).join(' ') || e.message); } finally { setBusy(false); }
+  };
+  const full = { preset: v.preset, primary: eff.primary, accent: eff.accent, headingFont: eff.headingFont, bodyFont: eff.bodyFont, radius: eff.radius };
+
+  return (
+    <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
+      <div className="space-y-6">
+        {msg && <p className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700" role="alert">{msg}</p>}
+        <section>
+          <h3 className="mb-2 font-semibold text-slate-800">Colour scheme</h3>
+          <div className="grid gap-2 sm:grid-cols-2">
+            {Object.entries(PRESETS).map(([id, p]) => (
+              <button key={id} type="button" onClick={() => pick(id)} className={cn('flex items-center gap-3 rounded-xl border p-3 text-left text-sm transition', v.preset === id ? 'border-navy-700 bg-navy-50 ring-2 ring-navy-200' : 'border-slate-200 hover:border-slate-400')}>
+                <Swatch p={p.primary} a={p.accent} /><span className="font-medium">{p.label}</span>
+              </button>
+            ))}
+            <button type="button" onClick={() => pick('custom')} className={cn('flex items-center gap-3 rounded-xl border p-3 text-left text-sm transition', custom ? 'border-navy-700 bg-navy-50 ring-2 ring-navy-200' : 'border-slate-200 hover:border-slate-400')}>
+              <Swatch p={eff.primary} a={eff.accent} /><span className="font-medium">Custom colours</span>
+            </button>
+          </div>
+          {custom && (
+            <div className="mt-3 grid gap-3 sm:grid-cols-2">
+              {[['primary', 'Primary colour'], ['accent', 'Accent colour']].map(([k, l]) => (
+                <label key={k} className="block text-sm"><span className="label">{l}</span>
+                  <span className="flex items-center gap-2"><input type="color" className="h-10 w-14 cursor-pointer rounded border border-slate-300" value={eff[k]} onChange={(e) => set(k, e.target.value)} /><code className="text-xs text-slate-500">{eff[k]}</code></span>
+                </label>
+              ))}
+              <p className="text-xs text-slate-500 sm:col-span-2">Lighter and darker shades are generated automatically. Choose a fairly dark primary colour so white text stays readable.</p>
+            </div>
+          )}
+          <div className="mt-3 flex gap-0.5 overflow-hidden rounded-lg">{Object.values(scale(eff.primary, 'primary')).map((h, i) => <i key={i} className="block h-4 flex-1" style={{ background: h }} />)}</div>
+          <div className="mt-0.5 flex gap-0.5 overflow-hidden rounded-lg">{Object.values(scale(eff.accent, 'accent')).map((h, i) => <i key={i} className="block h-4 flex-1" style={{ background: h }} />)}</div>
+        </section>
+
+        <section className="grid gap-3 sm:grid-cols-2">
+          {[['headingFont', 'Heading font'], ['bodyFont', 'Body font']].map(([k, l]) => (
+            <label key={k} className="block"><span className="label">{l}</span>
+              <select className="input" value={eff[k]} onChange={(e) => set(k, e.target.value)}>{Object.entries(FONTS).map(([id, f]) => <option key={id} value={id}>{f.label}</option>)}</select>
+            </label>
+          ))}
+        </section>
+
+        <section>
+          <span className="label">Corner style</span>
+          <div className="flex flex-wrap gap-2">
+            {Object.entries(RADII).map(([id, r]) => <button key={id} type="button" onClick={() => set('radius', id)} className={cn('btn btn-sm', eff.radius === id ? 'btn-primary' : 'btn-outline')}>{r.label}</button>)}
+          </div>
+        </section>
+
+        <div className="sticky bottom-0 flex flex-wrap gap-2 border-t border-slate-200 bg-white/95 py-3 backdrop-blur">
+          <button type="button" className="btn btn-primary" disabled={busy} onClick={() => save(full)}>{busy ? 'Saving…' : 'Save theme'}</button>
+          <button type="button" className="btn btn-outline" disabled={busy} onClick={() => { if (confirm('Reset colours, fonts and corners to the default theme?')) save(THEME_DEFAULTS); }}>Reset to default</button>
+        </div>
+      </div>
+      <div><h3 className="mb-2 font-semibold text-slate-800">Live preview</h3><Preview theme={full} /></div>
+    </div>
+  );
+}

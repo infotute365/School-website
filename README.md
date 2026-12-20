@@ -55,3 +55,16 @@ bcrypt (cost 12) passwords with lock-out after repeated failures; httpOnly SameS
 
 ## Tests
 `npm test` runs logic tests that need no database (sanitising, CSV, CAPTCHA, permissions, encryption).
+
+## Theme & appearance (admin)
+
+**Admin → Site settings → Theme & appearance** lets a Super Admin / Administrator change the whole website look without code:
+five presets (Blue & Green default, Navy & Gold, Plum & Teal, Forest & Amber, Maroon & Sky), custom primary/accent colours
+(light and dark shades are generated automatically), heading/body fonts (safe system font stacks, no external requests) and
+corner style (sharp / rounded / extra round), with a live preview and *Reset to default*. Saved changes are versioned.
+Implementation: Tailwind colours and radii read CSS variables (`src/app/globals.css`), and `src/lib/theme.js` injects overrides in the root layout.
+
+## Academic calendar
+
+The homepage section and `/academic-calendar` show a filterable list beside a month picker; public Events are merged in,
+and the `.ics` feed includes them too.

@@ -106,8 +106,8 @@ export const SECTION_TYPES = {
     defaults: { eyebrow: 'Our faculty', title: 'Meet Our Teachers', limit: 4 },
   },
   calendar: {
-    label: 'Academic calendar (upcoming)', group: 'Home sections', dynamic: ['calendar'],
-    fields: [...sectionHead, { name: 'limit', label: 'How many entries', type: 'number', min: 3, max: 12 }],
+    label: 'Academic calendar (list + month panel)', group: 'Home sections', dynamic: ['calendar'],
+    fields: [...sectionHead, { name: 'limit', label: 'How many upcoming entries to list', type: 'number', min: 3, max: 12 }],
     defaults: { eyebrow: 'Academic calendar', title: 'Coming Up at School', limit: 6 },
     style: { bg: 'soft' },
   },

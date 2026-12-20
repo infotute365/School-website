@@ -341,6 +341,7 @@ export const SETTINGS_DEFAULTS = {
   contact: { address: '', email: '', phone: '', phone2: '', whatsapp: '', officeHours: '', mapEmbed: '', mapLink: '' },
   social: { facebook: '', instagram: '', youtube: '', twitter: '', linkedin: '' },
   nav: { items: [] },
+  theme: { preset: 'blue-green', primary: '#14397a', accent: '#12b76a', headingFont: 'georgia', bodyFont: 'system', radius: 'rounded' },
   footer: { about: '', columns: [], copyright: '' },
 };
 

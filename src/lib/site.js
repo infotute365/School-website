@@ -30,6 +30,7 @@ export async function getSiteSettings() {
     social: { ...SETTINGS_DEFAULTS.social, ...(j.social || {}) },
     nav: { items: j.nav?.items || [] },
     footer: { ...SETTINGS_DEFAULTS.footer, ...(j.footer || {}) },
+    theme: { ...SETTINGS_DEFAULTS.theme, ...(j.theme || {}) },
   };
 }
 
@@ -134,9 +135,30 @@ export async function getUpcomingCalendar(limit = 12) {
   return plain2(await CalendarEvent.find({ ...published, $or: [{ startDate: { $gte: now } }, { endDate: { $gte: now } }] }).sort({ startDate: 1 }).limit(limit).lean());
 }
 
+const iso = (d) => new Date(d).toISOString().slice(0, 10);
+
+/**
+ * Unified feed for the academic calendar: calendar entries plus public events, as plain
+ * date-only (YYYY-MM-DD) items covering roughly six months back to eighteen months ahead.
+ */
+export async function getCalendarFeed() {
+  const now = today();
+  const from = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - 6, 1));
+  const to = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() + 18, 1));
+  const [cal, ev] = await Promise.all([
+    CalendarEvent.find({ ...published, startDate: { $lt: to }, $or: [{ endDate: { $gte: from } }, { startDate: { $gte: from } }] }).sort({ startDate: 1 }).limit(600).lean(),
+    Event.find({ ...published, date: { $lt: to }, $or: [{ endDate: { $gte: from } }, { date: { $gte: from } }] }).select('title slug date endDate time location').sort({ date: 1 }).limit(300).lean(),
+  ]);
+  const items = [
+    ...cal.map((e) => ({ id: String(e._id), kind: 'calendar', title: e.title, type: e.type || 'other', start: iso(e.startDate), end: iso(e.endDate || e.startDate), note: e.description || '' })),
+    ...ev.map((e) => ({ id: String(e._id), kind: 'event', title: e.title, type: 'event', start: iso(e.date), end: iso(e.endDate || e.date), note: [e.time, e.location].filter(Boolean).join(' · '), href: e.slug ? `/events/${e.slug}` : '' })),
+  ];
+  return { items: items.sort((a, b) => a.start.localeCompare(b.start)), today: iso(now) };
+}
+
 const LOADERS = {
   banners: getBanners, messages: getMessages, notices: getHomeNotices, events: getUpcomingEvents, news: getLatestNews,
-  gallery: getFeaturedGallery, toppers: getFeaturedToppers, teachers: getFeaturedTeachers, calendar: getUpcomingCalendar,
+  gallery: getFeaturedGallery, toppers: getFeaturedToppers, teachers: getFeaturedTeachers, calendar: getCalendarFeed,
 };
 
 export const DYNAMIC_KEYS = Object.keys(LOADERS);

@@ -1,4 +1,5 @@
-// NOTE: colour scale names are historical. `navy` = brand BLUE, `gold` = brand GREEN.
+// NOTE: colour scale names are historical. `navy` = PRIMARY brand colour (blue by default), `gold` = ACCENT (green by default).
+// The values live in CSS variables (see globals.css) so the admin Theme settings can change them at runtime.
 /** @type {import('tailwindcss').Config} */
 module.exports = {
   content: ['./src/**/*.{js,jsx}'],
@@ -6,18 +7,37 @@ module.exports = {
     extend: {
       colors: {
         navy: {
-          50: '#f0f6fd', 100: '#dbe8fa', 200: '#bcd4f5', 300: '#8fb6ee', 400: '#5d93e2',
-          500: '#3374cf', 600: '#215cb5', 700: '#1a4a94', 800: '#14397a', 900: '#0c2a5c', 950: '#071a3c',
+          50: 'rgb(var(--c-navy-50) / <alpha-value>)',
+          100: 'rgb(var(--c-navy-100) / <alpha-value>)',
+          200: 'rgb(var(--c-navy-200) / <alpha-value>)',
+          300: 'rgb(var(--c-navy-300) / <alpha-value>)',
+          400: 'rgb(var(--c-navy-400) / <alpha-value>)',
+          500: 'rgb(var(--c-navy-500) / <alpha-value>)',
+          600: 'rgb(var(--c-navy-600) / <alpha-value>)',
+          700: 'rgb(var(--c-navy-700) / <alpha-value>)',
+          800: 'rgb(var(--c-navy-800) / <alpha-value>)',
+          900: 'rgb(var(--c-navy-900) / <alpha-value>)',
+          950: 'rgb(var(--c-navy-950) / <alpha-value>)',
         },
         gold: {
-          50: '#ecfdf3', 100: '#d1fadf', 200: '#a6f4c5', 300: '#6ce9a6', 400: '#32d583',
-          500: '#12b76a', 600: '#027a48', 700: '#05603a', 800: '#054f31', 900: '#044029',
+          50: 'rgb(var(--c-gold-50) / <alpha-value>)',
+          100: 'rgb(var(--c-gold-100) / <alpha-value>)',
+          200: 'rgb(var(--c-gold-200) / <alpha-value>)',
+          300: 'rgb(var(--c-gold-300) / <alpha-value>)',
+          400: 'rgb(var(--c-gold-400) / <alpha-value>)',
+          500: 'rgb(var(--c-gold-500) / <alpha-value>)',
+          600: 'rgb(var(--c-gold-600) / <alpha-value>)',
+          700: 'rgb(var(--c-gold-700) / <alpha-value>)',
+          800: 'rgb(var(--c-gold-800) / <alpha-value>)',
+          900: 'rgb(var(--c-gold-900) / <alpha-value>)',
+          950: 'rgb(var(--c-gold-950) / <alpha-value>)',
         },
       },
       fontFamily: {
-        serif: ['Georgia', 'Cambria', '"Times New Roman"', 'serif'],
-        sans: ['ui-sans-serif', 'system-ui', '-apple-system', '"Segoe UI"', 'Roboto', '"Helvetica Neue"', 'Arial', 'sans-serif'],
+        serif: ['var(--font-heading)'],
+        sans: ['var(--font-body)'],
       },
+      borderRadius: { md: 'var(--r-md)', lg: 'var(--r-lg)', xl: 'var(--r-xl)', '2xl': 'var(--r-2xl)' },
       boxShadow: {
         card: '0 1px 2px rgba(12,42,92,.06), 0 8px 24px -8px rgba(12,42,92,.12)',
         lift: '0 2px 4px rgba(12,42,92,.08), 0 16px 32px -12px rgba(12,42,92,.22)',

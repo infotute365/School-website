@@ -6,6 +6,10 @@ const linkList = (name, label) => ({
   of: [{ name: 'label', label: 'Label', type: 'text', required: true, max: 60 }, { name: 'href', label: 'Link', type: 'url', required: true }],
 });
 
+import { PRESETS, FONTS, RADII } from './theme.js';
+
+const opts = (o) => Object.entries(o).map(([v, x]) => [v, x.label]);
+
 export const SETTINGS_GROUPS = {
   general: {
     label: 'Website settings', doc: 'settings', module: 'settings', workflow: false,
@@ -24,6 +28,18 @@ export const SETTINGS_GROUPS = {
       { name: 'cookieEnabled', label: 'Show cookie / privacy notice', type: 'checkbox' },
       { name: 'cookieText', label: 'Cookie notice text', type: 'textarea', rows: 2, max: 400 },
       { name: 'whatsappEnabled', label: 'Show floating WhatsApp button', type: 'checkbox' },
+    ],
+  },
+  theme: {
+    label: 'Theme & appearance', doc: 'settings', module: 'settings',
+    help: 'Choose the colour scheme, fonts and corner style for the whole website. Changes go live as soon as you save.',
+    fields: [
+      { name: 'preset', label: 'Colour scheme', type: 'select', options: [...opts(PRESETS), ['custom', 'Custom colours']] },
+      { name: 'primary', label: 'Primary colour (header, buttons, headings)', type: 'color' },
+      { name: 'accent', label: 'Accent colour (highlights, badges, links)', type: 'color' },
+      { name: 'headingFont', label: 'Heading font', type: 'select', options: opts(FONTS) },
+      { name: 'bodyFont', label: 'Body font', type: 'select', options: opts(FONTS) },
+      { name: 'radius', label: 'Corner style', type: 'select', options: opts(RADII) },
     ],
   },
   contact: {
