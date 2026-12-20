@@ -34,6 +34,12 @@ export const HEADER_STYLES = {
   compact: { label: 'Compact single row (logo, menu and Apply button in one line)' },
   centered: { label: 'Centred logo with the menu underneath' },
 };
+export const HERO_STYLES = {
+  classic: { label: 'Classic – slider with Notice Board beside it' },
+  overlay: { label: 'A · Photo overlay + floating “Latest Notices” card' },
+  split: { label: 'B · Split: dark slider + separate notice panel' },
+  tabs: { label: 'C · Photo hero + tabbed notice card' },
+};
 export const HEADER_DEFAULTS = { headerStyle: 'classic', headerSticky: true, headerTopBar: true, headerSearch: true, headerCta: true, headerCtaText: 'Apply Now', headerCtaLink: '/admission-enquiry' };
 
 /** Header options with safe fallbacks (older saved themes have none of them). */
@@ -47,7 +53,7 @@ export function resolveHeader(t = {}) {
   };
 }
 
-export const THEME_DEFAULTS = { preset: 'blue-green', primary: DEFAULT_PRIMARY, accent: DEFAULT_ACCENT, headingFont: 'georgia', bodyFont: 'system', radius: 'rounded', ...HEADER_DEFAULTS };
+export const THEME_DEFAULTS = { heroStyle: 'classic', preset: 'blue-green', primary: DEFAULT_PRIMARY, accent: DEFAULT_ACCENT, headingFont: 'georgia', bodyFont: 'system', radius: 'rounded', ...HEADER_DEFAULTS };
 
 const HEX = /^#[0-9a-fA-F]{6}$/;
 const rgb = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));

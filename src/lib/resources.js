@@ -3,7 +3,7 @@
 //   • server-side validation / sanitising  • the approval-workflow diff view
 // Select options are [value, label] pairs.
 
-export const NOTICE_CATEGORIES = ['General', 'Academic', 'Examination', 'Admission', 'Holiday', 'Fee', 'Event', 'Transport'].map((x) => [x, x]);
+export const NOTICE_CATEGORIES = ['General', 'Circular', 'Academic', 'Examination', 'Admission', 'Holiday', 'Fee', 'Event', 'Transport'].map((x) => [x, x]);
 export const EVENT_CATEGORIES = ['Annual Function', 'Sports Day', 'Cultural Activities', 'Independence Day', 'Republic Day', 'Educational Tours', 'Competitions', 'Parent Meet', 'Other Activities'].map((x) => [x, x]);
 export const GALLERY_CATEGORIES = ['Annual Function', 'Sports Day', 'Cultural Activities', 'Independence Day', 'Republic Day', 'Educational Tours', 'School Infrastructure', 'Other Activities'].map((x) => [x, x]);
 export const DOCUMENT_CATEGORIES = ['School Recognition Certificate', 'Affiliation Certificate', 'NOC', 'Building Safety Certificate', 'Fire Safety Certificate', 'Health and Sanitation Certificate', 'Water Testing Report', 'Land Certificate', 'School Infrastructure Details', 'Fee Structure', 'Academic Calendar', 'School Management Committee Details', 'Teacher Details', 'Other Mandatory Disclosures'].map((x) => [x, x]);
@@ -31,6 +31,10 @@ export const RESOURCES = {
       { name: 'subtitle', label: 'Sub-headline', type: 'textarea', rows: 2, max: 300 },
       { name: 'buttonText', label: 'Button text', type: 'text', max: 40 },
       { name: 'buttonLink', label: 'Button link', type: 'url' },
+      { name: 'tag', label: 'Tag above the headline (designs A–C), e.g. “100+ years legacy”', type: 'text', max: 60 },
+      { name: 'body', label: 'Short paragraph or quote (designs A–C)', type: 'textarea', rows: 3, max: 300 },
+      { name: 'button2Text', label: 'Second button text (designs A–C)', type: 'text', max: 40 },
+      { name: 'button2Link', label: 'Second button link', type: 'url' },
       { name: 'active', label: 'Show this banner', type: 'checkbox' },
       order,
     ],

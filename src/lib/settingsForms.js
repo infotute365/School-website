@@ -6,7 +6,7 @@ const linkList = (name, label) => ({
   of: [{ name: 'label', label: 'Label', type: 'text', required: true, max: 60 }, { name: 'href', label: 'Link', type: 'url', required: true }],
 });
 
-import { PRESETS, FONTS, RADII, HEADER_STYLES } from './theme.js';
+import { PRESETS, FONTS, RADII, HEADER_STYLES, HERO_STYLES } from './theme.js';
 
 const opts = (o) => Object.entries(o).map(([v, x]) => [v, x.label]);
 
@@ -40,6 +40,7 @@ export const SETTINGS_GROUPS = {
       { name: 'headingFont', label: 'Heading font', type: 'select', options: opts(FONTS) },
       { name: 'bodyFont', label: 'Body font', type: 'select', options: opts(FONTS) },
       { name: 'radius', label: 'Corner style', type: 'select', options: opts(RADII) },
+      { name: 'heroStyle', label: 'Homepage hero banner design', type: 'select', options: opts(HERO_STYLES) },
       { name: 'headerStyle', label: 'Header menu design', type: 'select', options: opts(HEADER_STYLES) },
       { name: 'headerSticky', label: 'Keep the menu visible while scrolling', type: 'checkbox' },
       { name: 'headerTopBar', label: 'Show the top contact bar (phone, e-mail, social icons)', type: 'checkbox' },

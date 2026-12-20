@@ -64,7 +64,7 @@ await M.FacebookSettings.create({ key: 'main', enabled: false, pageId: '', pageU
 
 // ---- content
 await M.Banner.insertMany([
-  { image: demo('banner-1'), title: `Welcome to ${SCHOOL}`, subtitle: 'A caring community where every child is inspired to learn, lead and shine.', buttonText: 'About our school', buttonLink: '/about', active: true, order: 0, placement: 'home' },
+  { image: demo('banner-1'), title: `Welcome to ${SCHOOL}`, subtitle: 'A caring community where every child is inspired to learn, lead and shine.', buttonText: 'About our school', buttonLink: '/about', tag: 'Learning • Growth • Community', body: 'A caring community where every child is inspired to learn, lead and shine.', button2Text: 'Our gallery', button2Link: '/gallery', active: true, order: 0, placement: 'home' },
   { image: demo('banner-2'), title: 'Admissions Open', subtitle: 'Nursery to Class 12 – send an online enquiry in two minutes.', buttonText: 'Apply now', buttonLink: '/admission-enquiry', active: true, order: 1, placement: 'home' },
   { image: demo('banner-3'), title: 'Celebrating every talent', subtitle: 'Annual day, sports, science fairs and cultural programmes all year round.', buttonText: 'See the gallery', buttonLink: '/gallery', active: true, order: 2, placement: 'home' },
 ]);
@@ -75,6 +75,7 @@ await M.Leader.insertMany([
 ]);
 
 await M.Notice.insertMany(withSlug([
+  { title: 'Circular: school timings for winter', category: 'Circular', description: p('School timings for the winter months are 9:00 am to 3:00 pm.'), publishDate: D(-2), published: true },
   { title: 'Admissions open for the 2027-28 session', category: 'Admission', description: p('Registrations are open for Nursery to Class 9 and Class 11. Please submit the online admission enquiry; our office will contact you.'), publishDate: D(-3), important: true, pinned: true, published: true },
   { title: 'Winter vacation schedule', category: 'Holiday', description: p('The school will remain closed for winter vacation as per the academic calendar. Classes resume on the date shown in the calendar.'), publishDate: D(-6), published: true },
   { title: 'Half-yearly examination date sheet', category: 'Examination', description: p('The date sheet for classes 6 to 12 is available at the school office. Students must carry their admit cards.'), publishDate: D(-12), expiryDate: D(-1), published: true },

@@ -120,4 +120,20 @@ t('header options: defaults, validation', async () => {
   assert.equal(ok.headerStyle, 'centered');
   assert.throws(() => validateMod.validateOrThrow(SETTINGS_GROUPS.theme.fields, { ...th.THEME_DEFAULTS, headerStyle: 'zzz' }), ValidationError);
 });
+t('hero designs: theme default, section override, banner fields', async () => {
+  const { SECTION_TYPES, newSection } = await import('../src/lib/sections.js');
+  const { RESOURCES } = await import('../src/lib/resources.js');
+  const { SETTINGS_GROUPS } = await import('../src/lib/settingsForms.js');
+  const th = await import('../src/lib/theme.js');
+  const hero = newSection('hero');
+  hero.content.design = 'tabs';
+  assert.equal(validateMod.sanitizeSections([hero])[0].content.design, 'tabs');
+  hero.content.design = 'bogus';
+  assert.throws(() => validateMod.sanitizeSections([hero]), ValidationError);
+  const b = validateMod.validateOrThrow(RESOURCES.banners.fields, { image: '/demo/banner-1.svg', tag: 'Tag', body: 'Para', button2Text: 'Two', button2Link: '/gallery', active: true });
+  assert.equal(b.tag, 'Tag');
+  const ok = validateMod.validateOrThrow(SETTINGS_GROUPS.theme.fields, { ...th.THEME_DEFAULTS, heroStyle: 'split' });
+  assert.equal(ok.heroStyle, 'split');
+  assert.throws(() => validateMod.validateOrThrow(SETTINGS_GROUPS.theme.fields, { ...th.THEME_DEFAULTS, heroStyle: 'zzz' }), ValidationError);
+});
 console.log(`\n${n} checks passed`);

@@ -86,3 +86,9 @@ The seed creates a demo `/fee-structure` page built only from these blocks. An a
 
 Theme & appearance → **Header menu design**: Classic three-tier (default), Compact single row, or Centred logo. Switches for a sticky menu,
 the top contact bar, the search button and the call-to-action button (text and link), with a live preview.
+
+## Hero banner designs
+
+Theme & appearance → **Homepage hero banner design**: Classic, A (photo overlay + floating notice card), B (split slider + notice panel), C (photo hero + tabbed notice card).
+A hero section can override the site default from its own settings. Per-banner extras (tag, paragraph, second button) are under Banners;
+notices in the **Circular** category appear on the Circulars tab of design C.

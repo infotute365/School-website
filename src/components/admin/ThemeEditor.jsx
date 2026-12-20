@@ -2,7 +2,7 @@
 import { useEffect, useState } from 'react';
 import { api, errorMap } from '@/lib/client.js';
 import { useToast } from '@/components/Toast.jsx';
-import { PRESETS, FONTS, RADII, HEADER_STYLES, THEME_DEFAULTS, resolveTheme, resolveHeader, themeVars, scale } from '@/lib/theme.js';
+import { PRESETS, FONTS, RADII, HEADER_STYLES, HERO_STYLES, THEME_DEFAULTS, resolveTheme, resolveHeader, themeVars, scale } from '@/lib/theme.js';
 import { cn } from '@/lib/utils.js';
 
 function Swatch({ p, a }) {
@@ -62,7 +62,7 @@ export default function ThemeEditor() {
     } catch (e) { setMsg(Object.values(errorMap(e)).join(' ') || e.message); } finally { setBusy(false); }
   };
   const hd = resolveHeader(v);
-  const full = { preset: v.preset, primary: eff.primary, accent: eff.accent, headingFont: eff.headingFont, bodyFont: eff.bodyFont, radius: eff.radius, headerStyle: hd.style, headerSticky: hd.sticky, headerTopBar: hd.topBar, headerSearch: hd.search, headerCta: hd.cta, headerCtaText: hd.ctaText, headerCtaLink: hd.ctaLink };
+  const full = { preset: v.preset, primary: eff.primary, accent: eff.accent, headingFont: eff.headingFont, bodyFont: eff.bodyFont, radius: eff.radius, heroStyle: HERO_STYLES[v.heroStyle] ? v.heroStyle : 'classic', headerStyle: hd.style, headerSticky: hd.sticky, headerTopBar: hd.topBar, headerSearch: hd.search, headerCta: hd.cta, headerCtaText: hd.ctaText, headerCtaLink: hd.ctaLink };
 
   return (
     <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
@@ -130,6 +130,18 @@ export default function ThemeEditor() {
             </div>
           )}
           <p className="mt-2 text-xs text-slate-500">The menu items themselves are edited under Navigation.</p>
+        </section>
+
+        <section>
+          <h3 className="mb-2 font-semibold text-slate-800">Homepage hero banner design</h3>
+          <div className="grid gap-2">
+            {Object.entries(HERO_STYLES).map(([id, st]) => (
+              <button key={id} type="button" onClick={() => set('heroStyle', id)} className={cn('rounded-xl border p-3 text-left text-sm transition', (v.heroStyle || 'classic') === id ? 'border-navy-700 bg-navy-50 ring-2 ring-navy-200' : 'border-slate-200 hover:border-slate-400')}>
+                <span className="font-medium">{st.label}</span>
+              </button>
+            ))}
+          </div>
+          <p className="mt-2 text-xs text-slate-500">This is the default for the homepage hero. Any hero section can use a different design from its own settings in Edit mode. Tag, paragraph and second button are set per banner under Banners.</p>
         </section>
 
         <div className="sticky bottom-0 flex flex-wrap gap-2 border-t border-slate-200 bg-white/95 py-3 backdrop-blur">

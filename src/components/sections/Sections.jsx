@@ -1,6 +1,7 @@
 'use client';
 // Renderers for every page-builder section type. Used by the public site and by the front-end editor.
 import CalendarBoard from '@/components/site/CalendarBoard.jsx';
+import HeroModern from '@/components/sections/HeroModern.jsx';
 import { ContainerSection } from '@/components/sections/Blocks.jsx';
 import AwardsBoard, { AwardStats } from '@/components/site/AwardsBoard.jsx';
 import { useEffect, useState } from 'react';
@@ -88,6 +89,8 @@ function NoticePanel({ data }) {
 }
 
 function Hero(props) {
+  const design = props.content.design || props.settings?.theme?.heroStyle || 'classic';
+  if (['overlay', 'split', 'tabs'].includes(design)) return <HeroModern variant={design} {...props} />;
   if (!props.content.withNotices) return <Slider {...props} />;
   // Slider + Notice Board side by side on a blue band (as on the reference design)
   return (
