@@ -109,4 +109,15 @@ t('layout blocks: container, tables, raw html and awards', async () => {
   assert.equal(new M.Award({ ...a }).validateSync(), undefined);
   assert.throws(() => validateMod.validateOrThrow(RESOURCES.awards.fields, { title: 'T', category: 'nope', level: 'state', year: 2026 }), ValidationError);
 });
+t('header options: defaults, validation', async () => {
+  const th = await import('../src/lib/theme.js');
+  const { SETTINGS_GROUPS } = await import('../src/lib/settingsForms.js');
+  const d = th.resolveHeader({});
+  assert.deepEqual([d.style, d.sticky, d.topBar, d.cta, d.ctaText], ['classic', true, true, true, 'Apply Now']);
+  assert.equal(th.resolveHeader({ headerStyle: 'nope' }).style, 'classic');
+  assert.equal(th.resolveHeader({ headerSticky: false }).sticky, false);
+  const ok = validateMod.validateOrThrow(SETTINGS_GROUPS.theme.fields, { ...th.THEME_DEFAULTS, headerStyle: 'centered', headerCtaLink: '/admission-enquiry' });
+  assert.equal(ok.headerStyle, 'centered');
+  assert.throws(() => validateMod.validateOrThrow(SETTINGS_GROUPS.theme.fields, { ...th.THEME_DEFAULTS, headerStyle: 'zzz' }), ValidationError);
+});
 console.log(`\n${n} checks passed`);

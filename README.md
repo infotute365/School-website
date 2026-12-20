@@ -81,3 +81,8 @@ In the page editor, **Add section → Layout → Container (rows & columns)**. E
 text, heading, image, button, **table** (4 styles, paste from Excel, ₹ / badge / colour-dot cells), alert banner, info cards, rules list and sanitised raw HTML
 (scripts and event handlers are stripped; YouTube, Vimeo and Google Maps iframes are allowed).
 The seed creates a demo `/fee-structure` page built only from these blocks. An already-seeded site keeps its old pages: add the new sections by hand.
+
+## Header menu design
+
+Theme & appearance → **Header menu design**: Classic three-tier (default), Compact single row, or Centred logo. Switches for a sticky menu,
+the top contact bar, the search button and the call-to-action button (text and link), with a live preview.

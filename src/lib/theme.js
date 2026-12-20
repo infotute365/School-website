@@ -29,7 +29,25 @@ export const RADII = {
   round: { label: 'Extra round', md: '0.5rem', lg: '0.875rem', xl: '1.25rem', '2xl': '1.75rem' },
 };
 
-export const THEME_DEFAULTS = { preset: 'blue-green', primary: DEFAULT_PRIMARY, accent: DEFAULT_ACCENT, headingFont: 'georgia', bodyFont: 'system', radius: 'rounded' };
+export const HEADER_STYLES = {
+  classic: { label: 'Classic three-tier (contact bar, logo row, blue menu bar)' },
+  compact: { label: 'Compact single row (logo, menu and Apply button in one line)' },
+  centered: { label: 'Centred logo with the menu underneath' },
+};
+export const HEADER_DEFAULTS = { headerStyle: 'classic', headerSticky: true, headerTopBar: true, headerSearch: true, headerCta: true, headerCtaText: 'Apply Now', headerCtaLink: '/admission-enquiry' };
+
+/** Header options with safe fallbacks (older saved themes have none of them). */
+export function resolveHeader(t = {}) {
+  const on = (k) => (t[k] === undefined ? HEADER_DEFAULTS[k] : !!t[k]);
+  return {
+    style: HEADER_STYLES[t.headerStyle] ? t.headerStyle : 'classic',
+    sticky: on('headerSticky'), topBar: on('headerTopBar'), search: on('headerSearch'), cta: on('headerCta'),
+    ctaText: t.headerCtaText === undefined ? HEADER_DEFAULTS.headerCtaText : String(t.headerCtaText || '').slice(0, 30),
+    ctaLink: String(t.headerCtaLink || HEADER_DEFAULTS.headerCtaLink),
+  };
+}
+
+export const THEME_DEFAULTS = { preset: 'blue-green', primary: DEFAULT_PRIMARY, accent: DEFAULT_ACCENT, headingFont: 'georgia', bodyFont: 'system', radius: 'rounded', ...HEADER_DEFAULTS };
 
 const HEX = /^#[0-9a-fA-F]{6}$/;
 const rgb = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
