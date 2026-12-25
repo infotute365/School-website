@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { connectDB } from '@/lib/db.js';
 import { Topper } from '@/models/index.js';
 import { plain } from '@/lib/content.js';
+import { getSessionRange } from '@/lib/site.js';
 import { Container, PageHero, Avatar, EmptyState } from '@/components/ui.jsx';
 import { EditRecord, AddRecord } from '@/components/editor/RecordButtons.jsx';
 import { buildMetadata } from '@/lib/seo.js';
@@ -12,7 +13,8 @@ export const generateMetadata = () => buildMetadata({ title: 'Toppers & Academic
 
 export default async function Toppers({ searchParams }) {
   await connectDB();
-  const years = (await Topper.distinct('academicYear', { published: true })).sort().reverse();
+  const sess = await getSessionRange();
+  const years = (await Topper.distinct('academicYear', { published: true, ...(sess && { academicYear: { $in: sess.variants } }) })).sort().reverse();
   const year = years.includes(searchParams.year) ? searchParams.year : years[0];
   const all = year ? (await Topper.find({ published: true, academicYear: year }).sort({ className: 1, rank: 1 }).lean()).map(plain) : [];
   const classes = [...new Set(all.map((t) => t.className))].sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));

@@ -1,7 +1,7 @@
 'use client';
 // Generic form controls driven by the field definitions in lib/resources.js, lib/sections.js, lib/settingsForms.js
 import { useEffect, useRef, useState } from 'react';
-import { uploadFiles, defaultsFor } from '@/lib/client.js';
+import { uploadFiles, defaultsFor, api } from '@/lib/client.js';
 import { cn, thumbOf, toInputDate, isSafeUrl } from '@/lib/utils.js';
 
 const opt = (o) => (Array.isArray(o) ? o : [o, o]);
@@ -201,12 +201,60 @@ function FileField({ value, onChange }) {
 const ALIGN_OPTS = [['left', 'Left'], ['center', 'Centre'], ['right', 'Right']];
 const TYPE_OPTS = [['text', 'Text'], ['currency', '₹ Amount'], ['badge', 'Badge pill'], ['dot', 'Colour dot + text']];
 
+const cellText = (c) => (c && typeof c === 'object' ? c.t || '' : c ?? '');
+const cellLink = (c) => (c && typeof c === 'object' && c.u ? c : null);
+
+// Panel under the table to add / edit / remove the hyperlink of one cell.
+function CellLinkPanel({ cell, label, onApply, onClose }) {
+  const link = cellLink(cell);
+  const [url, setUrl] = useState(link?.u || '');
+  const [blank, setBlank] = useState(!!link?.n);
+  const [pages, setPages] = useState(null);
+  const { busy, error, run } = useUpload('document');
+  useEffect(() => { api('/api/admin/pages').then((r) => setPages(r.items || [])).catch(() => setPages([])); }, []);
+  const upload = async (e) => {
+    const files = [...e.target.files]; e.target.value = '';
+    const out = files.length ? await run(files.slice(0, 1)) : [];
+    if (out[0]) { setUrl(out[0].url); setBlank(true); }
+  };
+  const apply = () => {
+    const u = url.trim();
+    if (!u) return onApply(cellText(cell));
+    if (!isSafeUrl(u) || u.startsWith('//')) return;
+    onApply({ t: cellText(cell), u, n: blank });
+  };
+  const bad = url.trim() && (!isSafeUrl(url) || url.trim().startsWith('//'));
+  return (
+    <div className="rounded-lg border border-navy-200 bg-navy-50/40 p-3 text-xs" role="group" aria-label="Cell link">
+      <div className="mb-2 flex items-center justify-between"><b className="text-navy-900">🔗 Link for {label}</b><button type="button" className="text-slate-500" onClick={onClose} aria-label="Close">✕</button></div>
+      <div className="grid gap-2 sm:grid-cols-[1fr_auto_auto]">
+        <input className="input !py-1 text-xs" placeholder="https://…  or  /fee-structure  or  mailto:" value={url} onChange={(e) => setUrl(e.target.value)} aria-label="Link address" />
+        <select className="input !py-1 text-xs" value="" onChange={(e) => e.target.value && setUrl(e.target.value)} aria-label="Choose a page of this website">
+          <option value="">Choose a page…</option>
+          {(pages || []).map((p) => <option key={p.slug} value={p.slug === 'home' ? '/' : `/${p.slug}`}>{p.title}</option>)}
+          <option value="/notices">Notice board</option><option value="/events">Events</option><option value="/gallery">Gallery</option><option value="/academic-calendar">Academic calendar</option><option value="/admission-enquiry">Admission enquiry</option>
+        </select>
+        <label className={cn('btn btn-outline btn-sm cursor-pointer', busy && 'pointer-events-none opacity-60')}>{busy ? 'Uploading…' : 'Upload PDF'}<input type="file" accept="application/pdf" className="sr-only" onChange={upload} /></label>
+      </div>
+      {(bad || error) && <p className="mt-1 text-red-600">{bad ? 'The link must start with http://, https://, / , mailto: or tel:' : error}</p>}
+      <div className="mt-2 flex flex-wrap items-center gap-3">
+        <label className="flex items-center gap-1.5"><input type="checkbox" checked={blank} onChange={(e) => setBlank(e.target.checked)} /> Open in a new tab</label>
+        <button type="button" className="btn btn-primary btn-sm" onClick={apply} disabled={!!bad}>Apply</button>
+        {link && <button type="button" className="btn btn-ghost btn-sm text-red-600" onClick={() => onApply(cellText(cell))}>Remove link</button>}
+      </div>
+    </div>
+  );
+}
+
 function TableField({ value, onChange }) {
+  const [linkAt, setLinkAt] = useState(null); // { r, c }
   const t = value && Array.isArray(value.headers) ? value : { headers: [], rows: [] };
   const cols = t.headers.length;
   const put = (headers, rows) => onChange({ headers, rows });
   const setHead = (i, k, v) => put(t.headers.map((h, x) => (x === i ? { ...h, [k]: v } : h)), t.rows);
-  const setCell = (r, c, v) => put(t.headers, t.rows.map((row, y) => (y === r ? row.map((cell, x) => (x === c ? v : cell)) : row)));
+  // typing keeps an existing link on the cell
+  const setCell = (r, c, v) => put(t.headers, t.rows.map((row, y) => (y === r ? row.map((cell, x) => (x === c ? (cellLink(cell) ? { ...cell, t: v } : v) : cell)) : row)));
+  const setCellRaw = (r, c, v) => put(t.headers, t.rows.map((row, y) => (y === r ? row.map((cell, x) => (x === c ? v : cell)) : row)));
   const addCol = () => put([...t.headers, { label: '', sub: '', align: 'left', type: 'text' }], t.rows.map((r) => [...r, '']));
   const delCol = (i) => cols > 1 && put(t.headers.filter((_, x) => x !== i), t.rows.map((r) => r.filter((_, x) => x !== i)));
   const addRow = () => put(t.headers, [...t.rows, Array(cols).fill('')]);
@@ -259,7 +307,11 @@ function TableField({ value, onChange }) {
                 </td>
                 {row.map((cell, c) => (
                   <td key={c} className="border-b border-l border-slate-100 p-1">
-                    <input className="input !py-1 text-xs" value={cell} maxLength={200} onChange={(e) => setCell(r, c, e.target.value)} onPaste={(e) => paste(e, r, c)} aria-label={`Row ${r + 1}, column ${c + 1}`} />
+                    <div className="flex items-center gap-1">
+                      <input className="input !py-1 text-xs" value={cellText(cell)} maxLength={200} onChange={(e) => setCell(r, c, e.target.value)} onPaste={(e) => paste(e, r, c)} aria-label={`Row ${r + 1}, column ${c + 1}`} />
+                      <button type="button" onClick={() => setLinkAt(linkAt && linkAt.r === r && linkAt.c === c ? null : { r, c })} title={cellLink(cell) ? `Linked to ${cellLink(cell).u}` : 'Add a hyperlink'} aria-label={`Hyperlink for row ${r + 1}, column ${c + 1}`}
+                        className={cn('shrink-0 rounded px-1 text-sm', cellLink(cell) ? 'bg-navy-100 text-navy-700' : 'text-slate-400 hover:text-navy-700')}>🔗</button>
+                    </div>
                   </td>
                 ))}
               </tr>
@@ -267,6 +319,9 @@ function TableField({ value, onChange }) {
           </tbody>
         </table>
       </div>
+      {linkAt && t.rows[linkAt.r]?.[linkAt.c] !== undefined && (
+        <CellLinkPanel key={`${linkAt.r}-${linkAt.c}`} cell={t.rows[linkAt.r][linkAt.c]} label={`row ${linkAt.r + 1}, column ${linkAt.c + 1}`} onClose={() => setLinkAt(null)} onApply={(v) => { setCellRaw(linkAt.r, linkAt.c, v); setLinkAt(null); }} />
+      )}
       <div className="flex gap-2">
         <button type="button" className="btn btn-outline btn-sm" onClick={addRow} disabled={t.rows.length >= 300}>+ Add row</button>
         <button type="button" className="btn btn-outline btn-sm" onClick={addCol} disabled={cols >= 12}>+ Add column</button>

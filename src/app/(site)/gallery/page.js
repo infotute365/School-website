@@ -2,7 +2,7 @@ import Link from 'next/link';
 import { connectDB } from '@/lib/db.js';
 import { GalleryAlbum, GalleryImage } from '@/models/index.js';
 import { plain } from '@/lib/content.js';
-import { pageParams } from '@/lib/site.js';
+import { pageParams, getSessionRange, albumSession } from '@/lib/site.js';
 import { Container, PageHero, Img, Badge, Pagination, EmptyState } from '@/components/ui.jsx';
 import { EditRecord, AddRecord } from '@/components/editor/RecordButtons.jsx';
 import { GALLERY_CATEGORIES } from '@/lib/resources.js';
@@ -16,7 +16,7 @@ export default async function Gallery({ searchParams }) {
   await connectDB();
   const cat = String(searchParams.category || '');
   const { page, size, skip } = pageParams(searchParams, 12);
-  const f = { published: true, ...(cat && { category: cat }) };
+  const f = { published: true, ...albumSession(await getSessionRange()), ...(cat && { category: cat }) };
   const [rows, total] = await Promise.all([GalleryAlbum.find(f).sort({ eventDate: -1, createdAt: -1 }).skip(skip).limit(size).lean(), GalleryAlbum.countDocuments(f)]);
   const ids = rows.map((r) => r._id);
   const counts = Object.fromEntries((await GalleryImage.aggregate([{ $match: { album: { $in: ids }, pending: { $ne: true } } }, { $group: { _id: '$album', n: { $sum: 1 } } }])).map((c) => [String(c._id), c.n]));

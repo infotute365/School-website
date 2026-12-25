@@ -20,9 +20,14 @@ function money(v) {
   return /^\d+(\.\d+)?$/.test(n) ? `₹ ${Number(n).toLocaleString('en-IN')}` : v;
 }
 
-function Cell({ type, v, row }) {
-  if (type === 'currency') return <span className="font-semibold tabular-nums">{money(v)}</span>;
-  if (type === 'badge') return v ? <span className="inline-flex items-center rounded-full bg-gold-100 px-3 py-1 text-xs font-bold text-gold-800">{v}</span> : <>—</>;
+function Cell({ type, v: raw, row }) {
+  const link = raw && typeof raw === 'object' && raw.u ? raw : null;
+  const text = raw && typeof raw === 'object' ? raw.t : raw;
+  const v = link ? (
+    <a href={safeUrl(link.u)} {...(link.n ? { target: '_blank', rel: 'noopener noreferrer' } : {})} className="font-semibold text-navy-700 underline decoration-gold-500 decoration-2 underline-offset-2 hover:text-navy-900">{text || link.u}</a>
+  ) : text;
+  if (type === 'currency' && !link) return <span className="font-semibold tabular-nums">{money(v)}</span>;
+  if (type === 'badge') return text || link ? <span className="inline-flex items-center rounded-full bg-gold-100 px-3 py-1 text-xs font-bold text-gold-800">{v}</span> : <>—</>;
   if (type === 'dot') return <span className="inline-flex items-center gap-2.5"><i className="inline-block h-2.5 w-2.5 shrink-0 rounded-full" style={{ background: DOTS[row % DOTS.length] }} aria-hidden />{v}</span>;
   return <>{v}</>;
 }

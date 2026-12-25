@@ -2,7 +2,8 @@ import Link from 'next/link';
 import { connectDB } from '@/lib/db.js';
 import { News } from '@/models/index.js';
 import { plain } from '@/lib/content.js';
-import { pageParams } from '@/lib/site.js';
+import { pageParams, getSessionRange } from '@/lib/site.js';
+import { inSession } from '@/lib/session.js';
 import { Container, PageHero, Img, Pagination, EmptyState } from '@/components/ui.jsx';
 import { EditRecord, AddRecord } from '@/components/editor/RecordButtons.jsx';
 import { buildMetadata } from '@/lib/seo.js';
@@ -14,7 +15,8 @@ export const generateMetadata = () => buildMetadata({ title: 'News & Activities'
 export default async function NewsList({ searchParams }) {
   await connectDB();
   const { page, size, skip } = pageParams(searchParams, 9);
-  const [rows, total] = await Promise.all([News.find({ published: true }).select('-content').sort({ date: -1 }).skip(skip).limit(size).lean(), News.countDocuments({ published: true })]);
+  const nf = { published: true, ...inSession(await getSessionRange(), 'date') };
+  const [rows, total] = await Promise.all([News.find(nf).select('-content').sort({ date: -1 }).skip(skip).limit(size).lean(), News.countDocuments(nf)]);
   const items = rows.map(plain);
   return (
     <>

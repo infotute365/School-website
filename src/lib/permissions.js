@@ -18,6 +18,7 @@ export const MODULES = [
   { key: 'settings', label: 'Website settings, menu, footer, SEO, Facebook' },
   { key: 'users', label: 'Users & roles' },
   { key: 'backup', label: 'Backup & restore' },
+  { key: 'cleanup', label: 'Data clean-up (delete old records by date)' },
   { key: 'activity', label: 'Activity logs' },
 ];
 

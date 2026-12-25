@@ -337,7 +337,7 @@ export async function restoreRevision(revisionId, user, ip) {
 
 // ------------------------------------------------------------------ settings documents
 export const SETTINGS_DEFAULTS = {
-  general: { schoolName: 'Your School Name', shortName: '', tagline: '', logo: '', favicon: '', affiliation: '', established: '', academicYear: '', admissionOpen: false, admissionNotice: '', cookieEnabled: true, cookieText: 'We use essential cookies to make this site work. By continuing you agree to our Privacy Policy.', whatsappEnabled: true },
+  general: { schoolName: 'Your School Name', shortName: '', tagline: '', logo: '', favicon: '', affiliation: '', established: '', academicYear: '', sessionStartMonth: '4', sessionFilter: true, admissionOpen: false, admissionNotice: '', cookieEnabled: true, cookieText: 'We use essential cookies to make this site work. By continuing you agree to our Privacy Policy.', whatsappEnabled: true },
   contact: { address: '', email: '', phone: '', phone2: '', whatsapp: '', officeHours: '', mapEmbed: '', mapLink: '' },
   social: { facebook: '', instagram: '', youtube: '', twitter: '', linkedin: '' },
   nav: { items: [] },

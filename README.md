@@ -69,6 +69,13 @@ Implementation: Tailwind colours and radii read CSS variables (`src/app/globals.
 The homepage section and `/academic-calendar` show a filterable list beside a month picker; public Events are merged in,
 and the `.ics` feed includes them too.
 
+## Academic session, calendar import & clean-up
+- **Current session only:** Settings → General → *Current academic year* (e.g. `2026-27`) with *Session starts in* (default April). The public site then shows only that session's calendar, events, notices, news, gallery albums and toppers (by date; toppers by their academic-year field). Direct links to older items still open. Untick *Show only the current session* to turn it off.
+- **Admin calendar** (`/admin/calendar`): month grid. Click a date to add an entry, click an entry to edit, drag an entry to another date. Events from the Events module show read-only. The *List* tab is the old table view.
+- **Excel import:** *Import from Excel* on that page. Download the template (Date, End date, Title, Type, Description), upload, check the row-by-row preview, then import. Existing rows with the same title and date are skipped; optionally replace the session's entries. Importing needs the *Publish directly* permission. `.xlsx` only.
+- **Data clean-up** (`/admin/cleanup`, permission *Data clean-up*, Super Admin by default): pick modules and a date range, preview the counts, type DELETE. A full backup is written first; uploaded image/PDF files stay on disk.
+- **Table cell links:** in a Table block press the 🔗 beside any cell to link it to a page, a URL, an e-mail address or an uploaded PDF.
+
 ## Awards & achievements
 
 Admin → Content → **Awards & achievements** (category, level, medal, year, awardee, photos; *Featured* and *Show on the homepage* flags).

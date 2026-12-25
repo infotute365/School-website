@@ -2,7 +2,8 @@ import Link from 'next/link';
 import { connectDB } from '@/lib/db.js';
 import { Event } from '@/models/index.js';
 import { plain } from '@/lib/content.js';
-import { today, pageParams } from '@/lib/site.js';
+import { today, pageParams, getSessionRange } from '@/lib/site.js';
+import { overlapsSession } from '@/lib/session.js';
 import { Container, PageHero, Pagination, EmptyState } from '@/components/ui.jsx';
 import { EventCard } from '@/components/sections/Sections.jsx';
 import { EditRecord, AddRecord } from '@/components/editor/RecordButtons.jsx';
@@ -19,9 +20,12 @@ export default async function Events({ searchParams }) {
   const cat = String(searchParams.category || '');
   const { page, size, skip } = pageParams(searchParams, 9);
   const now = today();
+  const sess = overlapsSession(await getSessionRange(), 'date', 'endDate');
   const f = { published: true, ...(cat && { category: cat }) };
-  if (when === 'upcoming') f.$or = [{ date: { $gte: now } }, { endDate: { $gte: now } }];
-  else { f.date = { $lt: now }; f.$or = [{ endDate: null }, { endDate: { $exists: false } }, { endDate: { $lt: now } }]; }
+  const and = [...(sess.$and || [])];
+  if (when === 'upcoming') and.push({ $or: [{ date: { $gte: now } }, { endDate: { $gte: now } }] });
+  else { f.date = { $lt: now }; and.push({ $or: [{ endDate: null }, { endDate: { $exists: false } }, { endDate: { $lt: now } }] }); }
+  if (and.length) f.$and = and;
   const [rows, total] = await Promise.all([Event.find(f).select('-description -photos').sort({ date: when === 'upcoming' ? 1 : -1 }).skip(skip).limit(size).lean(), Event.countDocuments(f)]);
   const items = rows.map(plain);
   const href = (w, c) => `/events?${new URLSearchParams({ when: w, ...(c && { category: c }) })}`;

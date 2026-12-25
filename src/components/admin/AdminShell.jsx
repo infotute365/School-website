@@ -18,7 +18,7 @@ const NAV = [
     { href: '/admin/r/leaders', label: 'Leadership messages', icon: '💬', perm: 'messages' },
     { href: '/admin/r/notices', label: 'Notice board', icon: '📌', perm: 'notices' },
     { href: '/admin/r/events', label: 'Events', icon: '🗓️', perm: 'events' },
-    { href: '/admin/r/calendar', label: 'Academic calendar', icon: '📅', perm: 'calendar' },
+    { href: '/admin/calendar', label: 'Academic calendar', icon: '📅', perm: 'calendar' },
     { href: '/admin/r/news', label: 'News & activities', icon: '📰', perm: 'news' },
     { href: '/admin/r/albums', label: 'Gallery', icon: '📸', perm: 'gallery' },
     { href: '/admin/r/awards', label: 'Awards & achievements', icon: '🏅', perm: 'awards' },
@@ -48,6 +48,7 @@ const NAV = [
   { group: 'System', items: [
     { href: '/admin/users', label: 'Users & roles', icon: '👥', perm: 'users' },
     { href: '/admin/backup', label: 'Backup & restore', icon: '💾', perm: 'backup' },
+    { href: '/admin/cleanup', label: 'Data clean-up', icon: '🧹', perm: 'cleanup' },
     { href: '/admin/activity', label: 'Activity log', icon: '📜', perm: 'activity' },
   ] },
 ];

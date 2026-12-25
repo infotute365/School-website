@@ -2,7 +2,7 @@ import Link from 'next/link';
 import { connectDB } from '@/lib/db.js';
 import { Notice } from '@/models/index.js';
 import { plain, } from '@/lib/content.js';
-import { today, pageParams, escapeRegex } from '@/lib/site.js';
+import { today, pageParams, escapeRegex, getSessionRange } from '@/lib/site.js';
 import { Container, PageHero, Badge, DateBadge, Pagination, EmptyState } from '@/components/ui.jsx';
 import { EditRecord, AddRecord } from '@/components/editor/RecordButtons.jsx';
 import { NOTICE_CATEGORIES } from '@/lib/resources.js';
@@ -19,7 +19,8 @@ export default async function Notices({ searchParams }) {
   const view = ['expired', 'all'].includes(searchParams.view) ? searchParams.view : 'active';
   const { page, size, skip } = pageParams(searchParams, 12);
   const now = today();
-  const f = { published: true, publishDate: { $lte: new Date(now.getTime() + 86400000 - 1) } };
+  const sess = await getSessionRange();
+  const f = { published: true, publishDate: { ...(sess && { $gte: sess.start }), $lte: new Date(Math.min(sess ? sess.end.getTime() : Infinity, now.getTime() + 86400000 - 1)) } };
   const and = [];
   if (view === 'active') and.push({ $or: [{ expiryDate: null }, { expiryDate: { $exists: false } }, { expiryDate: { $gte: now } }] });
   if (view === 'expired') f.expiryDate = { $lt: now };

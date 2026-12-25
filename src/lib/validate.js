@@ -66,6 +66,16 @@ function cleanRaw(v) { return sanitizeHtml(String(v || '').slice(0, 100000), RAW
 
 const ALIGNS = ['left', 'center', 'right'];
 const CELL_TYPES = ['text', 'currency', 'badge', 'dot'];
+// A cell is plain text, or { t: text, u: link, n: open in new tab } when it carries a hyperlink.
+const CELL_LINK_RE = /^(https?:\/\/[^\s"'<>]+|\/[A-Za-z0-9._\-/?=&%#~+]*|mailto:[^\s"'<>]+|tel:[0-9+()\-\s]+)$/i;
+function cleanCell(c) {
+  const text = (x) => String(x ?? '').replace(/\u0000/g, '').slice(0, 200).trim();
+  if (c && typeof c === 'object') {
+    const t = text(c.t), u = String(c.u || '').trim().slice(0, 600);
+    return u && CELL_LINK_RE.test(u) && !u.startsWith('//') ? { t, u, n: !!c.n } : t;
+  }
+  return text(c);
+}
 function cleanTable(v) {
   const src = v && typeof v === 'object' ? v : {};
   const headers = (Array.isArray(src.headers) ? src.headers : []).slice(0, 12).map((h) => ({
@@ -74,7 +84,7 @@ function cleanTable(v) {
   }));
   const rows = (Array.isArray(src.rows) ? src.rows : []).slice(0, 300).map((r) => {
     const arr = Array.isArray(r) ? r : [];
-    return headers.map((_, i) => String(arr[i] ?? '').replace(/\u0000/g, '').slice(0, 200).trim());
+    return headers.map((_, i) => cleanCell(arr[i]));
   });
   return { headers, rows };
 }

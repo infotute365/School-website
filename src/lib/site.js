@@ -7,6 +7,7 @@ import { connectDB } from './db.js';
 import { excerpt, stripHtml } from './utils.js';
 import { plain, SETTINGS_DEFAULTS } from './content.js';
 import { escapeRegex } from './text.js';
+import { sessionOf, inSession, overlapsSession } from './session.js';
 
 const TZ = process.env.SITE_TZ || 'Asia/Kolkata';
 
@@ -14,6 +15,11 @@ const TZ = process.env.SITE_TZ || 'Asia/Kolkata';
 export function today() {
   const ymd = new Date().toLocaleDateString('en-CA', { timeZone: TZ });
   return new Date(ymd + 'T00:00:00.000Z');
+}
+
+/** Current academic session range ({ label, start, end, variants }) or null when filtering is off. */
+export async function getSessionRange() {
+  return sessionOf((await getSiteSettings()).general);
 }
 
 export function noticeStatus(n, now = today()) {
@@ -94,7 +100,8 @@ function activeNoticeFilter(now = today()) {
 
 export async function getHomeNotices(limit = 12) {
   const now = today();
-  const rows = await Notice.find({ ...activeNoticeFilter(now), $or: [{ expiryDate: null }, { expiryDate: { $exists: false } }, { expiryDate: { $gte: now } }] })
+  const r = await getSessionRange();
+  const rows = await Notice.find({ ...activeNoticeFilter(now), ...(r && { publishDate: { $gte: r.start, $lte: new Date(Math.min(r.end.getTime(), now.getTime() + 86400000 - 1)) } }), $or: [{ expiryDate: null }, { expiryDate: { $exists: false } }, { expiryDate: { $gte: now } }] })
     .sort({ pinned: -1, important: -1, publishDate: -1 }).limit(limit).lean();
   // Send a short plain-text blurb instead of the full rich-text body.
   return plain2(rows).map(({ description, ...n }) => ({ ...n, blurb: excerpt(stripHtml(description || ''), 110), status: 'active' }));
@@ -102,26 +109,34 @@ export async function getHomeNotices(limit = 12) {
 
 export async function getUpcomingEvents(limit = 9) {
   const now = today();
-  const up = await Event.find({ ...published, $or: [{ date: { $gte: now } }, { endDate: { $gte: now } }] }).select('-description -photos').sort({ date: 1 }).limit(limit).lean();
+  const r = await getSessionRange();
+  const sess = overlapsSession(r, 'date', 'endDate');
+  const up = await Event.find({ ...published, ...sess, $and: [...(sess.$and || []), { $or: [{ date: { $gte: now } }, { endDate: { $gte: now } }] }] }).select('-description -photos').sort({ date: 1 }).limit(limit).lean();
   if (up.length) return plain2(up);
   // Nothing upcoming — show the most recent past events instead of an empty block.
-  return plain2(await Event.find(published).select('-description -photos').sort({ date: -1 }).limit(Math.min(limit, 3)).lean()).map((e) => ({ ...e, past: true }));
+  return plain2(await Event.find({ ...published, ...sess }).select('-description -photos').sort({ date: -1 }).limit(Math.min(limit, 3)).lean()).map((e) => ({ ...e, past: true }));
 }
 
 export async function getLatestNews(limit = 9) {
-  return plain2(await News.find(published).select('-content').sort({ date: -1 }).limit(limit).lean());
+  const r = await getSessionRange();
+  return plain2(await News.find({ ...published, ...inSession(r, 'date') }).select('-content').sort({ date: -1 }).limit(limit).lean());
 }
 
+export const albumSession = (r) => (r ? { $or: [{ eventDate: { $gte: r.start, $lte: r.end } }, { eventDate: null, createdAt: { $gte: r.start, $lte: r.end } }] } : {});
+
 export async function getFeaturedGallery(limit = 12) {
-  let albums = await GalleryAlbum.find({ ...published, featured: true }).select('_id title slug').lean();
-  if (!albums.length) albums = await GalleryAlbum.find(published).sort({ eventDate: -1 }).limit(4).select('_id title slug').lean();
+  const r = await getSessionRange();
+  const sess = albumSession(r);
+  let albums = await GalleryAlbum.find({ ...published, ...sess, featured: true }).select('_id title slug').lean();
+  if (!albums.length) albums = await GalleryAlbum.find({ ...published, ...sess }).sort({ eventDate: -1 }).limit(4).select('_id title slug').lean();
   const map = Object.fromEntries(albums.map((a) => [String(a._id), a]));
   const imgs = await GalleryImage.find({ album: { $in: albums.map((a) => a._id) }, type: 'image' }).sort({ createdAt: -1 }).limit(limit).lean();
   return plain2(imgs).map((i) => ({ ...i, albumTitle: map[i.album]?.title, albumSlug: map[i.album]?.slug }));
 }
 
 export async function getFeaturedToppers(limit = 12) {
-  return plain2(await Topper.find({ ...published, featured: true }).sort({ academicYear: -1, rank: 1 }).limit(limit).lean());
+  const r = await getSessionRange();
+  return plain2(await Topper.find({ ...published, ...(r && { academicYear: { $in: r.variants } }), featured: true }).sort({ academicYear: -1, rank: 1 }).limit(limit).lean());
 }
 
 export async function getFeaturedTeachers(limit = 12) {
@@ -132,7 +147,8 @@ export async function getFeaturedTeachers(limit = 12) {
 
 export async function getUpcomingCalendar(limit = 12) {
   const now = today();
-  return plain2(await CalendarEvent.find({ ...published, $or: [{ startDate: { $gte: now } }, { endDate: { $gte: now } }] }).sort({ startDate: 1 }).limit(limit).lean());
+  const r = await getSessionRange();
+  return plain2(await CalendarEvent.find({ ...published, ...inSession(r, 'startDate'), $or: [{ startDate: { $gte: now } }, { endDate: { $gte: now } }] }).sort({ startDate: 1 }).limit(limit).lean());
 }
 
 /** Awards for lists: no long description. `homeOnly` → only those flagged for the homepage. */
@@ -164,8 +180,9 @@ const iso = (d) => new Date(d).toISOString().slice(0, 10);
  */
 export async function getCalendarFeed() {
   const now = today();
-  const from = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - 6, 1));
-  const to = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() + 18, 1));
+  const r = await getSessionRange();
+  const from = r ? r.start : new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - 6, 1));
+  const to = r ? new Date(r.end.getTime() + 1) : new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() + 18, 1));
   const [cal, ev] = await Promise.all([
     CalendarEvent.find({ ...published, startDate: { $lt: to }, $or: [{ endDate: { $gte: from } }, { startDate: { $gte: from } }] }).sort({ startDate: 1 }).limit(600).lean(),
     Event.find({ ...published, date: { $lt: to }, $or: [{ endDate: { $gte: from } }, { date: { $gte: from } }] }).select('title slug date endDate time location').sort({ date: 1 }).limit(300).lean(),

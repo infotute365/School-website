@@ -136,4 +136,59 @@ t('hero designs: theme default, section override, banner fields', async () => {
   assert.equal(ok.heroStyle, 'split');
   assert.throws(() => validateMod.validateOrThrow(SETTINGS_GROUPS.theme.fields, { ...th.THEME_DEFAULTS, heroStyle: 'zzz' }), ValidationError);
 });
+
+// ---- session filter, table cell links, Excel calendar import
+{
+  const ss = await import('../src/lib/session.js');
+  const ci = await import('../src/lib/calendarImport.js');
+  t('academic session range: April start, other start months, filter off', () => {
+    const a = ss.sessionOf({ academicYear: '2026-27', sessionStartMonth: '4' });
+    assert.equal(a.label, '2026-27');
+    assert.equal(a.start.toISOString(), '2026-04-01T00:00:00.000Z');
+    assert.equal(a.end.toISOString(), '2027-03-31T23:59:59.999Z');
+    assert.ok(a.variants.includes('2026-2027') && a.variants.includes('2026-27'));
+    const j = ss.sessionOf({ academicYear: '2026', sessionStartMonth: '1' });
+    assert.equal(j.end.toISOString(), '2026-12-31T23:59:59.999Z');
+    assert.equal(ss.sessionOf({ academicYear: '', sessionStartMonth: '4' }), null);
+    assert.equal(ss.sessionOf({ academicYear: '2026-27', sessionFilter: false }), null);
+    assert.deepEqual(ss.inSession(null, 'date'), {});
+  });
+  t('table cell hyperlinks: safe links kept, unsafe dropped', () => {
+    const r = sanitizeFields([{ name: 'table', type: 'table' }], { table: { headers: [{ label: 'A' }], rows: [[{ t: 'Go', u: '/fee-structure', n: true }], [{ t: 'Bad', u: 'javascript:alert(1)' }], [{ t: 'Proto', u: '//evil.example' }], [{ t: 'File', u: '/api/files/docs/a.pdf' }], ['plain']] } });
+    const rows = (r.values || r.out || r.data || r).table.rows;
+    assert.deepEqual(rows[0][0], { t: 'Go', u: '/fee-structure', n: true });
+    assert.equal(rows[1][0], 'Bad');
+    assert.equal(rows[2][0], 'Proto');
+    assert.equal(rows[3][0].u, '/api/files/docs/a.pdf');
+    assert.equal(rows[4][0], 'plain');
+  });
+  t('excel dates: text, serials and real dates', () => {
+    const iso = (v) => ci.parseDate(v)?.toISOString().slice(0, 10);
+    assert.equal(iso('15/04/2026'), '2026-04-15');
+    assert.equal(iso('15-Apr-2026'), '2026-04-15');
+    assert.equal(iso('2026-04-15'), '2026-04-15');
+    assert.equal(iso('April 15, 2026'), '2026-04-15');
+    assert.equal(iso('1st May 2026'.replace(/^(\d+)\w+ (\w+) /, '$1 $2 ')), '2026-05-01');
+    assert.equal(iso(46127), '2026-04-15');
+    assert.equal(iso(new Date(Date.UTC(2026, 3, 15))), '2026-04-15');
+    assert.equal(iso('32/13/2026'), undefined);
+    assert.equal(iso('garbage'), undefined);
+  });
+  t('excel types are matched or guessed', () => {
+    assert.equal(ci.guessType('Holiday').type, 'holiday');
+    assert.equal(ci.guessType('Examination').type, 'exam');
+    assert.equal(ci.guessType('', 'Half-yearly examinations').type, 'exam');
+    assert.equal(ci.guessType('', 'Winter vacation').type, 'holiday');
+    assert.equal(ci.guessType('', 'Sports meet').type, 'activity');
+  });
+  const buf = await ci.templateBuffer();
+  const parsed = await ci.parseWorkbook(buf);
+  t('excel template round-trips through the parser', () => {
+    assert.equal(parsed.length, 4);
+    assert.equal(parsed[2].title, 'Half-yearly examinations');
+    assert.equal(ci.parseDate(parsed[2].start).toISOString().slice(0, 10), '2026-10-05');
+    assert.equal(ci.parseDate(parsed[2].end).toISOString().slice(0, 10), '2026-10-14');
+    assert.equal(parsed[3].type, 'ptm');
+  });
+}
 console.log(`\n${n} checks passed`);
