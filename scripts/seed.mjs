@@ -131,7 +131,7 @@ await M.CouncilMember.insertMany([
 ].map(([post, name, className, featured], i) => ({ session: SESSION, category: 'seniors', post, name, className, featured: !!featured, order: i, published: true })));
 await M.Alumnus.insertMany([
   ['Rohan Das', 2012, 'Software Engineer', 'Demo Technologies', 'Bengaluru', true], ['Meera Bora', 2015, 'Doctor', 'City Hospital', 'Guwahati'], ['Aman Roy', 2010, 'Civil Servant', 'Government of India', 'New Delhi'], ['Priya Nath', 2018, 'Designer', 'Studio Nine', 'Pune'],
-].map(([name, batch, profession, organisation, city, featured], i) => ({ name, batch, profession, organisation, city, featured: !!featured, bio: i === 0 ? 'School gave me the confidence to dream big.' : '', linkedin: 'https://www.linkedin.com/', source: 'admin', order: i, published: true })));
+].map(([name, batch, profession, organisation, city, featured], i) => ({ slug: name.toLowerCase().replace(/[^a-z0-9]+/g, '-'), role: ['President', 'Secretary', 'Treasurer'][i] || '', term: i < 3 ? '2026–28' : '', name, batch, profession, organisation, city, featured: !!featured, bio: i === 0 ? 'School gave me the confidence to dream big.' : '', linkedin: 'https://www.linkedin.com/', source: 'admin', order: i, published: true })));
 
 await M.Topper.insertMany([
   ['Aarav Sharma', 'Class 12 (Science)', '98.2%', 1, 4], ['Ananya Verma', 'Class 12 (Commerce)', '97.4%', 2, 3], ['Rohan Mehta', 'Class 10', '98.8%', 1, 2], ['Ishita Rao', 'Class 10', '97.6%', 2, 1],

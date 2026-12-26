@@ -25,6 +25,7 @@ export const SETTINGS_GROUPS = {
       { name: 'academicYear', label: 'Current academic year', type: 'text', max: 20, help: 'e.g. 2026-27. The public site shows only this session\'s calendar, events, notices, news, gallery and toppers.' },
       { name: 'sessionStartMonth', label: 'Session starts in', type: 'select', options: [['1', 'January'], ['2', 'February'], ['3', 'March'], ['4', 'April'], ['5', 'May'], ['6', 'June'], ['7', 'July'], ['8', 'August'], ['9', 'September'], ['10', 'October'], ['11', 'November'], ['12', 'December']] },
       { name: 'sessionFilter', label: 'Show only the current session on the public website', type: 'checkbox', help: 'Older records stay in the admin panel. Remove them under Data clean-up.' },
+      { name: 'alumniRoles', label: 'Alumni association roles (one per line, highest rank first)', type: 'textarea', rows: 6, max: 1200, help: 'Shown as a dropdown on each alumnus and as a badge on the photo. Renaming a role here does not change alumni already saved with the old name.' },
       { name: 'admissionOpen', label: 'Admissions are open (shows banner in header)', type: 'checkbox' },
       { name: 'admissionNotice', label: 'Admission banner text', type: 'text', max: 160 },
       { name: 'cookieEnabled', label: 'Show cookie / privacy notice', type: 'checkbox' },

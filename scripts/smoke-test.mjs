@@ -223,9 +223,17 @@ t('hero look + frame + banner focus: defaults, overrides, validation', async () 
     for (const bad of ['javascript:alert(1)', '/internal', 'mailto:a@b.c', 'ftp://x.y']) assert.throws(() => validateMod.validateOrThrow(ALUMNI_FIELDS, { name: 'A', batch: '2015', email: 'r@example.com', linkedin: bad, declaration: true }), ValidationError);
     assert.throws(() => validateMod.validateOrThrow(ALUMNI_FIELDS, { name: 'A', batch: '2015', email: 'r@example.com' }), ValidationError); // declaration required
   });
-  t('alumni and council admin resources validate and fit their models', () => {
+  t('alumni and council admin resources validate and fit their models', async () => {
     const a = validateMod.validateOrThrow(RESOURCES.alumni.fields, { name: 'Meera', batch: 2015, instagram: 'https://instagram.com/m', published: true });
     assert.equal(new M.Alumnus(a).validateSync(), undefined);
+    const r = validateMod.validateOrThrow(RESOURCES.alumni.fields, { name: 'Meera', batch: 2015, role: 'Secretary', term: '2026–28', achievements: 'One\nTwo', story: '<p>Hi</p>', published: true });
+    assert.equal(r.role, 'Secretary');
+    assert.equal(new M.Alumnus(r).validateSync(), undefined);
+    const ar = await import('../src/lib/alumniRoles.js');
+    assert.deepEqual(ar.parseRoles(undefined).slice(0, 3), ['President', 'Vice President', 'Secretary']);
+    assert.deepEqual(ar.parseRoles('Chair\n chair \nTreasurer\n'), ['Chair', 'Treasurer']);
+    assert.equal(ar.roleTone('Vice President'), 'gold'); assert.equal(ar.roleTone('Joint Secretary'), 'navy'); assert.equal(ar.roleTone('Associate'), 'purple'); assert.equal(ar.roleTone('Member'), 'green');
+    assert.equal(ar.roleRank('treasurer', ar.parseRoles()), 4); assert.equal(ar.roleRank('', ar.parseRoles()), 999);
     assert.throws(() => validateMod.validateOrThrow(RESOURCES.alumni.fields, { name: 'X', batch: 2015, website: 'javascript:1' }), ValidationError);
     const c = validateMod.validateOrThrow(RESOURCES.council.fields, { session: '2026-27', category: 'seniors', post: 'Head Boy', name: 'Ishaan Tuwani', className: 'XII C', featured: true, published: true });
     assert.equal(new M.CouncilMember(c).validateSync(), undefined);

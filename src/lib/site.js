@@ -4,6 +4,7 @@ import {
   Topper, Teacher, CalendarEvent, Award, Leader, ChangeRequest, Alumnus, CouncilMember,
 } from '@/models/index.js';
 import { connectDB } from './db.js';
+import { parseRoles } from './alumniRoles.js';
 import { excerpt, stripHtml } from './utils.js';
 import { plain, SETTINGS_DEFAULTS } from './content.js';
 import { escapeRegex } from './text.js';
@@ -157,8 +158,23 @@ export async function getAwards({ homeOnly = false, limit = 400 } = {}) {
   return plain2(rows);
 }
 
+const ALUMNI_PRIVATE = '-email -phone -message -ip -source';
 export async function getAlumni() {
-  return plain2(await Alumnus.find(published).select('-email -phone -message -ip -source').sort({ featured: -1, batch: -1, order: 1, name: 1 }).limit(1500).lean());
+  return plain2(await Alumnus.find(published).select(`${ALUMNI_PRIVATE} -story -achievements`).sort({ featured: -1, batch: -1, order: 1, name: 1 }).limit(1500).lean());
+}
+/** One approved alumnus by slug (or id for older entries without a slug) + batch-mates. */
+export async function getAlumnus(key) {
+  const k = String(key || '');
+  const q = /^[a-f0-9]{24}$/i.test(k) ? { $or: [{ slug: k }, { _id: k }] } : { slug: k };
+  const row = await Alumnus.findOne({ ...published, ...q }).select(ALUMNI_PRIVATE).lean();
+  if (!row) return null;
+  const a = plain2([row])[0];
+  const mates = plain2(await Alumnus.find({ ...published, batch: a.batch, _id: { $ne: row._id } }).select('name slug photo role profession').sort({ order: 1, name: 1 }).limit(12).lean());
+  return { alumnus: a, mates };
+}
+export async function getAlumniRoles() {
+  const s = await getSiteSettings();
+  return parseRoles(s.general.alumniRoles);
 }
 
 /** Council of one session (defaults to the current session, else the newest one) + the list of sessions to offer. */

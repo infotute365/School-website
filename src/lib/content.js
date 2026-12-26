@@ -15,6 +15,7 @@ import { HttpError, isOid } from './api.js';
 import { logActivity } from './audit.js';
 import { removeFile } from './storage.js';
 import { encrypt } from './crypto.js';
+import { DEFAULT_ALUMNI_ROLES } from './alumniRoles.js';
 
 // ------------------------------------------------------------------ helpers
 export function plain(doc) {
@@ -337,7 +338,7 @@ export async function restoreRevision(revisionId, user, ip) {
 
 // ------------------------------------------------------------------ settings documents
 export const SETTINGS_DEFAULTS = {
-  general: { schoolName: 'Your School Name', shortName: '', tagline: '', logo: '', favicon: '', affiliation: '', established: '', academicYear: '', sessionStartMonth: '4', sessionFilter: true, admissionOpen: false, admissionNotice: '', cookieEnabled: true, cookieText: 'We use essential cookies to make this site work. By continuing you agree to our Privacy Policy.', whatsappEnabled: true },
+  general: { schoolName: 'Your School Name', shortName: '', tagline: '', logo: '', favicon: '', affiliation: '', established: '', academicYear: '', sessionStartMonth: '4', sessionFilter: true, alumniRoles: DEFAULT_ALUMNI_ROLES, admissionOpen: false, admissionNotice: '', cookieEnabled: true, cookieText: 'We use essential cookies to make this site work. By continuing you agree to our Privacy Policy.', whatsappEnabled: true },
   contact: { address: '', email: '', phone: '', phone2: '', whatsapp: '', officeHours: '', mapEmbed: '', mapLink: '' },
   social: { facebook: '', instagram: '', youtube: '', twitter: '', linkedin: '' },
   nav: { items: [] },

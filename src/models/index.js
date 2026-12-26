@@ -253,6 +253,8 @@ export const Award = define('Award', new Schema({
 export const Alumnus = define('Alumnus', new Schema({
   name: { type: String, required: true, trim: true },
   batch: { type: Number, required: true, index: true },
+  slug: { type: String, unique: true, sparse: true },
+  role: String, term: String, story: String, achievements: String,
   photo: String, profession: String, organisation: String, city: String, bio: String,
   linkedin: String, facebook: String, instagram: String, youtube: String, twitter: String, website: String,
   featured: { type: Boolean, default: false }, order: { type: Number, default: 0 },

@@ -78,6 +78,8 @@ function Control({ f, id, value, onChange, errors, path, onManage, disabled }) {
           <code className="text-xs text-slate-500">{value || '#ffffff'}</code>
         </div>
       );
+    case 'rolepick':
+      return <RolePick id={id} value={value} onChange={onChange} disabled={disabled} />;
     case 'richtext':
       return <RichTextEditor value={value || ''} onChange={onChange} />;
     case 'image':
@@ -97,6 +99,19 @@ function Control({ f, id, value, onChange, errors, path, onManage, disabled }) {
     default:
       return <input id={id} type={{ email: 'email', tel: 'tel', url: 'text' }[f.type] || 'text'} inputMode={f.type === 'url' ? 'url' : undefined} className="input" value={value ?? ''} maxLength={f.max} onChange={(e) => onChange(e.target.value)} disabled={disabled} placeholder={f.type === 'url' ? 'https://… or /page' : undefined} />;
   }
+}
+
+function RolePick({ id, value, onChange, disabled }) {
+  const [roles, setRoles] = useState(null);
+  useEffect(() => { api('/api/admin/alumni-roles').then((r) => setRoles(r.roles)).catch(() => setRoles([])); }, []);
+  const list = roles || [];
+  return (
+    <select id={id} className="input" value={value ?? ''} onChange={(e) => onChange(e.target.value)} disabled={disabled}>
+      <option value="">— no role (ordinary alumnus) —</option>
+      {value && !list.includes(value) && <option value={value}>{value}</option>}
+      {list.map((r) => <option key={r} value={r}>{r}</option>)}
+    </select>
+  );
 }
 
 /** Click the photo to set the point that stays in view; the slider shows the live crop. */

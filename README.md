@@ -109,3 +109,6 @@ notices in the **Circular** category appear on the Circulars tab of design C.
 
 ## Hero banner: clear photo + bottom caption
 Theme settings → *Homepage hero banner design* has **Banner look** (clear photo with the caption fading in at the bottom, or the classic dark overlay) and **Frame height** (wide 21:9, standard 16:9, tall 4:3). Each Hero section can override both in Edit mode. Photos always fill the slide; on each banner, **Photo position on the slide** lets you click the important area and zoom (100–200%) so faces stay in view on every screen. Recommended banner size: 1920 × 800 px.
+
+## Alumni roles and profile pages
+Each alumnus can have a **Role** (President, Vice President, Secretary, Joint Secretary, Treasurer, Executive Member, Member, Associate, Patron / Honorary) and a **Term**. The role list is editable in Settings → General (*Alumni association roles*). Roles appear as a badge on the photo, there is a Role filter on `/alumni`, and every alumnus has a profile page at `/alumni/<name>` with story, achievements, social pages and batch-mates. Roles can only be set by admins; the public join form cannot set them.
