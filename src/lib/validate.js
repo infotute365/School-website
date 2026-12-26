@@ -1,4 +1,5 @@
 // Server-side validation + sanitising driven by the same field definitions the UI uses.
+import { normalizeFocus } from './imageFocus.js';
 import sanitizeHtml from 'sanitize-html';
 import { isSafeUrl } from './utils.js';
 
@@ -30,7 +31,7 @@ export function cleanRich(html) {
   return sanitizeHtml(String(html || '').slice(0, 200000), RICH);
 }
 
-const FILE_RE = /^(\/api\/files\/[A-Za-z0-9._\-/]+|\/demo\/[A-Za-z0-9._\-/]+|https?:\/\/[^\s"'<>]+)$/;
+const FILE_RE = /^(\/api\/files\/[A-Za-z0-9._\-/]+|\/demo\/[A-Za-z0-9._\-/]+|https?:\/\/[^\s"'<>]+)(#f=\d{1,3}(\.\d+)?,\d{1,3}(\.\d+)?,\d{1,3}(\.\d+)?)?$/;
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const TEL_RE = /^[0-9+()\-\s]{6,20}$/;
 const COLOR_RE = /^#[0-9a-fA-F]{6}$/;
@@ -139,11 +140,11 @@ function cleanValue(f, v, path, errors) {
       const s = String(v ?? '').trim();
       if (!s) { if (f.required) req(); return ''; }
       if (!FILE_RE.test(s)) { errors.push({ path, message: `${label} must be an uploaded file or a web link` }); return ''; }
-      return s;
+      return f.type === 'image' ? normalizeFocus(s) : s;
     }
     case 'images': {
       const arr = Array.isArray(v) ? v : [];
-      return arr.map((x) => String(x || '').trim()).filter((x) => FILE_RE.test(x)).slice(0, 200);
+      return arr.map((x) => String(x || '').trim()).filter((x) => FILE_RE.test(x)).map(normalizeFocus).slice(0, 200);
     }
     case 'url': {
       const s = String(v ?? '').trim().slice(0, 600);

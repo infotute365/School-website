@@ -112,3 +112,6 @@ Theme settings → *Homepage hero banner design* has **Banner look** (clear phot
 
 ## Alumni roles and profile pages
 Each alumnus can have a **Role** (President, Vice President, Secretary, Joint Secretary, Treasurer, Executive Member, Member, Associate, Patron / Honorary) and a **Term**. The role list is editable in Settings → General (*Alumni association roles*). Roles appear as a badge on the photo, there is a Role filter on `/alumni`, and every alumnus has a profile page at `/alumni/<name>` with story, achievements, social pages and batch-mates. Roles can only be set by admins; the public join form cannot set them.
+
+## Adjusting images (focus + zoom)
+Every image upload (admin forms and the on-page editor) has an **Adjust** button: click the important part of the photo, set the zoom, and check previews as round avatar, square, portrait, card and wide banner. Gallery photo lists in forms and album photo tiles have a per-photo Adjust too, and the panel warns when a photo is small. Logo, favicon and social-share images are never cropped, so they have no Adjust. The position is stored inside the image address (`…/photo.webp#f=30,35,135`), so no database changes are needed, old data is unaffected, and backups carry it. Older banners that used the separate "Photo position" field keep working until they are re-saved.

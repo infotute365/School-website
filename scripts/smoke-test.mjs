@@ -137,6 +137,23 @@ t('hero designs: theme default, section override, banner fields', async () => {
   assert.throws(() => validateMod.validateOrThrow(SETTINGS_GROUPS.theme.fields, { ...th.THEME_DEFAULTS, heroStyle: 'zzz' }), ValidationError);
 });
 
+t('image focus travels in the URL: split/with/validate/thumb', async () => {
+  const f = await import('../src/lib/imageFocus.js');
+  const { thumbOf } = await import('../src/lib/utils.js');
+  assert.deepEqual(f.splitFocus('/api/files/a/b.webp#f=30,35,135'), { src: '/api/files/a/b.webp', focus: { x: 30, y: 35, zoom: 135 } });
+  assert.deepEqual(f.splitFocus('/api/files/a/b.webp'), { src: '/api/files/a/b.webp', focus: null });
+  assert.equal(f.withFocus('/api/files/a/b.webp#f=1,2,150', { x: 50, y: 50, zoom: 100 }), '/api/files/a/b.webp');
+  assert.equal(f.withFocus('/api/files/a/b.webp', { x: 20, y: 999, zoom: 500 }), '/api/files/a/b.webp#f=20,100,200');
+  assert.equal(thumbOf('/api/files/a/b.webp#f=30,35,135'), '/api/files/a/b-t.webp#f=30,35,135');
+  assert.equal(thumbOf('/api/files/a/b.webp'), '/api/files/a/b-t.webp');
+  const { RESOURCES } = await import('../src/lib/resources.js');
+  const ok = validateMod.validateOrThrow(RESOURCES.teachers.fields, { name: 'T', photo: '/api/files/a/b.webp#f=30,35,999', published: true });
+  assert.equal(ok.photo, '/api/files/a/b.webp#f=30,35,200');
+  assert.throws(() => validateMod.validateOrThrow(RESOURCES.teachers.fields, { name: 'T', photo: '/api/files/a/b.webp#f=zz', published: true }), ValidationError);
+  const g = validateMod.validateOrThrow(RESOURCES.events.fields, { title: 'E', date: '2026-04-05', category: 'Sports Day', photos: ['/api/files/a/b.webp#f=10,10,120', '/api/files/c.webp'], published: true });
+  assert.deepEqual(g.photos, ['/api/files/a/b.webp#f=10,10,120', '/api/files/c.webp']);
+});
+
 t('hero look + frame + banner focus: defaults, overrides, validation', async () => {
   const th = await import('../src/lib/theme.js');
   const { newSection } = await import('../src/lib/sections.js');
@@ -152,9 +169,7 @@ t('hero look + frame + banner focus: defaults, overrides, validation', async () 
   assert.throws(() => validateMod.validateOrThrow(SETTINGS_GROUPS.theme.fields, { ...th.THEME_DEFAULTS, heroFrame: 'zzz' }), ValidationError);
   assert.deepEqual(th.parseFocus('30,35,135'), { x: 30, y: 35, zoom: 135 });
   assert.deepEqual(th.parseFocus('garbage'), { x: 50, y: 50, zoom: 100 });
-  const ok = validateMod.validateOrThrow(RESOURCES.banners.fields, { image: '/demo/banner-1.svg', focus: '30,35,999', active: true });
-  assert.equal(ok.focus, '30,35,200');
-  assert.throws(() => validateMod.validateOrThrow(RESOURCES.banners.fields, { image: '/demo/banner-1.svg', focus: 'x,y', active: true }), ValidationError);
+  assert.equal(validateMod.validateOrThrow(RESOURCES.banners.fields, { image: '/demo/banner-1.svg#f=30,35,150', active: true }).image, '/demo/banner-1.svg#f=30,35,150');
 });
 
 // ---- session filter, table cell links, Excel calendar import

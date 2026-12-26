@@ -4,7 +4,8 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { Img, LinkButton } from '@/components/ui.jsx';
 import { cn } from '@/lib/utils.js';
-import { resolveHeroLook, parseFocus } from '@/lib/theme.js';
+import { resolveHeroLook } from '@/lib/theme.js';
+import { splitFocus, withFocus, legacyFocus } from '@/lib/imageFocus.js';
 
 // Slide heights per frame option (min-heights; the content can still make a slide taller).
 export const FRAME_H = {
@@ -28,11 +29,11 @@ function useSlides(c, n) {
   return { idx, go: (k) => setI(((k % n) + n) % n), paused: setPaused };
 }
 
-/** Banner photo: always fills the slide, never dimmed; focus point + zoom come from the banner. */
+/** Banner photo: always fills the slide, never dimmed. Focus + zoom come from the image URL (older banners: the legacy `focus` field). */
 export function SlidePhoto({ src, focus, eager }) {
   if (!src) return <div className="h-full w-full bg-[radial-gradient(circle_at_75%_20%,rgb(var(--c-gold-500)/.35),transparent_50%),linear-gradient(135deg,rgb(var(--c-navy-900)),rgb(var(--c-navy-600)))]" />;
-  const f = parseFocus(focus);
-  return <Img src={src} alt="" className="h-full w-full object-cover" style={{ objectPosition: `${f.x}% ${f.y}%`, transform: f.zoom > 100 ? `scale(${f.zoom / 100})` : undefined, transformOrigin: `${f.x}% ${f.y}%` }} loading={eager ? 'eager' : 'lazy'} />;
+  const url = !splitFocus(src).focus && legacyFocus(focus) ? withFocus(src, legacyFocus(focus)) : src;
+  return <Img src={url} alt="" className="h-full w-full object-cover" loading={eager ? 'eager' : 'lazy'} />;
 }
 
 function Bg({ slides, idx, dim, clear }) {

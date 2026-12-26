@@ -2,6 +2,7 @@ export function cn(...a) {
   return a.flat().filter(Boolean).join(' ');
 }
 
+import { splitFocus, withFocus } from './imageFocus.js';
 export function slugify(s = '') {
   return String(s)
     .normalize('NFKD')
@@ -53,6 +54,8 @@ export function uid(prefix = 's') {
 // Uploaded images get a "-t.webp" thumbnail next to the original.
 export function thumbOf(url) {
   if (typeof url !== 'string') return url;
+  const { src, focus } = splitFocus(url);
+  if (focus) return withFocus(thumbOf(src), focus); // keep the focus on the thumbnail
   if (url.startsWith('/api/files/') && url.endsWith('.webp') && !url.endsWith('-t.webp')) {
     return url.replace(/\.webp$/, '-t.webp');
   }

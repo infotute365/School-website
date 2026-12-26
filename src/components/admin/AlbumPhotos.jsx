@@ -3,7 +3,9 @@ import { useRef, useState } from 'react';
 import Link from 'next/link';
 import { api } from '@/lib/client.js';
 import { thumbOf, youtubeThumb, videoEmbed, cn } from '@/lib/utils.js';
-import { Badge } from '@/components/ui.jsx';
+import { Badge, Img } from '@/components/ui.jsx';
+import { AdjustPanel } from '@/components/editor/fields.jsx';
+import { splitFocus } from '@/lib/imageFocus.js';
 import { useToast, useMe } from '@/components/Toast.jsx';
 import { can } from '@/lib/permissions.js';
 import { useFetch, PageTitle, Card, ErrorBox, Guard } from './bits.jsx';
@@ -11,12 +13,14 @@ import { useFetch, PageTitle, Card, ErrorBox, Guard } from './bits.jsx';
 function Tile({ img, canEdit, isCover, onChange, dragProps }) {
   const toast = useToast();
   const [cap, setCap] = useState(img.caption || '');
+  const [adj, setAdj] = useState(false);
+  const [draft, setDraft] = useState(img.url);
   const thumb = img.type === 'video' ? (img.thumb || youtubeThumb(img.url)) : thumbOf(img.thumb || img.url);
   const run = async (fn, ok) => { try { await fn(); if (ok) toast(ok, 'success'); onChange(); } catch (e) { toast(e.message, 'error'); } };
   return (
     <li className={cn('overflow-hidden rounded-xl border bg-white', img.pending ? 'border-amber-300' : 'border-slate-200')} {...dragProps}>
       <div className="relative aspect-[4/3] bg-slate-100">
-        {thumb ? /* eslint-disable-next-line @next/next/no-img-element */ <img src={thumb} alt={img.caption || ''} className="h-full w-full object-cover" /> : <div className="flex h-full items-center justify-center text-3xl">🎬</div>}
+        {thumb ? <Img src={thumb} alt={img.caption || ''} className="h-full w-full object-cover" /> : <div className="flex h-full items-center justify-center text-3xl">🎬</div>}
         <div className="absolute left-2 top-2 flex gap-1">
           {img.type === 'video' && <Badge tone="blue">Video</Badge>}
           {img.pending && <Badge tone="amber">Awaiting approval</Badge>}
@@ -27,9 +31,13 @@ function Tile({ img, canEdit, isCover, onChange, dragProps }) {
         <input className="input !py-1 text-sm" value={cap} maxLength={200} placeholder="Caption" disabled={!canEdit} onChange={(e) => setCap(e.target.value)} onBlur={() => cap !== (img.caption || '') && run(() => api(`/api/admin/gallery/images/${img.id}`, { method: 'PATCH', body: { caption: cap } }), 'Caption saved.')} aria-label="Caption" />
         {canEdit && (
           <div className="flex justify-between text-xs">
+            {img.type === 'image' ? <button className="text-navy-700 hover:underline" onClick={() => setAdj(!adj)}>Adjust{splitFocus(img.url).focus ? ' ✓' : ''}</button> : null}
             {img.type === 'image' && !isCover && !img.pending ? <button className="text-navy-700 hover:underline" onClick={() => run(() => api(`/api/admin/gallery/images/${img.id}`, { method: 'PATCH', body: { setCover: true } }), 'Cover updated.')}>Set as cover</button> : <span />}
             <button className="text-red-600 hover:underline" onClick={() => window.confirm('Delete this item?') && run(() => api(`/api/admin/gallery/images/${img.id}`, { method: 'DELETE' }), 'Deleted.')}>Delete</button>
           </div>
+        )}
+        {adj && canEdit && img.type === 'image' && (
+          <AdjustPanel url={draft} onChange={setDraft} onClose={() => { setAdj(false); run(() => api(`/api/admin/gallery/images/${img.id}`, { method: 'PATCH', body: { focus: splitFocus(draft).focus } }), 'Photo position saved.'); }} />
         )}
       </div>
     </li>

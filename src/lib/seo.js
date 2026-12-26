@@ -1,6 +1,7 @@
 import { getSeo, getSiteSettings } from './site.js';
 import { env } from './env.js';
 import { excerpt } from './utils.js';
+import { splitFocus } from './imageFocus.js';
 
 // Per-page <head> data. Precedence: per-URL override (Settings → SEO) → page's own values → site defaults.
 export async function buildMetadata({ title, absolute, description, path = '/', image, type = 'website', noindex = false } = {}) {
@@ -9,7 +10,7 @@ export async function buildMetadata({ title, absolute, description, path = '/', 
   const t = ov.title || title || '';
   const d = excerpt(ov.description || description || seo.defaultDescription || settings.general.tagline || '', 160);
   const img = ov.ogImage || image || seo.ogImage || settings.general.logo || '';
-  const abs = (u) => (u && u.startsWith('/') ? env.SITE_URL + u : u);
+  const abs = (u) => { u = splitFocus(u || '').src; return u && u.startsWith('/') ? env.SITE_URL + u : u; };
   return {
     title: absolute ? { absolute } : t || undefined,
     description: d || undefined,

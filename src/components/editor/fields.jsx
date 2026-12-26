@@ -2,8 +2,9 @@
 // Generic form controls driven by the field definitions in lib/resources.js, lib/sections.js, lib/settingsForms.js
 import { useEffect, useRef, useState } from 'react';
 import { uploadFiles, defaultsFor, api } from '@/lib/client.js';
+import { Img } from '@/components/ui.jsx';
 import { cn, thumbOf, toInputDate, isSafeUrl } from '@/lib/utils.js';
-import { parseFocus } from '@/lib/theme.js';
+import { splitFocus, withFocus } from '@/lib/imageFocus.js';
 
 const opt = (o) => (Array.isArray(o) ? o : [o, o]);
 
@@ -30,16 +31,6 @@ function Field({ field: f, value, onChange, errors, path, onManage, disabled, va
         </label>
         {f.help && <p className="mt-1 pl-6 text-xs text-slate-500">{f.help}</p>}
         {error && <p className="mt-1 pl-6 text-xs text-red-600">{error}</p>}
-      </div>
-    );
-  }
-  if (f.type === 'focus') {
-    return (
-      <div>
-        <label className="label">{f.label}</label>
-        <FocusField image={values?.image} value={value} onChange={onChange} />
-        {f.help && <p className="mt-1 text-xs text-slate-500">{f.help}</p>}
-        {error && <p className="mt-1 text-xs font-medium text-red-600" role="alert">{error}</p>}
       </div>
     );
   }
@@ -83,7 +74,7 @@ function Control({ f, id, value, onChange, errors, path, onManage, disabled }) {
     case 'richtext':
       return <RichTextEditor value={value || ''} onChange={onChange} />;
     case 'image':
-      return <ImageField value={value} onChange={onChange} />;
+      return <ImageField value={value} onChange={onChange} noAdjust={f.noAdjust} minWidth={f.minWidth} />;
     case 'images':
       return <ImagesField value={value} onChange={onChange} />;
     case 'file':
@@ -114,38 +105,51 @@ function RolePick({ id, value, onChange, disabled }) {
   );
 }
 
-/** Click the photo to set the point that stays in view; the slider shows the live crop. */
-function FocusField({ image, value, onChange }) {
-  const f = parseFocus(value);
-  if (!image) return <p className="rounded-lg bg-slate-50 p-3 text-sm text-slate-500">Upload the banner image first, then set its position here.</p>;
-  const set = (patch) => { const n = { ...f, ...patch }; onChange(`${n.x},${n.y},${n.zoom}`); };
+const SHAPES = [['Round avatar', 'h-16 w-16 rounded-full'], ['Square', 'h-16 w-16 rounded-lg'], ['Portrait', 'h-20 w-14 rounded-lg'], ['Card 3:2', 'h-16 w-24 rounded-lg'], ['Wide banner', 'h-16 w-40 rounded-lg']];
+
+/**
+ * Focus + zoom editor for one image. Controlled: `url` may carry "#f=x,y,zoom"; onChange(newUrl) gets the URL with the new focus.
+ * Used by every image field (admin and on-page editor) and by gallery photo tiles.
+ */
+export function AdjustPanel({ url, onChange, minWidth = 600, onClose }) {
+  const { src, focus } = splitFocus(url || '');
+  const f = focus || { x: 50, y: 50, zoom: 100 };
+  const [size, setSize] = useState(null);
+  const set = (patch) => onChange(withFocus(src, { ...f, ...patch }));
   const pick = (e) => {
     const r = e.currentTarget.getBoundingClientRect();
     set({ x: Math.round(((e.clientX - r.left) / r.width) * 100), y: Math.round(((e.clientY - r.top) / r.height) * 100) });
   };
-  const img = { objectPosition: `${f.x}% ${f.y}%`, transform: `scale(${f.zoom / 100})`, transformOrigin: `${f.x}% ${f.y}%` };
+  const pos = `${f.x}% ${f.y}%`;
+  const crop = { objectPosition: pos, transform: `scale(${f.zoom / 100})`, transformOrigin: pos };
+  const full = thumbOf(src); // 480px thumbnail is enough for choosing the point
   return (
-    <div className="space-y-3">
-      <div>
-        <p className="mb-1 text-xs font-medium text-slate-600">1. Click the important area of the photo</p>
-        <div className="relative cursor-crosshair overflow-hidden rounded-lg border border-slate-300" onClick={pick}>
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={thumbOf(image)} alt="" className="block max-h-56 w-full object-contain bg-slate-100" draggable={false} />
-          <span className="pointer-events-none absolute h-5 w-5 -translate-x-1/2 -translate-y-1/2 rounded-full border-[3px] border-white shadow-[0_0_0_2px_#14397a,0_0_8px_#000a]" style={{ left: `${f.x}%`, top: `${f.y}%` }} />
-        </div>
+    <div className="mt-3 rounded-xl border border-slate-300 bg-white p-3" role="group" aria-label="Adjust image">
+      <p className="mb-1 text-xs font-semibold text-slate-700">1. Click the important part of the photo</p>
+      <div className="relative cursor-crosshair overflow-hidden rounded-lg border border-slate-300 bg-slate-100" onClick={pick}>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={src} alt="" className="block max-h-60 w-full object-contain" draggable={false} onLoad={(e) => setSize([e.currentTarget.naturalWidth, e.currentTarget.naturalHeight])} />
+        <span className="pointer-events-none absolute h-5 w-5 -translate-x-1/2 -translate-y-1/2 rounded-full border-[3px] border-white shadow-[0_0_0_2px_#14397a,0_0_8px_#000a]" style={{ left: `${f.x}%`, top: `${f.y}%` }} />
       </div>
-      <div>
-        <p className="mb-1 text-xs font-medium text-slate-600">2. Zoom: {f.zoom}%</p>
-        <input type="range" min="100" max="200" step="5" value={f.zoom} onChange={(e) => set({ zoom: Number(e.target.value) })} className="w-full" aria-label="Zoom" />
+      {size && size[0] < minWidth && <p className="mt-2 rounded-md bg-amber-50 p-2 text-xs text-amber-800" role="status">⚠ This photo is small ({size[0]} × {size[1]} px) and may look blurry. Use one at least {minWidth} px wide.</p>}
+      <p className="mb-1 mt-3 text-xs font-semibold text-slate-700">2. Zoom: {f.zoom}%</p>
+      <input type="range" min="100" max="200" step="5" value={f.zoom} onChange={(e) => set({ zoom: Number(e.target.value) })} className="w-full" aria-label="Zoom" />
+      <p className="mb-1 mt-3 text-xs font-semibold text-slate-700">3. How it will look where it is shown</p>
+      <div className="flex flex-wrap items-end gap-3">
+        {SHAPES.map(([label, cls]) => (
+          <figure key={label} className="text-center">
+            <div className={cn('overflow-hidden border border-slate-300 bg-slate-100', cls)}>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={full} alt="" className="h-full w-full object-cover" style={crop} draggable={false} />
+            </div>
+            <figcaption className="mt-1 text-[10px] text-slate-500">{label}</figcaption>
+          </figure>
+        ))}
       </div>
-      <div>
-        <p className="mb-1 text-xs font-medium text-slate-600">Preview on the slide (16:9)</p>
-        <div className="relative aspect-video overflow-hidden rounded-lg bg-navy-950">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={thumbOf(image)} alt="" className="h-full w-full object-cover" style={img} draggable={false} />
-        </div>
+      <div className="mt-3 flex gap-2">
+        <button type="button" className="btn btn-outline btn-sm" onClick={() => onChange(src)}>Reset to centre</button>
+        {onClose && <button type="button" className="btn btn-primary btn-sm" onClick={onClose}>Done</button>}
       </div>
-      <button type="button" className="btn btn-outline btn-sm" onClick={() => onChange('')}>Reset to centre</button>
     </div>
   );
 }
@@ -168,9 +172,10 @@ function useUpload(kind) {
   return { busy, error, run };
 }
 
-function ImageField({ value, onChange }) {
+function ImageField({ value, onChange, noAdjust, minWidth }) {
   const { busy, error, run } = useUpload('image');
   const [link, setLink] = useState(false);
+  const [adj, setAdj] = useState(false);
   const pick = async (e) => {
     const files = [...e.target.files];
     e.target.value = '';
@@ -183,17 +188,19 @@ function ImageField({ value, onChange }) {
       <div className="flex items-start gap-3">
         <div className="flex h-20 w-28 shrink-0 items-center justify-center overflow-hidden rounded-md border border-slate-200 bg-white text-xs text-slate-400">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          {value ? <img src={thumbOf(value)} alt="" className="h-full w-full object-cover" /> : 'No image'}
+          {value ? <Img src={value} thumb alt="" className="h-full w-full object-cover" /> : 'No image'}
         </div>
         <div className="flex flex-wrap gap-2">
           <label className={cn('btn btn-outline btn-sm cursor-pointer', busy && 'pointer-events-none opacity-60')}>
             {busy ? 'Uploading…' : value ? 'Replace' : 'Upload image'}
             <input type="file" accept="image/jpeg,image/png,image/webp,image/gif" className="sr-only" onChange={pick} />
           </label>
-          {value && <button type="button" className="btn btn-ghost btn-sm text-red-600" onClick={() => onChange('')}>Remove</button>}
+          {value && !noAdjust && <button type="button" className={cn('btn btn-sm', adj ? 'btn-primary' : 'btn-outline')} onClick={() => setAdj(!adj)} aria-expanded={adj}>Adjust{splitFocus(value).focus ? ' ✓' : ''}</button>}
+          {value && <button type="button" className="btn btn-ghost btn-sm text-red-600" onClick={() => { onChange(''); setAdj(false); }}>Remove</button>}
           <button type="button" className="btn btn-ghost btn-sm" onClick={() => setLink(!link)}>Use link</button>
         </div>
       </div>
+ {adj && value && <AdjustPanel url={value} onChange={onChange} minWidth={minWidth} onClose={() => setAdj(false)} />}
       {link && <input className="input mt-2" placeholder="https://example.com/photo.jpg" defaultValue={value?.startsWith('http') ? value : ''} onBlur={(e) => e.target.value && onChange(e.target.value.trim())} />}
       {error && <p className="mt-2 text-xs font-medium text-red-600" role="alert">{error}</p>}
     </div>
@@ -202,6 +209,7 @@ function ImageField({ value, onChange }) {
 
 function ImagesField({ value, onChange }) {
   const list = Array.isArray(value) ? value : [];
+  const [adjI, setAdjI] = useState(-1);
   const { busy, error, run } = useUpload('image');
   const pick = async (e) => {
     const files = [...e.target.files];
@@ -217,15 +225,17 @@ function ImagesField({ value, onChange }) {
         {list.map((u, i) => (
           <li key={u + i} className="group relative aspect-square overflow-hidden rounded-md border border-slate-200 bg-white">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={thumbOf(u)} alt="" className="h-full w-full object-cover" />
+            <Img src={u} thumb alt="" className="h-full w-full object-cover" />
             <div className="absolute inset-x-0 bottom-0 flex justify-between bg-black/60 p-0.5 text-white opacity-0 transition group-hover:opacity-100 group-focus-within:opacity-100">
               <button type="button" onClick={() => move(i, -1)} className="px-1.5" aria-label="Move earlier">‹</button>
+              <button type="button" onClick={() => setAdjI(adjI === i ? -1 : i)} className="px-1.5 text-xs font-semibold" aria-label="Adjust photo">{splitFocus(u).focus ? 'Adj ✓' : 'Adjust'}</button>
               <button type="button" onClick={() => onChange(list.filter((_, k) => k !== i))} className="px-1.5" aria-label="Remove">✕</button>
               <button type="button" onClick={() => move(i, 1)} className="px-1.5" aria-label="Move later">›</button>
             </div>
           </li>
         ))}
       </ul>
+      {adjI >= 0 && list[adjI] && <AdjustPanel url={list[adjI]} onChange={(nu) => onChange(list.map((x, k) => (k === adjI ? nu : x)))} onClose={() => setAdjI(-1)} />}
       <label className={cn('btn btn-outline btn-sm mt-3 cursor-pointer', busy && 'pointer-events-none opacity-60')}>
         {busy ? 'Uploading…' : `+ Add photos${list.length ? ` (${list.length} so far)` : ''}`}
         <input type="file" multiple accept="image/jpeg,image/png,image/webp,image/gif" className="sr-only" onChange={pick} />

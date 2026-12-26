@@ -7,6 +7,7 @@ import sharp from 'sharp';
 import { env } from './env.js';
 import { HttpError } from './api.js';
 
+import { splitFocus } from './imageFocus.js';
 export const uploadRoot = () => path.resolve(env.UPLOAD_DIR);
 const useCloudinary = () => !!(env.CLOUDINARY.cloud && env.CLOUDINARY.key && env.CLOUDINARY.secret);
 
@@ -104,7 +105,9 @@ export async function saveUpload(file, kind = 'image') {
 
 // Best-effort removal of a locally stored file (and its thumbnail) when a record is deleted.
 export async function removeFile(url) {
-  if (typeof url !== 'string' || !url.startsWith('/api/files/')) return;
+  if (typeof url !== 'string') return;
+  url = splitFocus(url).src;
+  if (!url.startsWith('/api/files/')) return;
   const rel = url.slice('/api/files/'.length);
   const targets = [rel, rel.replace(/\.webp$/, '-t.webp')];
   for (const t of targets) {

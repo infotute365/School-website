@@ -4,6 +4,7 @@ import { plain, snapshot } from '@/lib/content.js';
 import { can } from '@/lib/permissions.js';
 import { logActivity } from '@/lib/audit.js';
 import { removeFile } from '@/lib/storage.js';
+import { withFocus } from '@/lib/imageFocus.js';
 
 export const dynamic = 'force-dynamic';
 
@@ -23,6 +24,12 @@ export const PATCH = route(async ({ req, params, user, ip }) => {
   const body = await readJson(req, 10_000);
   if (body.caption !== undefined) img.caption = String(body.caption).trim().slice(0, 200);
   if (body.description !== undefined) img.description = String(body.description).trim().slice(0, 600);
+  if (body.focus !== undefined && img.type === 'image') {
+    const f = body.focus ? { x: Number(body.focus.x), y: Number(body.focus.y), zoom: Number(body.focus.zoom) } : null;
+    if (f && ![f.x, f.y, f.zoom].every(Number.isFinite)) throw new HttpError(422, 'Invalid focus.');
+    img.url = withFocus(img.url, f);
+    if (img.thumb) img.thumb = withFocus(img.thumb, f);
+  }
   await img.save();
   if (body.setCover && img.type === 'image') {
     await GalleryAlbum.updateOne({ _id: img.album }, { $set: { cover: img.thumb || img.url } });
