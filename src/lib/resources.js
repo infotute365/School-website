@@ -29,6 +29,7 @@ export const RESOURCES = {
     defaults: { placement: 'home', active: true, order: 0 },
     fields: [
       { name: 'image', label: 'Banner image (recommended 1920×800)', type: 'image', required: true },
+      { name: 'focus', label: 'Photo position on the slide', type: 'focus', help: 'Click the part of the photo that must stay visible, and zoom if needed.' },
       { name: 'title', label: 'Headline', type: 'text', max: 120 },
       { name: 'subtitle', label: 'Sub-headline', type: 'textarea', rows: 2, max: 300 },
       { name: 'buttonText', label: 'Button text', type: 'text', max: 40 },

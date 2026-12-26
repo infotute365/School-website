@@ -4,8 +4,15 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { Img, LinkButton } from '@/components/ui.jsx';
 import { cn } from '@/lib/utils.js';
-import { resolveHeroLook } from '@/lib/theme.js';
+import { resolveHeroLook, parseFocus } from '@/lib/theme.js';
 
+// Slide heights per frame option (min-heights; the content can still make a slide taller).
+export const FRAME_H = {
+  split: { wide: 'min-h-[400px] lg:min-h-[460px]', standard: 'min-h-[460px] lg:min-h-[560px]', tall: 'min-h-[520px] lg:min-h-[680px]' },
+  full: { wide: 'lg:min-h-[480px]', standard: 'lg:min-h-[580px]', tall: 'lg:min-h-[700px]' },
+  slider: { wide: 'h-[380px] sm:h-[420px] md:h-[460px]', standard: 'h-[460px] sm:h-[520px] md:h-[600px]', tall: 'h-[500px] sm:h-[600px] md:h-[720px]' },
+  contained: { wide: 'h-[340px] sm:h-[380px] lg:h-[420px]', standard: 'h-[380px] sm:h-[440px] lg:h-[520px]', tall: 'h-[440px] sm:h-[520px] lg:h-[640px]' },
+};
 const TONE = { blue: 'from-navy-900 to-navy-700', green: 'from-gold-500 to-gold-700' };
 
 function useSlides(c, n) {
@@ -21,24 +28,19 @@ function useSlides(c, n) {
   return { idx, go: (k) => setI(((k % n) + n) % n), paused: setPaused };
 }
 
-/** Banner photo: undimmed. fit=blur shows the whole picture over a blurred copy of itself; fit=cover fills the slide. */
-export function SlidePhoto({ src, fit, eager }) {
+/** Banner photo: always fills the slide, never dimmed; focus point + zoom come from the banner. */
+export function SlidePhoto({ src, focus, eager }) {
   if (!src) return <div className="h-full w-full bg-[radial-gradient(circle_at_75%_20%,rgb(var(--c-gold-500)/.35),transparent_50%),linear-gradient(135deg,rgb(var(--c-navy-900)),rgb(var(--c-navy-600)))]" />;
-  if (fit !== 'blur') return <Img src={src} alt="" className="h-full w-full object-cover" loading={eager ? 'eager' : 'lazy'} />;
-  return (
-    <>
-      <Img src={src} alt="" className="absolute inset-0 h-full w-full scale-110 object-cover opacity-80 blur-2xl" aria-hidden loading={eager ? 'eager' : 'lazy'} />
-      <Img src={src} alt="" className="relative h-full w-full object-contain" loading={eager ? 'eager' : 'lazy'} />
-    </>
-  );
+  const f = parseFocus(focus);
+  return <Img src={src} alt="" className="h-full w-full object-cover" style={{ objectPosition: `${f.x}% ${f.y}%`, transform: f.zoom > 100 ? `scale(${f.zoom / 100})` : undefined, transformOrigin: `${f.x}% ${f.y}%` }} loading={eager ? 'eager' : 'lazy'} />;
 }
 
-function Bg({ slides, idx, dim, fit, clear }) {
+function Bg({ slides, idx, dim, clear }) {
   return (
     <div className="absolute inset-0 bg-navy-950">
       {slides.map((s, k) => (
         <div key={s.id || k} className={cn('absolute inset-0 transition-opacity duration-700', k === idx ? 'opacity-100' : 'opacity-0')} aria-hidden>
-          <SlidePhoto src={s.image} fit={clear ? fit : 'cover'} eager={k === 0} />
+          <SlidePhoto src={s.image} focus={s.focus} eager={k === 0} />
         </div>
       ))}
       {clear
@@ -142,7 +144,7 @@ export default function HeroModern({ variant, content: c, data, settings }) {
   const slides = banners.length ? banners : [{ id: 'fallback', title: settings.general.schoolName, subtitle: settings.general.tagline, image: '', buttonText: 'Admission Enquiry', buttonLink: '/admission-enquiry' }];
   const n = slides.length;
   const { idx, go, paused } = useSlides(c, n);
-  const { look, fit } = resolveHeroLook(c, settings?.theme);
+  const { look, frame } = resolveHeroLook(c, settings?.theme);
   const clear = look === 'clear';
   const showCard = c.withNotices !== false;
   const tone = c.noticeTone || (variant === 'split' ? 'green' : 'blue');
@@ -159,8 +161,8 @@ export default function HeroModern({ variant, content: c, data, settings }) {
   if (variant === 'split') {
     return (
       <div className="grid text-white lg:grid-cols-[minmax(0,1fr)_380px]" {...wrapProps}>
-        <div className={cn('relative flex min-h-[460px] overflow-hidden lg:min-h-[560px]', clear ? 'items-end' : 'items-center')}>
-          <Bg slides={slides} idx={idx} fit={fit} clear={clear} dim="bg-gradient-to-r from-navy-950/95 via-navy-900/80 to-navy-900/60" />
+        <div className={cn('relative flex overflow-hidden', FRAME_H.split[frame], clear ? 'items-end' : 'items-center')}>
+          <Bg slides={slides} idx={idx} clear={clear} dim="bg-gradient-to-r from-navy-950/95 via-navy-900/80 to-navy-900/60" />
           {!clear && <span className="absolute left-6 top-6 h-14 w-14 border-l-2 border-t-2 border-white/30" aria-hidden />}
           {!clear && <span className="absolute bottom-6 right-6 h-14 w-14 border-b-2 border-r-2 border-white/30" aria-hidden />}
           <div className={cn('relative w-full px-6 sm:px-12 lg:px-14', clear ? 'pb-8 pt-40 lg:pt-56' : 'py-14')}>{text}</div>
@@ -172,8 +174,8 @@ export default function HeroModern({ variant, content: c, data, settings }) {
   const dim = variant === 'tabs' ? 'bg-gradient-to-r from-navy-950/80 via-navy-950/40 to-transparent' : 'bg-gradient-to-r from-navy-950/90 via-navy-900/60 to-navy-900/10';
   return (
     <div className="relative overflow-hidden text-white" {...wrapProps}>
-      <Bg slides={slides} idx={idx} dim={dim} fit={fit} clear={clear} />
-      <div className={cn('container-x relative grid gap-8 lg:min-h-[580px]', clear ? 'items-end pb-8 pt-48 lg:pt-64' : 'items-center py-14', showCard && 'lg:grid-cols-[minmax(0,1fr)_400px]', variant === 'tabs' && (clear ? '!pb-14' : 'pb-20'))}>
+      <Bg slides={slides} idx={idx} dim={dim} clear={clear} />
+      <div className={cn('container-x relative grid gap-8', FRAME_H.full[frame], clear ? 'items-end pb-8 pt-48 lg:pt-64' : 'items-center py-14', showCard && 'lg:grid-cols-[minmax(0,1fr)_400px]', variant === 'tabs' && (clear ? '!pb-14' : 'pb-20'))}>
         {text}
         {card}
       </div>

@@ -97,7 +97,7 @@ export const Page = define('Page', new Schema({
 const pub = { type: Boolean, default: true, index: true };
 
 export const Banner = define('Banner', new Schema({
-  title: String, subtitle: String, image: { type: String, required: true },
+  title: String, subtitle: String, image: { type: String, required: true }, focus: String,
   buttonText: String, buttonLink: String, tag: String, body: String, button2Text: String, button2Link: String,
   placement: { type: String, default: 'home', index: true },
   active: { type: Boolean, default: true }, order: { type: Number, default: 0 },

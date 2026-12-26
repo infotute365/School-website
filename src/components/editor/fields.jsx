@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { uploadFiles, defaultsFor, api } from '@/lib/client.js';
 import { cn, thumbOf, toInputDate, isSafeUrl } from '@/lib/utils.js';
+import { parseFocus } from '@/lib/theme.js';
 
 const opt = (o) => (Array.isArray(o) ? o : [o, o]);
 
@@ -11,13 +12,13 @@ export function FieldsForm({ fields, values = {}, onChange, errors = {}, path = 
   return (
     <div className="space-y-4">
       {visible.map((f) => (
-        <Field key={f.name} field={f} value={values[f.name]} onChange={(v) => onChange(f.name, v)} errors={errors} path={path ? `${path}.${f.name}` : f.name} onManage={onManage} disabled={disabled} />
+        <Field key={f.name} field={f} value={values[f.name]} onChange={(v) => onChange(f.name, v)} errors={errors} path={path ? `${path}.${f.name}` : f.name} onManage={onManage} disabled={disabled} values={values} />
       ))}
     </div>
   );
 }
 
-function Field({ field: f, value, onChange, errors, path, onManage, disabled }) {
+function Field({ field: f, value, onChange, errors, path, onManage, disabled, values }) {
   const error = errors[path];
   const id = `f-${path}`;
   if (f.type === 'checkbox') {
@@ -29,6 +30,16 @@ function Field({ field: f, value, onChange, errors, path, onManage, disabled }) 
         </label>
         {f.help && <p className="mt-1 pl-6 text-xs text-slate-500">{f.help}</p>}
         {error && <p className="mt-1 pl-6 text-xs text-red-600">{error}</p>}
+      </div>
+    );
+  }
+  if (f.type === 'focus') {
+    return (
+      <div>
+        <label className="label">{f.label}</label>
+        <FocusField image={values?.image} value={value} onChange={onChange} />
+        {f.help && <p className="mt-1 text-xs text-slate-500">{f.help}</p>}
+        {error && <p className="mt-1 text-xs font-medium text-red-600" role="alert">{error}</p>}
       </div>
     );
   }
@@ -86,6 +97,42 @@ function Control({ f, id, value, onChange, errors, path, onManage, disabled }) {
     default:
       return <input id={id} type={{ email: 'email', tel: 'tel', url: 'text' }[f.type] || 'text'} inputMode={f.type === 'url' ? 'url' : undefined} className="input" value={value ?? ''} maxLength={f.max} onChange={(e) => onChange(e.target.value)} disabled={disabled} placeholder={f.type === 'url' ? 'https://… or /page' : undefined} />;
   }
+}
+
+/** Click the photo to set the point that stays in view; the slider shows the live crop. */
+function FocusField({ image, value, onChange }) {
+  const f = parseFocus(value);
+  if (!image) return <p className="rounded-lg bg-slate-50 p-3 text-sm text-slate-500">Upload the banner image first, then set its position here.</p>;
+  const set = (patch) => { const n = { ...f, ...patch }; onChange(`${n.x},${n.y},${n.zoom}`); };
+  const pick = (e) => {
+    const r = e.currentTarget.getBoundingClientRect();
+    set({ x: Math.round(((e.clientX - r.left) / r.width) * 100), y: Math.round(((e.clientY - r.top) / r.height) * 100) });
+  };
+  const img = { objectPosition: `${f.x}% ${f.y}%`, transform: `scale(${f.zoom / 100})`, transformOrigin: `${f.x}% ${f.y}%` };
+  return (
+    <div className="space-y-3">
+      <div>
+        <p className="mb-1 text-xs font-medium text-slate-600">1. Click the important area of the photo</p>
+        <div className="relative cursor-crosshair overflow-hidden rounded-lg border border-slate-300" onClick={pick}>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={thumbOf(image)} alt="" className="block max-h-56 w-full object-contain bg-slate-100" draggable={false} />
+          <span className="pointer-events-none absolute h-5 w-5 -translate-x-1/2 -translate-y-1/2 rounded-full border-[3px] border-white shadow-[0_0_0_2px_#14397a,0_0_8px_#000a]" style={{ left: `${f.x}%`, top: `${f.y}%` }} />
+        </div>
+      </div>
+      <div>
+        <p className="mb-1 text-xs font-medium text-slate-600">2. Zoom: {f.zoom}%</p>
+        <input type="range" min="100" max="200" step="5" value={f.zoom} onChange={(e) => set({ zoom: Number(e.target.value) })} className="w-full" aria-label="Zoom" />
+      </div>
+      <div>
+        <p className="mb-1 text-xs font-medium text-slate-600">Preview on the slide (16:9)</p>
+        <div className="relative aspect-video overflow-hidden rounded-lg bg-navy-950">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={thumbOf(image)} alt="" className="h-full w-full object-cover" style={img} draggable={false} />
+        </div>
+      </div>
+      <button type="button" className="btn btn-outline btn-sm" onClick={() => onChange('')}>Reset to centre</button>
+    </div>
+  );
 }
 
 // ------------------------------------------------------------------ uploads

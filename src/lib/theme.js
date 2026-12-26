@@ -44,15 +44,22 @@ export const HERO_LOOKS = {
   clear: { label: 'Clear photo, caption at the bottom (recommended)' },
   classic: { label: 'Classic – dark overlay with text over the photo' },
 };
-export const HERO_FITS = {
-  blur: { label: 'Show the full photo, soft blurred sides (never cropped)' },
-  cover: { label: 'Fill the slide (edges may be cropped)' },
+export const HERO_FRAMES = {
+  wide: { label: 'Wide 21:9 (shorter slide, crops more)' },
+  standard: { label: 'Standard 16:9 (default)' },
+  tall: { label: 'Tall 4:3 (taller slide, shows more of the photo)' },
 };
-/** Hero look + image fit: per-hero value wins, then the theme, then the defaults. */
+/** Hero look + frame height: per-hero value wins, then the theme, then the defaults. */
 export function resolveHeroLook(c = {}, t = {}) {
   const look = HERO_LOOKS[c.look] ? c.look : HERO_LOOKS[t.heroLook] ? t.heroLook : 'clear';
-  const fit = HERO_FITS[c.fit] ? c.fit : HERO_FITS[t.heroFit] ? t.heroFit : 'blur';
-  return { look, fit };
+  const frame = HERO_FRAMES[c.frame] ? c.frame : HERO_FRAMES[t.heroFrame] ? t.heroFrame : 'standard';
+  return { look, frame };
+}
+/** Banner focus "x,y,zoom" (percent, percent, 100-200) with safe fallbacks. */
+export function parseFocus(v) {
+  const [x, y, z] = String(v || '').split(',').map(Number);
+  const c = (n, lo, hi, d) => (Number.isFinite(n) ? Math.min(hi, Math.max(lo, Math.round(n))) : d);
+  return { x: c(x, 0, 100, 50), y: c(y, 0, 100, 50), zoom: c(z, 100, 200, 100) };
 }
 export const HEADER_DEFAULTS = { headerStyle: 'classic', headerSticky: true, headerTopBar: true, headerSearch: true, headerCta: true, headerCtaText: 'Apply Now', headerCtaLink: '/admission-enquiry' };
 
@@ -67,7 +74,7 @@ export function resolveHeader(t = {}) {
   };
 }
 
-export const THEME_DEFAULTS = { heroStyle: 'classic', heroLook: 'clear', heroFit: 'blur', preset: 'blue-green', primary: DEFAULT_PRIMARY, accent: DEFAULT_ACCENT, headingFont: 'georgia', bodyFont: 'system', radius: 'rounded', ...HEADER_DEFAULTS };
+export const THEME_DEFAULTS = { heroStyle: 'classic', heroLook: 'clear', heroFrame: 'standard', preset: 'blue-green', primary: DEFAULT_PRIMARY, accent: DEFAULT_ACCENT, headingFont: 'georgia', bodyFont: 'system', radius: 'rounded', ...HEADER_DEFAULTS };
 
 const HEX = /^#[0-9a-fA-F]{6}$/;
 const rgb = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));

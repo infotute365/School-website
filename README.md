@@ -108,4 +108,4 @@ notices in the **Circular** category appear on the Circulars tab of design C.
 
 
 ## Hero banner: clear photo + bottom caption
-Theme settings → *Homepage hero banner design* now has **Banner look** (clear photo with the caption fading in at the bottom, or the classic dark overlay) and **Photo fit** (show the full photo over a blurred copy of itself, or fill and crop). Each Hero section can override both in Edit mode. Recommended banner size: 1920 × 800 px.
+Theme settings → *Homepage hero banner design* has **Banner look** (clear photo with the caption fading in at the bottom, or the classic dark overlay) and **Frame height** (wide 21:9, standard 16:9, tall 4:3). Each Hero section can override both in Edit mode. Photos always fill the slide; on each banner, **Photo position on the slide** lets you click the important area and zoom (100–200%) so faces stay in view on every screen. Recommended banner size: 1920 × 800 px.

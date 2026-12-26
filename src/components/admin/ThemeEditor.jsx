@@ -2,7 +2,7 @@
 import { useEffect, useState } from 'react';
 import { api, errorMap } from '@/lib/client.js';
 import { useToast } from '@/components/Toast.jsx';
-import { PRESETS, FONTS, RADII, HEADER_STYLES, HERO_STYLES, HERO_LOOKS, HERO_FITS, THEME_DEFAULTS, resolveTheme, resolveHeader, themeVars, scale } from '@/lib/theme.js';
+import { PRESETS, FONTS, RADII, HEADER_STYLES, HERO_STYLES, HERO_LOOKS, HERO_FRAMES, THEME_DEFAULTS, resolveTheme, resolveHeader, themeVars, scale } from '@/lib/theme.js';
 import { cn } from '@/lib/utils.js';
 
 function Swatch({ p, a }) {
@@ -62,7 +62,7 @@ export default function ThemeEditor() {
     } catch (e) { setMsg(Object.values(errorMap(e)).join(' ') || e.message); } finally { setBusy(false); }
   };
   const hd = resolveHeader(v);
-  const full = { preset: v.preset, primary: eff.primary, accent: eff.accent, headingFont: eff.headingFont, bodyFont: eff.bodyFont, radius: eff.radius, heroStyle: HERO_STYLES[v.heroStyle] ? v.heroStyle : 'classic', heroLook: HERO_LOOKS[v.heroLook] ? v.heroLook : 'clear', heroFit: HERO_FITS[v.heroFit] ? v.heroFit : 'blur', headerStyle: hd.style, headerSticky: hd.sticky, headerTopBar: hd.topBar, headerSearch: hd.search, headerCta: hd.cta, headerCtaText: hd.ctaText, headerCtaLink: hd.ctaLink };
+  const full = { preset: v.preset, primary: eff.primary, accent: eff.accent, headingFont: eff.headingFont, bodyFont: eff.bodyFont, radius: eff.radius, heroStyle: HERO_STYLES[v.heroStyle] ? v.heroStyle : 'classic', heroLook: HERO_LOOKS[v.heroLook] ? v.heroLook : 'clear', heroFrame: HERO_FRAMES[v.heroFrame] ? v.heroFrame : 'standard', headerStyle: hd.style, headerSticky: hd.sticky, headerTopBar: hd.topBar, headerSearch: hd.search, headerCta: hd.cta, headerCtaText: hd.ctaText, headerCtaLink: hd.ctaLink };
 
   return (
     <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
@@ -144,8 +144,8 @@ export default function ThemeEditor() {
           <div className="mt-3 grid gap-3 sm:grid-cols-2">
             <label className="block text-sm"><span className="mb-1 block font-medium">Banner look</span>
               <select className="input" value={v.heroLook || 'clear'} onChange={(e) => set('heroLook', e.target.value)}>{Object.entries(HERO_LOOKS).map(([id, o]) => <option key={id} value={id}>{o.label}</option>)}</select></label>
-            <label className="block text-sm"><span className="mb-1 block font-medium">Photo fit</span>
-              <select className="input" value={v.heroFit || 'blur'} onChange={(e) => set('heroFit', e.target.value)}>{Object.entries(HERO_FITS).map(([id, o]) => <option key={id} value={id}>{o.label}</option>)}</select></label>
+            <label className="block text-sm"><span className="mb-1 block font-medium">Frame height</span>
+              <select className="input" value={v.heroFrame || 'standard'} onChange={(e) => set('heroFrame', e.target.value)}>{Object.entries(HERO_FRAMES).map(([id, o]) => <option key={id} value={id}>{o.label}</option>)}</select></label>
           </div>
           <p className="mt-2 text-xs text-slate-500">This is the default for the homepage hero. Any hero section can use a different design from its own settings in Edit mode. Tag, paragraph and second button are set per banner under Banners.</p>
         </section>

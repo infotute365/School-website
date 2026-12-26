@@ -137,18 +137,24 @@ t('hero designs: theme default, section override, banner fields', async () => {
   assert.throws(() => validateMod.validateOrThrow(SETTINGS_GROUPS.theme.fields, { ...th.THEME_DEFAULTS, heroStyle: 'zzz' }), ValidationError);
 });
 
-t('hero look + photo fit: defaults, theme, per-hero override, validation', async () => {
+t('hero look + frame + banner focus: defaults, overrides, validation', async () => {
   const th = await import('../src/lib/theme.js');
   const { newSection } = await import('../src/lib/sections.js');
   const { SETTINGS_GROUPS } = await import('../src/lib/settingsForms.js');
-  assert.deepEqual(th.resolveHeroLook({}, {}), { look: 'clear', fit: 'blur' });
-  assert.deepEqual(th.resolveHeroLook({}, { heroLook: 'classic', heroFit: 'cover' }), { look: 'classic', fit: 'cover' });
-  assert.deepEqual(th.resolveHeroLook({ look: 'clear', fit: 'cover' }, { heroLook: 'classic', heroFit: 'blur' }), { look: 'clear', fit: 'cover' });
-  const hero = newSection('hero'); hero.content.fit = 'cover'; hero.content.look = 'classic';
-  assert.equal(validateMod.sanitizeSections([hero])[0].content.fit, 'cover');
-  hero.content.fit = 'zzz';
+  const { RESOURCES } = await import('../src/lib/resources.js');
+  assert.deepEqual(th.resolveHeroLook({}, {}), { look: 'clear', frame: 'standard' });
+  assert.deepEqual(th.resolveHeroLook({}, { heroLook: 'classic', heroFrame: 'tall' }), { look: 'classic', frame: 'tall' });
+  assert.deepEqual(th.resolveHeroLook({ frame: 'wide' }, { heroFrame: 'tall' }), { look: 'clear', frame: 'wide' });
+  const hero = newSection('hero'); hero.content.frame = 'wide'; hero.content.look = 'classic';
+  assert.equal(validateMod.sanitizeSections([hero])[0].content.frame, 'wide');
+  hero.content.frame = 'zzz';
   assert.throws(() => validateMod.sanitizeSections([hero]), ValidationError);
-  assert.throws(() => validateMod.validateOrThrow(SETTINGS_GROUPS.theme.fields, { ...th.THEME_DEFAULTS, heroLook: 'zzz' }), ValidationError);
+  assert.throws(() => validateMod.validateOrThrow(SETTINGS_GROUPS.theme.fields, { ...th.THEME_DEFAULTS, heroFrame: 'zzz' }), ValidationError);
+  assert.deepEqual(th.parseFocus('30,35,135'), { x: 30, y: 35, zoom: 135 });
+  assert.deepEqual(th.parseFocus('garbage'), { x: 50, y: 50, zoom: 100 });
+  const ok = validateMod.validateOrThrow(RESOURCES.banners.fields, { image: '/demo/banner-1.svg', focus: '30,35,999', active: true });
+  assert.equal(ok.focus, '30,35,200');
+  assert.throws(() => validateMod.validateOrThrow(RESOURCES.banners.fields, { image: '/demo/banner-1.svg', focus: 'x,y', active: true }), ValidationError);
 });
 
 // ---- session filter, table cell links, Excel calendar import

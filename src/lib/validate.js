@@ -126,6 +126,14 @@ function cleanValue(f, v, path, errors) {
       if (f.required && !s.replace(/<[^>]*>/g, '').trim()) req();
       return s;
     }
+    case 'focus': {
+      const s = String(v ?? '').trim();
+      if (!s) return '';
+      if (!/^\d{1,3}(\.\d+)?,\d{1,3}(\.\d+)?,\d{1,3}(\.\d+)?$/.test(s)) { errors.push({ path, message: `${label} is not valid` }); return ''; }
+      const [x, y, z] = s.split(',').map(Number);
+      const c = (n, lo, hi) => Math.round(Math.min(hi, Math.max(lo, n)));
+      return `${c(x, 0, 100)},${c(y, 0, 100)},${c(z, 100, 200)}`;
+    }
     case 'image':
     case 'file': {
       const s = String(v ?? '').trim();

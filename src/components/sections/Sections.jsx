@@ -1,7 +1,7 @@
 'use client';
 // Renderers for every page-builder section type. Used by the public site and by the front-end editor.
 import CalendarBoard from '@/components/site/CalendarBoard.jsx';
-import HeroModern, { SlidePhoto } from '@/components/sections/HeroModern.jsx';
+import HeroModern, { SlidePhoto, FRAME_H } from '@/components/sections/HeroModern.jsx';
 import { resolveHeroLook } from '@/lib/theme.js';
 import { ContainerSection } from '@/components/sections/Blocks.jsx';
 import AwardsBoard, { AwardStats } from '@/components/site/AwardsBoard.jsx';
@@ -118,15 +118,15 @@ function Slider({ content: c, data, settings, contained }) {
     const t = setInterval(() => setI((x) => x + 1), Math.max(3, c.interval || 6) * 1000);
     return () => clearInterval(t);
   }, [c.autoplay, c.interval, n, paused]);
-  const { look, fit } = resolveHeroLook(c, settings?.theme);
+  const { look, frame } = resolveHeroLook(c, settings?.theme);
   const clear = look === 'clear';
   const overlay = { dark: 'bg-gradient-to-r from-navy-950/85 via-navy-900/55 to-transparent', light: 'bg-gradient-to-r from-white/70 via-white/30 to-transparent', none: '' }[c.overlay] ?? '';
   return (
     <div className={cn('relative overflow-hidden bg-navy-900', contained && 'h-full rounded-2xl shadow-lift')} onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)} role="region" aria-roledescription="carousel" aria-label="Featured banners">
-      <div className={cn('relative', contained ? 'h-[380px] sm:h-[440px] lg:h-[520px]' : 'h-[460px] sm:h-[520px] md:h-[600px]')}>
+      <div className={cn('relative', FRAME_H[contained ? 'contained' : 'slider'][frame])}>
         {slides.map((s, k) => (
           <div key={s.id || k} className={cn('absolute inset-0 transition-opacity duration-700', k === idx ? 'opacity-100' : 'pointer-events-none opacity-0')} aria-hidden={k !== idx}>
-            <SlidePhoto src={s.image} fit={clear ? fit : 'cover'} eager={k === 0} />
+            <SlidePhoto src={s.image} focus={s.focus} eager={k === 0} />
             {clear
               ? <div className="pointer-events-none absolute inset-x-0 bottom-0 h-3/5 bg-gradient-to-t from-navy-950/90 via-navy-950/45 to-transparent" aria-hidden />
               : <div className={cn('absolute inset-0', overlay)} />}
