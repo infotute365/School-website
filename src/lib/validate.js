@@ -140,6 +140,7 @@ function cleanValue(f, v, path, errors) {
     case 'url': {
       const s = String(v ?? '').trim().slice(0, 600);
       if (!s) { if (f.required) req(); return ''; }
+      if (f.webOnly && !/^https?:\/\/[^\s]+$/i.test(s)) { errors.push({ path, message: `${label} must be a full web address starting with https://` }); return ''; }
       if (!isSafeUrl(s)) { errors.push({ path, message: `${label} must start with http://, https://, / , mailto: or tel:` }); return ''; }
       return s;
     }

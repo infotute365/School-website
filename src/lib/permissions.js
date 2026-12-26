@@ -10,6 +10,8 @@ export const MODULES = [
   { key: 'news', label: 'News & activities' },
   { key: 'toppers', label: 'Toppers' },
   { key: 'awards', label: 'Awards & achievements' },
+  { key: 'alumni', label: 'Alumni' },
+  { key: 'council', label: 'Student council' },
   { key: 'teachers', label: 'Teachers' },
   { key: 'staff', label: 'Staff' },
   { key: 'documents', label: 'Mandatory documents' },
@@ -44,7 +46,7 @@ export const DEFAULT_ROLES = {
   content_editor: {
     name: 'Content Editor',
     description: 'Manages notices, events, gallery and website content. Changes need an Administrator\'s approval.',
-    permissions: ['pages', 'banners', 'messages', 'notices', 'gallery', 'events', 'calendar', 'news', 'toppers', 'awards'],
+    permissions: ['pages', 'banners', 'messages', 'notices', 'gallery', 'events', 'calendar', 'news', 'toppers', 'awards', 'alumni', 'council'],
   },
   admission_manager: {
     name: 'Admission Manager',

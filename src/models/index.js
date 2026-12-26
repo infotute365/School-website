@@ -250,6 +250,24 @@ export const Award = define('Award', new Schema({
   updatedBy: { type: ObjectId, ref: 'AdminUser' },
 }, T));
 
+export const Alumnus = define('Alumnus', new Schema({
+  name: { type: String, required: true, trim: true },
+  batch: { type: Number, required: true, index: true },
+  photo: String, profession: String, organisation: String, city: String, bio: String,
+  linkedin: String, facebook: String, instagram: String, youtube: String, twitter: String, website: String,
+  featured: { type: Boolean, default: false }, order: { type: Number, default: 0 },
+  // set for entries submitted through the public "Join / update" form (kept private, never shown)
+  source: { type: String, default: 'admin', index: true }, email: String, phone: String, message: String, ip: String,
+  published: pub, updatedBy: { type: ObjectId, ref: 'AdminUser' },
+}, T));
+
+export const CouncilMember = define('CouncilMember', new Schema({
+  session: { type: String, required: true, index: true }, category: { type: String, default: 'seniors', index: true },
+  post: { type: String, required: true, trim: true }, name: { type: String, required: true, trim: true }, className: String, photo: String,
+  featured: { type: Boolean, default: false }, order: { type: Number, default: 0 }, published: pub,
+  updatedBy: { type: ObjectId, ref: 'AdminUser' },
+}, T));
+
 export const Event = define('Event', new Schema({
   title: { type: String, required: true, trim: true },
   slug: { type: String, unique: true, sparse: true },
@@ -319,7 +337,7 @@ export const Counter = define('Counter', new Schema({ key: { type: String, uniqu
 export const MODELS = {
   banners: Banner, notices: Notice, albums: GalleryAlbum, teachers: Teacher, staff: Staff,
   leaders: Leader, documents: MandatoryDocument,
-  toppers: Topper, awards: Award, events: Event, news: News, calendar: CalendarEvent,
+  toppers: Topper, awards: Award, alumni: Alumnus, council: CouncilMember, events: Event, news: News, calendar: CalendarEvent,
   pages: Page, enquiries: AdmissionEnquiry, contact_enquiries: ContactEnquiry,
 };
 

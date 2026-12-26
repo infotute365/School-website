@@ -8,7 +8,7 @@ export const BACKUP_COLLECTIONS = {
   roles: M.Role, users: M.AdminUser, settings: M.WebsiteSettings, seo: M.SEOSettings, facebook: M.FacebookSettings,
   pages: M.Page, banners: M.Banner, notices: M.Notice, albums: M.GalleryAlbum, images: M.GalleryImage,
   enquiries: M.AdmissionEnquiry, contact_enquiries: M.ContactEnquiry, teachers: M.Teacher, staff: M.Staff,
-  chairman: M.ChairmanMessage, principal: M.PrincipalMessage, leaders: M.Leader, documents: M.MandatoryDocument, toppers: M.Topper,
+  chairman: M.ChairmanMessage, principal: M.PrincipalMessage, leaders: M.Leader, documents: M.MandatoryDocument, toppers: M.Topper, alumni: M.Alumnus, council: M.CouncilMember,
   events: M.Event, awards: M.Award, news: M.News, calendar: M.CalendarEvent, changes: M.ChangeRequest, revisions: M.Revision,
   activity: M.ActivityLog, counters: M.Counter,
 };

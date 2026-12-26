@@ -10,6 +10,8 @@ export const DOCUMENT_CATEGORIES = ['School Recognition Certificate', 'Affiliati
 export const AWARD_CATEGORIES = [['academic', 'Academic'], ['sports', 'Sports'], ['arts', 'Arts & Culture'], ['school', 'School recognition'], ['teacher', 'Teacher / Staff'], ['other', 'Other']];
 export const AWARD_LEVELS = [['school', 'School'], ['district', 'District'], ['state', 'State'], ['national', 'National'], ['international', 'International']];
 export const AWARD_RANKS = [['gold', 'Gold / First'], ['silver', 'Silver / Second'], ['bronze', 'Bronze / Third'], ['winner', 'Winner'], ['runnerup', 'Runner-up'], ['certificate', 'Certificate / Recognition']];
+export const COUNCIL_CATEGORIES = [['seniors', 'Seniors (IX–XII)'], ['middle', 'Middle (VI–VIII)'], ['juniors', 'Juniors (III–V)'], ['school', 'Whole school']];
+export const COUNCIL_POSTS = ['Head Boy', 'Head Girl', 'Vice Head Boy', 'Vice Head Girl', 'Cultural Secretary', 'Co-Cultural Secretary', 'Games Captain', 'Co-Games Captain', 'Discipline Captain', 'Literary Secretary', 'House Captain'];
 export const CALENDAR_TYPES = [['holiday', 'Holiday'], ['exam', 'Examination'], ['ptm', 'Parent-Teacher Meeting'], ['activity', 'School activity'], ['other', 'Other']];
 export const CLASS_OPTIONS = ['Nursery', 'LKG', 'UKG', ...Array.from({ length: 12 }, (_, i) => 'Class ' + (i + 1))].map((x) => [x, x]);
 export const ENQUIRY_STATUSES = [['new', 'New'], ['contacted', 'Contacted'], ['under_process', 'Under Process'], ['converted', 'Converted'], ['rejected', 'Rejected']];
@@ -163,6 +165,54 @@ export const RESOURCES = {
       { name: 'rank', label: 'Rank / position', type: 'number', min: 1, max: 999 },
       { name: 'description', label: 'Achievement description', type: 'textarea', rows: 3, max: 600 },
       { name: 'featured', label: 'Feature on homepage', type: 'checkbox' },
+      published,
+    ],
+  },
+  alumni: {
+    key: 'alumni', label: 'Alumnus', plural: 'Alumni', module: 'alumni', workflow: true, versioned: true,
+    titleField: 'name', sort: { published: 1, batch: -1, order: 1, name: 1 }, publicPath: '/alumni',
+    columns: [{ key: 'photo', type: 'image' }, { key: 'name' }, { key: 'batch' }, { key: 'profession' }, { key: 'source' }],
+    search: ['name', 'profession', 'organisation', 'city'],
+    filters: [{ name: 'source', options: [['form', 'Submitted on the website (check these)'], ['admin', 'Added by admin']] }],
+    defaults: { batch: new Date().getFullYear() - 5, source: 'admin', published: true },
+    fields: [
+      { name: 'name', label: 'Full name', type: 'text', required: true, max: 120 },
+      { name: 'batch', label: 'Batch (year of passing Class XII / X)', type: 'number', required: true, min: 1950, max: 2100 },
+      { name: 'photo', label: 'Photo', type: 'image' },
+      { name: 'profession', label: 'Profession / designation', type: 'text', max: 120 },
+      { name: 'organisation', label: 'Organisation / institution', type: 'text', max: 150 },
+      { name: 'city', label: 'City / country', type: 'text', max: 100 },
+      { name: 'bio', label: 'Short note or quote (shown on the card)', type: 'textarea', rows: 3, max: 400 },
+      { name: 'linkedin', label: 'LinkedIn page', type: 'url', webOnly: true },
+      { name: 'facebook', label: 'Facebook page', type: 'url', webOnly: true },
+      { name: 'instagram', label: 'Instagram page', type: 'url', webOnly: true },
+      { name: 'youtube', label: 'YouTube channel', type: 'url', webOnly: true },
+      { name: 'twitter', label: 'X / Twitter page', type: 'url', webOnly: true },
+      { name: 'website', label: 'Website / portfolio', type: 'url', webOnly: true },
+      { name: 'featured', label: 'Feature at the top of the Alumni page', type: 'checkbox' },
+      { name: 'email', label: 'Contact email (private – never shown)', type: 'email' },
+      { name: 'phone', label: 'Contact phone (private – never shown)', type: 'tel' },
+      { name: 'message', label: 'Message from the website form (private)', type: 'textarea', rows: 3, max: 1000 },
+      order,
+      { name: 'published', label: 'Approved – show on the website', type: 'checkbox', help: 'Entries sent from the website form stay hidden until you tick this.' },
+    ],
+  },
+  council: {
+    key: 'council', label: 'Council member', plural: 'Student council', module: 'council', workflow: true, versioned: true,
+    titleField: 'name', sort: { session: -1, category: 1, order: 1, createdAt: 1 }, publicPath: '/student-council',
+    columns: [{ key: 'photo', type: 'image' }, { key: 'post' }, { key: 'name' }, { key: 'className' }, { key: 'session' }],
+    search: ['name', 'post', 'session'],
+    filters: [{ name: 'category', options: COUNCIL_CATEGORIES }],
+    defaults: { category: 'seniors', featured: false, published: true },
+    fields: [
+      { name: 'session', label: 'Academic session', type: 'text', required: true, max: 20, placeholder: '2026-27', help: 'Use the same format as the academic year in Settings so it shows as the current council.' },
+      { name: 'category', label: 'Category', type: 'select', options: COUNCIL_CATEGORIES, required: true },
+      { name: 'post', label: 'Post', type: 'text', required: true, max: 80, placeholder: 'Head Boy', help: 'Suggestions: ' + COUNCIL_POSTS.join(', ') },
+      { name: 'name', label: 'Student name', type: 'text', required: true, max: 120 },
+      { name: 'className', label: 'Class & section', type: 'text', max: 20, placeholder: 'XII C' },
+      { name: 'photo', label: 'Photo', type: 'image' },
+      { name: 'featured', label: 'Show as a large feature card (e.g. Head Boy / Head Girl)', type: 'checkbox' },
+      order,
       published,
     ],
   },

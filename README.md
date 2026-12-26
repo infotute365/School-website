@@ -76,6 +76,12 @@ and the `.ics` feed includes them too.
 - **Data clean-up** (`/admin/cleanup`, permission *Data clean-up*, Super Admin by default): pick modules and a date range, preview the counts, type DELETE. A full backup is written first; uploaded image/PDF files stay on disk.
 - **Table cell links:** in a Table block press the 🔗 beside any cell to link it to a page, a URL, an e-mail address or an uploaded PDF.
 
+## Alumni & Student council
+- **Alumni** (`/alumni`, admin → Alumni): profile cards with batch, profession, city and round social icons (LinkedIn, Facebook, Instagram, YouTube, X, website; web addresses only). Visitors can search and filter by batch. Tick *Feature at the top* for a spotlight card.
+- **Join / update form** (`/alumni/join`): public, with captcha and rate limit. Entries are saved **hidden**; the admin gets an e-mail and approves them by ticking *Approved* in Admin → Alumni (filter *Submitted on the website*). E-mail and phone stay private.
+- **Student council** (`/student-council`, admin → Student council): each member has a session (e.g. `2026-27`), category (Seniors / Middle / Juniors / Whole school), post, name, class and photo. Tick *Show as a large feature card* for Head Boy / Head Girl. The current session shows by default, with category tabs and a session dropdown for earlier councils.
+- Both have their own permissions (Content Editor gets them by default) and are included in backup/restore. Add them to the menu under Admin → Navigation.
+
 ## Awards & achievements
 
 Admin → Content → **Awards & achievements** (category, level, medal, year, awardee, photos; *Featured* and *Show on the homepage* flags).

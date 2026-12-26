@@ -6,7 +6,7 @@ export const dynamic = 'force-dynamic';
 
 export default async function sitemap() {
   const base = env.SITE_URL;
-  const statics = ['', '/notices', '/gallery', '/events', '/news', '/teachers', '/staff', '/documents', '/toppers', '/academic-calendar', '/admission-enquiry', '/contact', '/leadership', '/achievements'];
+  const statics = ['', '/notices', '/gallery', '/events', '/news', '/teachers', '/staff', '/documents', '/toppers', '/academic-calendar', '/admission-enquiry', '/contact', '/leadership', '/alumni', '/student-council', '/achievements'];
   const out = statics.map((p) => ({ url: base + p, changeFrequency: 'weekly', priority: p === '' ? 1 : 0.7 }));
   try {
     await connectDB();

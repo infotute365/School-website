@@ -22,6 +22,8 @@ const NAV = [
     { href: '/admin/r/news', label: 'News & activities', icon: '📰', perm: 'news' },
     { href: '/admin/r/albums', label: 'Gallery', icon: '📸', perm: 'gallery' },
     { href: '/admin/r/awards', label: 'Awards & achievements', icon: '🏅', perm: 'awards' },
+    { href: '/admin/r/council', label: 'Student council', icon: '🎖️', perm: 'council' },
+    { href: '/admin/r/alumni', label: 'Alumni', icon: '🎓', perm: 'alumni' },
     { href: '/admin/r/toppers', label: 'Toppers', icon: '🏆', perm: 'toppers' },
     { href: '/admin/r/teachers', label: 'Teachers', icon: '👩‍🏫', perm: 'teachers' },
     { href: '/admin/r/staff', label: 'Staff', icon: '🧑‍💼', perm: 'staff' },

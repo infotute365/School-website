@@ -33,3 +33,19 @@ export const CONTACT_FIELDS = [
   { name: 'subject', label: 'Subject', type: 'text', max: 150 },
   { name: 'message', label: 'Message', type: 'textarea', rows: 5, required: true, max: 2000 },
 ];
+
+// Public "join / update your details" form for alumni. Entries are saved hidden until an admin approves them.
+export const ALUMNI_FIELDS = [
+  { name: 'name', label: 'Full name', type: 'text', required: true, max: 120 },
+  { name: 'batch', label: 'Batch (year you passed out)', type: 'select', required: true, placeholder: 'Select year', options: Array.from({ length: 40 }, (_, i) => { const y = new Date().getFullYear() - i; return [String(y), String(y)]; }) },
+  { name: 'profession', label: 'Profession / designation', type: 'text', max: 120 },
+  { name: 'organisation', label: 'Organisation / institution', type: 'text', max: 150 },
+  { name: 'city', label: 'City / country', type: 'text', max: 100 },
+  { name: 'email', label: 'Email (private – for the school office only)', type: 'email', required: true },
+  { name: 'phone', label: 'Phone (private, optional)', type: 'tel' },
+  { name: 'linkedin', label: 'LinkedIn page link (optional)', type: 'url', placeholder: 'https://www.linkedin.com/in/…', webOnly: true },
+  { name: 'facebook', label: 'Facebook page link (optional)', type: 'url', placeholder: 'https://www.facebook.com/…', webOnly: true },
+  { name: 'instagram', label: 'Instagram page link (optional)', type: 'url', placeholder: 'https://www.instagram.com/…', webOnly: true },
+  { name: 'message', label: 'Anything you would like to share, or what to update (optional)', type: 'textarea', rows: 3, max: 1000, wide: true },
+  { name: 'declaration', label: 'I agree that the details I have given (except email and phone) may be shown on the school website after the school approves them.', type: 'checkbox', required: true },
+];

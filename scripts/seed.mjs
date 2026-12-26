@@ -43,7 +43,7 @@ await M.WebsiteSettings.create({
   social: { facebook: 'https://www.facebook.com/', instagram: 'https://www.instagram.com/', youtube: 'https://www.youtube.com/', twitter: '', linkedin: '' },
   nav: { items: [
     { label: 'Home', href: '/' },
-    { label: 'About', href: '/about', children: [{ label: 'About Us', href: '/about' }, { label: 'Chairman’s Message', href: '/chairman-message' }, { label: 'Principal’s Message', href: '/principal-message' }, { label: 'All Leadership Messages', href: '/leadership' }] },
+    { label: 'About', href: '/about', children: [{ label: 'About Us', href: '/about' }, { label: 'Chairman’s Message', href: '/chairman-message' }, { label: 'Principal’s Message', href: '/principal-message' }, { label: 'All Leadership Messages', href: '/leadership' }, { label: 'Student Council', href: '/student-council' }, { label: 'Alumni', href: '/alumni' }] },
     { label: 'Academics', href: '', children: [{ label: 'Teachers', href: '/teachers' }, { label: 'Staff', href: '/staff' }, { label: 'Toppers', href: '/toppers' }, { label: 'Awards & Achievements', href: '/achievements' }, { label: 'Fee Structure', href: '/fee-structure' }, { label: 'Academic Calendar', href: '/academic-calendar' }] },
     { label: 'Admissions', href: '', children: [{ label: 'Admission Information', href: '/admission-information' }, { label: 'Admission Enquiry', href: '/admission-enquiry' }] },
     { label: 'Notices', href: '/notices' }, { label: 'Events', href: '/events' }, { label: 'Gallery', href: '/gallery' }, { label: 'News', href: '/news' },
@@ -122,6 +122,16 @@ await M.Teacher.insertMany(T.map(([name, designation, subject, department, quali
 await M.Staff.insertMany([
   ['Mr. Dinesh Kumar', 'Office Superintendent', 'Administration'], ['Ms. Pooja Singh', 'Accountant', 'Accounts'], ['Mrs. Meera Das', 'Librarian', 'Library'], ['Mr. Ramesh Yadav', 'Lab Assistant', 'Science Labs'], ['Mr. Harish Patel', 'Transport In-charge', 'Transport'],
 ].map(([name, designation, department], i) => ({ name, designation, department, description: '', order: i, published: true })));
+
+const SESSION = '2025-26'; // demo council: set to your current academic year to show it as the current council
+await M.CouncilMember.insertMany([
+  ['Head Boy', 'Aarav Sharma', 'XII A', true], ['Head Girl', 'Ananya Verma', 'XII B', true],
+  ['Vice Head Boy', 'Rohan Mehta', 'XI A'], ['Vice Head Girl', 'Ishita Rao', 'XI C'], ['Cultural Secretary', 'Kabir Sen', 'X A'], ['Co-Cultural Secretary', 'Ira Das', 'IX B'],
+  ['Games Captain', 'Dev Saha', 'XI B'], ['Co-Games Captain', 'Meera Bora', 'X C'],
+].map(([post, name, className, featured], i) => ({ session: SESSION, category: 'seniors', post, name, className, featured: !!featured, order: i, published: true })));
+await M.Alumnus.insertMany([
+  ['Rohan Das', 2012, 'Software Engineer', 'Demo Technologies', 'Bengaluru', true], ['Meera Bora', 2015, 'Doctor', 'City Hospital', 'Guwahati'], ['Aman Roy', 2010, 'Civil Servant', 'Government of India', 'New Delhi'], ['Priya Nath', 2018, 'Designer', 'Studio Nine', 'Pune'],
+].map(([name, batch, profession, organisation, city, featured], i) => ({ name, batch, profession, organisation, city, featured: !!featured, bio: i === 0 ? 'School gave me the confidence to dream big.' : '', linkedin: 'https://www.linkedin.com/', source: 'admin', order: i, published: true })));
 
 await M.Topper.insertMany([
   ['Aarav Sharma', 'Class 12 (Science)', '98.2%', 1, 4], ['Ananya Verma', 'Class 12 (Commerce)', '97.4%', 2, 3], ['Rohan Mehta', 'Class 10', '98.8%', 1, 2], ['Ishita Rao', 'Class 10', '97.6%', 2, 1],

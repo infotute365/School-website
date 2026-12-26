@@ -191,4 +191,26 @@ t('hero designs: theme default, section override, banner fields', async () => {
     assert.equal(parsed[3].type, 'ptm');
   });
 }
+
+// ---- alumni + student council
+{
+  const { RESOURCES } = await import('../src/lib/resources.js');
+  const { ALUMNI_FIELDS } = await import('../src/lib/forms.js');
+  t('alumni form: valid data passes and fits the model; unsafe social links are rejected', () => {
+    const ok = validateMod.validateOrThrow(ALUMNI_FIELDS, { name: 'Rohan Das', batch: String(new Date().getFullYear() - 3), email: 'r@example.com', linkedin: 'https://www.linkedin.com/in/rohan', declaration: true });
+    const { declaration, ...rest } = ok;
+    assert.equal(new M.Alumnus({ ...rest, batch: parseInt(rest.batch, 10), source: 'form', published: false }).validateSync(), undefined);
+    for (const bad of ['javascript:alert(1)', '/internal', 'mailto:a@b.c', 'ftp://x.y']) assert.throws(() => validateMod.validateOrThrow(ALUMNI_FIELDS, { name: 'A', batch: '2015', email: 'r@example.com', linkedin: bad, declaration: true }), ValidationError);
+    assert.throws(() => validateMod.validateOrThrow(ALUMNI_FIELDS, { name: 'A', batch: '2015', email: 'r@example.com' }), ValidationError); // declaration required
+  });
+  t('alumni and council admin resources validate and fit their models', () => {
+    const a = validateMod.validateOrThrow(RESOURCES.alumni.fields, { name: 'Meera', batch: 2015, instagram: 'https://instagram.com/m', published: true });
+    assert.equal(new M.Alumnus(a).validateSync(), undefined);
+    assert.throws(() => validateMod.validateOrThrow(RESOURCES.alumni.fields, { name: 'X', batch: 2015, website: 'javascript:1' }), ValidationError);
+    const c = validateMod.validateOrThrow(RESOURCES.council.fields, { session: '2026-27', category: 'seniors', post: 'Head Boy', name: 'Ishaan Tuwani', className: 'XII C', featured: true, published: true });
+    assert.equal(new M.CouncilMember(c).validateSync(), undefined);
+    assert.throws(() => validateMod.validateOrThrow(RESOURCES.council.fields, { session: '2026-27', category: 'nope', post: 'x', name: 'y' }), ValidationError);
+    assert.ok(DEFAULT_ROLES.content_editor.permissions.includes('alumni') && DEFAULT_ROLES.content_editor.permissions.includes('council'));
+  });
+}
 console.log(`\n${n} checks passed`);

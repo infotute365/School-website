@@ -1,7 +1,7 @@
 // Read-side data layer for the public website (server only). Everything returned is plain JSON.
 import {
   WebsiteSettings, SEOSettings, Page, Banner, Notice, Event, News, GalleryAlbum, GalleryImage,
-  Topper, Teacher, CalendarEvent, Award, Leader, ChangeRequest,
+  Topper, Teacher, CalendarEvent, Award, Leader, ChangeRequest, Alumnus, CouncilMember,
 } from '@/models/index.js';
 import { connectDB } from './db.js';
 import { excerpt, stripHtml } from './utils.js';
@@ -155,6 +155,20 @@ export async function getUpcomingCalendar(limit = 12) {
 export async function getAwards({ homeOnly = false, limit = 400 } = {}) {
   const rows = await Award.find({ ...published, ...(homeOnly && { showOnHome: true }) }).select('-description -photos').sort({ featured: -1, year: -1, order: 1, createdAt: -1 }).limit(limit).lean();
   return plain2(rows);
+}
+
+export async function getAlumni() {
+  return plain2(await Alumnus.find(published).select('-email -phone -message -ip -source').sort({ featured: -1, batch: -1, order: 1, name: 1 }).limit(1500).lean());
+}
+
+/** Council of one session (defaults to the current session, else the newest one) + the list of sessions to offer. */
+export async function getCouncil(wanted) {
+  const r = await getSessionRange();
+  const sessions = (await CouncilMember.distinct('session', published)).sort().reverse();
+  const current = (r && sessions.find((x) => r.variants.includes(x))) || sessions[0] || '';
+  const session = sessions.includes(wanted) ? wanted : current;
+  const members = session ? plain2(await CouncilMember.find({ ...published, session }).sort({ order: 1, createdAt: 1 }).lean()) : [];
+  return { session, sessions, current, members };
 }
 
 export async function getAwardStats() {
