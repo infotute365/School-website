@@ -105,3 +105,7 @@ the top contact bar, the search button and the call-to-action button (text and l
 Theme & appearance → **Homepage hero banner design**: Classic, A (photo overlay + floating notice card), B (split slider + notice panel), C (photo hero + tabbed notice card).
 A hero section can override the site default from its own settings. Per-banner extras (tag, paragraph, second button) are under Banners;
 notices in the **Circular** category appear on the Circulars tab of design C.
+
+
+## Hero banner: clear photo + bottom caption
+Theme settings → *Homepage hero banner design* now has **Banner look** (clear photo with the caption fading in at the bottom, or the classic dark overlay) and **Photo fit** (show the full photo over a blurred copy of itself, or fill and crop). Each Hero section can override both in Edit mode. Recommended banner size: 1920 × 800 px.

@@ -1,7 +1,8 @@
 'use client';
 // Renderers for every page-builder section type. Used by the public site and by the front-end editor.
 import CalendarBoard from '@/components/site/CalendarBoard.jsx';
-import HeroModern from '@/components/sections/HeroModern.jsx';
+import HeroModern, { SlidePhoto } from '@/components/sections/HeroModern.jsx';
+import { resolveHeroLook } from '@/lib/theme.js';
 import { ContainerSection } from '@/components/sections/Blocks.jsx';
 import AwardsBoard, { AwardStats } from '@/components/site/AwardsBoard.jsx';
 import { useEffect, useState } from 'react';
@@ -117,22 +118,24 @@ function Slider({ content: c, data, settings, contained }) {
     const t = setInterval(() => setI((x) => x + 1), Math.max(3, c.interval || 6) * 1000);
     return () => clearInterval(t);
   }, [c.autoplay, c.interval, n, paused]);
+  const { look, fit } = resolveHeroLook(c, settings?.theme);
+  const clear = look === 'clear';
   const overlay = { dark: 'bg-gradient-to-r from-navy-950/85 via-navy-900/55 to-transparent', light: 'bg-gradient-to-r from-white/70 via-white/30 to-transparent', none: '' }[c.overlay] ?? '';
   return (
     <div className={cn('relative overflow-hidden bg-navy-900', contained && 'h-full rounded-2xl shadow-lift')} onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)} role="region" aria-roledescription="carousel" aria-label="Featured banners">
       <div className={cn('relative', contained ? 'h-[380px] sm:h-[440px] lg:h-[520px]' : 'h-[460px] sm:h-[520px] md:h-[600px]')}>
         {slides.map((s, k) => (
           <div key={s.id || k} className={cn('absolute inset-0 transition-opacity duration-700', k === idx ? 'opacity-100' : 'pointer-events-none opacity-0')} aria-hidden={k !== idx}>
-            {s.image
-              ? <Img src={s.image} alt="" className="h-full w-full object-cover" loading={k === 0 ? 'eager' : 'lazy'} />
-              : <div className="h-full w-full bg-[radial-gradient(circle_at_75%_20%,rgb(var(--c-gold-500)/.35),transparent_50%),linear-gradient(135deg,rgb(var(--c-navy-900)),rgb(var(--c-navy-600)))]" />}
-            <div className={cn('absolute inset-0', overlay)} />
-            <div className="absolute inset-0 flex items-center">
+            <SlidePhoto src={s.image} fit={clear ? fit : 'cover'} eager={k === 0} />
+            {clear
+              ? <div className="pointer-events-none absolute inset-x-0 bottom-0 h-3/5 bg-gradient-to-t from-navy-950/90 via-navy-950/45 to-transparent" aria-hidden />
+              : <div className={cn('absolute inset-0', overlay)} />}
+            <div className={cn('absolute inset-0 flex', clear ? 'items-end pb-10' : 'items-center')}>
               <Wrap contained={contained}>
-                <div className={cn('max-w-2xl', c.overlay === 'light' ? 'text-navy-900' : 'text-white')}>
-                  {s.title && <h2 className={cn('text-balance font-bold leading-tight', contained ? 'text-3xl sm:text-4xl xl:text-5xl' : 'text-4xl sm:text-5xl md:text-6xl', k === idx && 'animate-fadeUp')}>{s.title}</h2>}
-                  {s.subtitle && <p className={cn('mt-4 text-lg sm:text-xl', c.overlay === 'light' ? 'text-navy-800' : 'text-white/85')}>{s.subtitle}</p>}
-                  {s.buttonText && s.buttonLink && <div className="mt-7 flex flex-wrap gap-3"><LinkButton href={s.buttonLink} variant="gold" tabIndex={k === idx ? 0 : -1}>{s.buttonText}</LinkButton></div>}
+                <div className={cn('max-w-2xl', !clear && c.overlay === 'light' ? 'text-navy-900' : 'text-white')}>
+                  {s.title && <h2 className={cn('text-balance font-bold leading-tight', clear ? 'text-2xl sm:text-3xl md:text-4xl' : contained ? 'text-3xl sm:text-4xl xl:text-5xl' : 'text-4xl sm:text-5xl md:text-6xl', k === idx && 'animate-fadeUp')}>{s.title}</h2>}
+                  {s.subtitle && <p className={cn(clear ? 'mt-2 text-base sm:text-lg' : 'mt-4 text-lg sm:text-xl', !clear && c.overlay === 'light' ? 'text-navy-800' : 'text-white/85')}>{s.subtitle}</p>}
+                  {s.buttonText && s.buttonLink && <div className={cn('flex flex-wrap gap-3', clear ? 'mt-4' : 'mt-7')}><LinkButton href={s.buttonLink} variant="gold" tabIndex={k === idx ? 0 : -1}>{s.buttonText}</LinkButton></div>}
                 </div>
               </Wrap>
             </div>
@@ -143,7 +146,7 @@ function Slider({ content: c, data, settings, contained }) {
         <>
           <button className="absolute left-3 top-1/2 z-10 -translate-y-1/2 rounded-full bg-black/30 px-3.5 py-2 text-2xl text-white backdrop-blur hover:bg-black/50" onClick={() => setI(idx - 1 + n)} aria-label="Previous slide">‹</button>
           <button className="absolute right-3 top-1/2 z-10 -translate-y-1/2 rounded-full bg-black/30 px-3.5 py-2 text-2xl text-white backdrop-blur hover:bg-black/50" onClick={() => setI(idx + 1)} aria-label="Next slide">›</button>
-          <div className="absolute inset-x-0 bottom-4 z-10 flex justify-center gap-2">
+          <div className={cn('absolute z-10 flex gap-2', clear ? 'bottom-5 right-5 sm:right-8' : 'inset-x-0 bottom-4 justify-center')}>
             {slides.map((s, k) => <button key={s.id || k} onClick={() => setI(k)} className={cn('h-2.5 rounded-full transition-all', k === idx ? 'w-8 bg-gold-400' : 'w-2.5 bg-white/60 hover:bg-white')} aria-label={`Go to slide ${k + 1}`} aria-current={k === idx} />)}
           </div>
         </>

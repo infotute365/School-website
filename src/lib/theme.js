@@ -40,6 +40,20 @@ export const HERO_STYLES = {
   split: { label: 'B · Split: dark slider + separate notice panel' },
   tabs: { label: 'C · Photo hero + tabbed notice card' },
 };
+export const HERO_LOOKS = {
+  clear: { label: 'Clear photo, caption at the bottom (recommended)' },
+  classic: { label: 'Classic – dark overlay with text over the photo' },
+};
+export const HERO_FITS = {
+  blur: { label: 'Show the full photo, soft blurred sides (never cropped)' },
+  cover: { label: 'Fill the slide (edges may be cropped)' },
+};
+/** Hero look + image fit: per-hero value wins, then the theme, then the defaults. */
+export function resolveHeroLook(c = {}, t = {}) {
+  const look = HERO_LOOKS[c.look] ? c.look : HERO_LOOKS[t.heroLook] ? t.heroLook : 'clear';
+  const fit = HERO_FITS[c.fit] ? c.fit : HERO_FITS[t.heroFit] ? t.heroFit : 'blur';
+  return { look, fit };
+}
 export const HEADER_DEFAULTS = { headerStyle: 'classic', headerSticky: true, headerTopBar: true, headerSearch: true, headerCta: true, headerCtaText: 'Apply Now', headerCtaLink: '/admission-enquiry' };
 
 /** Header options with safe fallbacks (older saved themes have none of them). */
@@ -53,7 +67,7 @@ export function resolveHeader(t = {}) {
   };
 }
 
-export const THEME_DEFAULTS = { heroStyle: 'classic', preset: 'blue-green', primary: DEFAULT_PRIMARY, accent: DEFAULT_ACCENT, headingFont: 'georgia', bodyFont: 'system', radius: 'rounded', ...HEADER_DEFAULTS };
+export const THEME_DEFAULTS = { heroStyle: 'classic', heroLook: 'clear', heroFit: 'blur', preset: 'blue-green', primary: DEFAULT_PRIMARY, accent: DEFAULT_ACCENT, headingFont: 'georgia', bodyFont: 'system', radius: 'rounded', ...HEADER_DEFAULTS };
 
 const HEX = /^#[0-9a-fA-F]{6}$/;
 const rgb = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));

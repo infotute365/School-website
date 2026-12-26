@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { Img, LinkButton } from '@/components/ui.jsx';
 import { cn } from '@/lib/utils.js';
+import { resolveHeroLook } from '@/lib/theme.js';
 
 const TONE = { blue: 'from-navy-900 to-navy-700', green: 'from-gold-500 to-gold-700' };
 
@@ -20,29 +21,41 @@ function useSlides(c, n) {
   return { idx, go: (k) => setI(((k % n) + n) % n), paused: setPaused };
 }
 
-function Bg({ slides, idx, dim }) {
+/** Banner photo: undimmed. fit=blur shows the whole picture over a blurred copy of itself; fit=cover fills the slide. */
+export function SlidePhoto({ src, fit, eager }) {
+  if (!src) return <div className="h-full w-full bg-[radial-gradient(circle_at_75%_20%,rgb(var(--c-gold-500)/.35),transparent_50%),linear-gradient(135deg,rgb(var(--c-navy-900)),rgb(var(--c-navy-600)))]" />;
+  if (fit !== 'blur') return <Img src={src} alt="" className="h-full w-full object-cover" loading={eager ? 'eager' : 'lazy'} />;
+  return (
+    <>
+      <Img src={src} alt="" className="absolute inset-0 h-full w-full scale-110 object-cover opacity-80 blur-2xl" aria-hidden loading={eager ? 'eager' : 'lazy'} />
+      <Img src={src} alt="" className="relative h-full w-full object-contain" loading={eager ? 'eager' : 'lazy'} />
+    </>
+  );
+}
+
+function Bg({ slides, idx, dim, fit, clear }) {
   return (
     <div className="absolute inset-0 bg-navy-950">
       {slides.map((s, k) => (
         <div key={s.id || k} className={cn('absolute inset-0 transition-opacity duration-700', k === idx ? 'opacity-100' : 'opacity-0')} aria-hidden>
-          {s.image
-            ? <Img src={s.image} alt="" className="h-full w-full object-cover" loading={k === 0 ? 'eager' : 'lazy'} />
-            : <div className="h-full w-full bg-[radial-gradient(circle_at_75%_20%,rgb(var(--c-gold-500)/.35),transparent_50%),linear-gradient(135deg,rgb(var(--c-navy-900)),rgb(var(--c-navy-600)))]" />}
+          <SlidePhoto src={s.image} fit={clear ? fit : 'cover'} eager={k === 0} />
         </div>
       ))}
-      <div className={cn('absolute inset-0', dim)} />
+      {clear
+        ? <div className="pointer-events-none absolute inset-x-0 bottom-0 h-3/5 bg-gradient-to-t from-navy-950/90 via-navy-950/45 to-transparent" aria-hidden />
+        : <div className={cn('absolute inset-0', dim)} />}
     </div>
   );
 }
 
-function SlideText({ s, variant, idx }) {
+function SlideText({ s, variant, idx, clear }) {
   const round = variant === 'tabs' ? 'rounded-full' : '';
   return (
     <div key={idx} className="animate-fadeUp text-left">
       {s.tag && <span className={cn('inline-block border border-white/50 bg-black/20 px-3.5 py-1.5 text-[11px] font-bold uppercase tracking-[.16em] backdrop-blur-sm', variant === 'tabs' ? 'rounded-full' : variant === 'split' ? 'rounded-full text-gold-300' : 'rounded-lg')}>{s.tag}</span>}
-      {s.title && <h2 className="mt-4 text-balance font-display text-4xl font-bold leading-[1.05] sm:text-5xl lg:text-6xl">{s.title}</h2>}
+      {s.title && <h2 className={cn('mt-4 text-balance font-display font-bold leading-[1.05]', clear ? 'text-3xl sm:text-4xl lg:text-5xl' : 'text-4xl sm:text-5xl lg:text-6xl')}>{s.title}</h2>}
       {s.subtitle && <p className="mt-3 font-display text-xl text-gold-300 sm:text-2xl">{s.subtitle}</p>}
-      {(s.title || s.subtitle) && <div className="my-4 h-1 w-16 rounded bg-gold-400" aria-hidden />}
+      {(s.title || s.subtitle) && <div className={cn('h-1 w-16 rounded bg-gold-400', clear ? 'my-3' : 'my-4')} aria-hidden />}
       {s.body && <p className="max-w-xl text-base leading-relaxed text-white/90 sm:text-lg">{s.body}</p>}
       {((s.buttonText && s.buttonLink) || (s.button2Text && s.button2Link)) && (
         <div className="mt-6 flex flex-wrap gap-3">
@@ -129,12 +142,14 @@ export default function HeroModern({ variant, content: c, data, settings }) {
   const slides = banners.length ? banners : [{ id: 'fallback', title: settings.general.schoolName, subtitle: settings.general.tagline, image: '', buttonText: 'Admission Enquiry', buttonLink: '/admission-enquiry' }];
   const n = slides.length;
   const { idx, go, paused } = useSlides(c, n);
+  const { look, fit } = resolveHeroLook(c, settings?.theme);
+  const clear = look === 'clear';
   const showCard = c.withNotices !== false;
   const tone = c.noticeTone || (variant === 'split' ? 'green' : 'blue');
   const notices = data.notices || [];
   const text = (
     <div>
-      <SlideText s={slides[idx]} variant={variant} idx={idx} />
+      <SlideText s={slides[idx]} variant={variant} idx={idx} clear={clear} />
       <Controls c={c} n={n} idx={idx} go={go} />
     </div>
   );
@@ -144,11 +159,11 @@ export default function HeroModern({ variant, content: c, data, settings }) {
   if (variant === 'split') {
     return (
       <div className="grid text-white lg:grid-cols-[minmax(0,1fr)_380px]" {...wrapProps}>
-        <div className="relative flex min-h-[460px] items-center overflow-hidden lg:min-h-[560px]">
-          <Bg slides={slides} idx={idx} dim="bg-gradient-to-r from-navy-950/95 via-navy-900/80 to-navy-900/60" />
-          <span className="absolute left-6 top-6 h-14 w-14 border-l-2 border-t-2 border-white/30" aria-hidden />
-          <span className="absolute bottom-6 right-6 h-14 w-14 border-b-2 border-r-2 border-white/30" aria-hidden />
-          <div className="relative w-full px-6 py-14 sm:px-12 lg:px-14">{text}</div>
+        <div className={cn('relative flex min-h-[460px] overflow-hidden lg:min-h-[560px]', clear ? 'items-end' : 'items-center')}>
+          <Bg slides={slides} idx={idx} fit={fit} clear={clear} dim="bg-gradient-to-r from-navy-950/95 via-navy-900/80 to-navy-900/60" />
+          {!clear && <span className="absolute left-6 top-6 h-14 w-14 border-l-2 border-t-2 border-white/30" aria-hidden />}
+          {!clear && <span className="absolute bottom-6 right-6 h-14 w-14 border-b-2 border-r-2 border-white/30" aria-hidden />}
+          <div className={cn('relative w-full px-6 sm:px-12 lg:px-14', clear ? 'pb-8 pt-40 lg:pt-56' : 'py-14')}>{text}</div>
         </div>
         {card && <div className="bg-slate-50 p-4 lg:p-5">{card}</div>}
       </div>
@@ -157,8 +172,8 @@ export default function HeroModern({ variant, content: c, data, settings }) {
   const dim = variant === 'tabs' ? 'bg-gradient-to-r from-navy-950/80 via-navy-950/40 to-transparent' : 'bg-gradient-to-r from-navy-950/90 via-navy-900/60 to-navy-900/10';
   return (
     <div className="relative overflow-hidden text-white" {...wrapProps}>
-      <Bg slides={slides} idx={idx} dim={dim} />
-      <div className={cn('container-x relative grid items-center gap-8 py-14 lg:min-h-[580px]', showCard && 'lg:grid-cols-[minmax(0,1fr)_400px]', variant === 'tabs' && 'pb-20')}>
+      <Bg slides={slides} idx={idx} dim={dim} fit={fit} clear={clear} />
+      <div className={cn('container-x relative grid gap-8 lg:min-h-[580px]', clear ? 'items-end pb-8 pt-48 lg:pt-64' : 'items-center py-14', showCard && 'lg:grid-cols-[minmax(0,1fr)_400px]', variant === 'tabs' && (clear ? '!pb-14' : 'pb-20'))}>
         {text}
         {card}
       </div>

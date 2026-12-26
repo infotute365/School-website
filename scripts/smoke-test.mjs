@@ -137,6 +137,20 @@ t('hero designs: theme default, section override, banner fields', async () => {
   assert.throws(() => validateMod.validateOrThrow(SETTINGS_GROUPS.theme.fields, { ...th.THEME_DEFAULTS, heroStyle: 'zzz' }), ValidationError);
 });
 
+t('hero look + photo fit: defaults, theme, per-hero override, validation', async () => {
+  const th = await import('../src/lib/theme.js');
+  const { newSection } = await import('../src/lib/sections.js');
+  const { SETTINGS_GROUPS } = await import('../src/lib/settingsForms.js');
+  assert.deepEqual(th.resolveHeroLook({}, {}), { look: 'clear', fit: 'blur' });
+  assert.deepEqual(th.resolveHeroLook({}, { heroLook: 'classic', heroFit: 'cover' }), { look: 'classic', fit: 'cover' });
+  assert.deepEqual(th.resolveHeroLook({ look: 'clear', fit: 'cover' }, { heroLook: 'classic', heroFit: 'blur' }), { look: 'clear', fit: 'cover' });
+  const hero = newSection('hero'); hero.content.fit = 'cover'; hero.content.look = 'classic';
+  assert.equal(validateMod.sanitizeSections([hero])[0].content.fit, 'cover');
+  hero.content.fit = 'zzz';
+  assert.throws(() => validateMod.sanitizeSections([hero]), ValidationError);
+  assert.throws(() => validateMod.validateOrThrow(SETTINGS_GROUPS.theme.fields, { ...th.THEME_DEFAULTS, heroLook: 'zzz' }), ValidationError);
+});
+
 // ---- session filter, table cell links, Excel calendar import
 {
   const ss = await import('../src/lib/session.js');

@@ -30,6 +30,8 @@ export const SECTION_TYPES = {
     help: 'Slides come from Banner / Slider management. Use “Manage banners” to add, replace, reorder or hide slides.',
     fields: [
       { name: 'design', label: 'Hero design', type: 'select', options: [['', 'Use the site default (Theme settings)'], ['classic', 'Classic – slider + Notice Board'], ['overlay', 'A · Photo overlay + floating notice card'], ['split', 'B · Split slider + notice panel'], ['tabs', 'C · Photo hero + tabbed notice card']] },
+      { name: 'look', label: 'Banner look', type: 'select', options: [['', 'Use the site default (Theme settings)'], ['clear', 'Clear photo, caption at the bottom'], ['classic', 'Classic dark overlay']] },
+      { name: 'fit', label: 'Photo fit', type: 'select', options: [['', 'Use the site default (Theme settings)'], ['blur', 'Show full photo, blurred sides'], ['cover', 'Fill the slide (may crop)']] },
       { name: 'withNotices', label: 'Show the Notice Board beside the slider', type: 'checkbox' },
       { name: 'noticeTone', label: 'Notice card colour (designs A and B)', type: 'select', options: [['', 'Automatic'], ['blue', 'Brand blue'], ['green', 'Brand green']] },
       { name: 'showArrows', label: 'Show previous / next arrows', type: 'checkbox' },
@@ -40,7 +42,7 @@ export const SECTION_TYPES = {
       { name: 'overlay', label: 'Image overlay', type: 'select', options: [['dark', 'Dark (best for text)'], ['light', 'Light'], ['none', 'None']] },
       { name: 'manageBanners', label: 'Banners', type: 'manage', resource: 'banners', buttonLabel: 'Manage banners' },
     ],
-    defaults: { design: '', withNotices: true, noticeTone: '', showArrows: true, showDots: true, showCounter: true, autoplay: true, interval: 6, overlay: 'dark' },
+    defaults: { design: '', look: '', fit: '', withNotices: true, noticeTone: '', showArrows: true, showDots: true, showCounter: true, autoplay: true, interval: 6, overlay: 'dark' },
     style: { bg: 'navy', paddingY: 'sm', width: 'wide' },
   },
   welcome: {
