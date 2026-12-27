@@ -46,7 +46,7 @@ await M.WebsiteSettings.create({
     { label: 'About', href: '/about', children: [{ label: 'About Us', href: '/about' }, { label: 'Chairman’s Message', href: '/chairman-message' }, { label: 'Principal’s Message', href: '/principal-message' }, { label: 'All Leadership Messages', href: '/leadership' }, { label: 'Student Council', href: '/student-council' }, { label: 'Alumni', href: '/alumni' }] },
     { label: 'Academics', href: '', children: [{ label: 'Teachers', href: '/teachers' }, { label: 'Staff', href: '/staff' }, { label: 'Toppers', href: '/toppers' }, { label: 'Awards & Achievements', href: '/achievements' }, { label: 'Fee Structure', href: '/fee-structure' }, { label: 'Academic Calendar', href: '/academic-calendar' }] },
     { label: 'Admissions', href: '', children: [{ label: 'Admission Information', href: '/admission-information' }, { label: 'Admission Enquiry', href: '/admission-enquiry' }] },
-    { label: 'Notices', href: '/notices' }, { label: 'Events', href: '/events' }, { label: 'Gallery', href: '/gallery' }, { label: 'News', href: '/news' },
+    { label: 'Notices', href: '/notices' }, { label: 'Tenders', href: '/tenders' }, { label: 'Events', href: '/events' }, { label: 'Gallery', href: '/gallery' }, { label: 'News', href: '/news' },
     { label: 'Mandatory Documents', href: '/documents' }, { label: 'Contact', href: '/contact' },
   ] },
   footer: {
@@ -73,6 +73,13 @@ await M.Leader.insertMany([
   { slug: 'principal', order: 1, photo: demo('principal'), name: 'Mrs. R. K. Verma', designation: 'Principal', qualification: 'M.A. (English), M.Ed.', quote: 'We celebrate effort as much as achievement, and every child is unique and deserves equal opportunities to learn, grow and excel.', showOnHome: true, published: true, message: p('Dear students, parents and guardians,', 'At Greenfield we celebrate effort as much as achievement. Our classrooms encourage questions, teamwork and independent thinking.', 'Together with our dedicated faculty and engaged parents, we aim to prepare confident, responsible young citizens.', 'Thank you for your trust in us.') },
   { slug: 'vice-principal', order: 2, photo: demo('teacher-3'), name: 'Ms. Priya Nair', designation: 'Vice Principal', qualification: 'M.A., B.Ed.', quote: '', showOnHome: true, published: true, message: p('Dear students and parents,', 'Discipline, kindness and curiosity are the habits we nurture every single day. (Demo entry – add, edit or delete leaders under Leadership messages in the admin panel.)') },
 ]);
+
+await M.Tender.insertMany(withSlug([
+  { tenderNo: 'GPS/T/2026/07', title: 'Supply of school uniforms', category: 'Supplies', description: p('Tenders are invited from reputed suppliers for the supply of school uniforms for the 2027-28 session. Sealed bids must reach the school office before the closing date and time.'), publishDate: D(-5), queryDate: D(3), closingDate: D(6), openingDate: D(7), estimatedValue: '₹ 4,50,000', emd: '₹ 9,000', fee: '₹ 500', contact: 'School office, 0361-0000000', documents: [], corrigenda: [], published: true },
+  { tenderNo: 'GPS/T/2026/06', title: 'Science laboratory renovation', category: 'Works', description: p('Item-rate tender for the renovation of the senior science laboratory.'), publishDate: D(-12), closingDate: D(18), estimatedValue: '₹ 12,00,000', documents: [], corrigenda: [{ date: D(-3), text: 'Closing date extended by 7 days.' }], published: true },
+  { tenderNo: 'GPS/T/2026/05', title: 'Annual maintenance of CCTV cameras', category: 'Services', description: p('Annual maintenance contract for the campus CCTV system.'), publishDate: D(-40), closingDate: D(-25), outcome: 'awarded', awardee: 'Sample Security Systems', awardAmount: '₹ 85,000', awardDate: D(-20), documents: [], corrigenda: [], published: true },
+  { tenderNo: 'GPS/T/2026/04', title: 'Supply of bus tyres', category: 'Supplies', description: p('Supply of tyres for school buses.'), publishDate: D(-60), closingDate: D(-45), documents: [], corrigenda: [], published: true },
+]));
 
 await M.Notice.insertMany(withSlug([
   { title: 'Circular: school timings for winter', category: 'Circular', description: p('School timings for the winter months are 9:00 am to 3:00 pm.'), publishDate: D(-2), published: true },

@@ -1,7 +1,7 @@
 // Read-side data layer for the public website (server only). Everything returned is plain JSON.
 import {
   WebsiteSettings, SEOSettings, Page, Banner, Notice, Event, News, GalleryAlbum, GalleryImage,
-  Topper, Teacher, CalendarEvent, Award, Leader, ChangeRequest, Alumnus, CouncilMember,
+  Topper, Teacher, CalendarEvent, Award, Leader, ChangeRequest, Alumnus, CouncilMember, Tender,
 } from '@/models/index.js';
 import { connectDB } from './db.js';
 import { parseRoles } from './alumniRoles.js';
@@ -106,6 +106,13 @@ export async function getHomeNotices(limit = 12) {
     .sort({ pinned: -1, important: -1, publishDate: -1 }).limit(limit).lean();
   // Send a short plain-text blurb instead of the full rich-text body.
   return plain2(rows).map(({ description, ...n }) => ({ ...n, blurb: excerpt(stripHtml(description || ''), 110), status: 'active' }));
+}
+
+/** Open tenders for the homepage section, soonest closing first. */
+export async function getHomeTenders(limit = 4) {
+  const now = new Date();
+  const rows = await Tender.find({ ...published, outcome: '', publishDate: { $lte: now }, closingDate: { $gte: now } }).select('tenderNo title slug category closingDate publishDate corrigenda').sort({ closingDate: 1 }).limit(limit).lean();
+  return plain2(rows).map(({ corrigenda, ...t }) => ({ ...t, hasCorrigendum: (corrigenda || []).length > 0 }));
 }
 
 export async function getUpcomingEvents(limit = 9) {
@@ -226,7 +233,7 @@ export async function getCalendarFeed() {
 
 const LOADERS = {
   banners: getBanners, messages: getMessages, notices: getHomeNotices, events: getUpcomingEvents, news: getLatestNews,
-  gallery: getFeaturedGallery, toppers: getFeaturedToppers, teachers: getFeaturedTeachers, calendar: getCalendarFeed, awards: getHomeAwards,
+  gallery: getFeaturedGallery, toppers: getFeaturedToppers, teachers: getFeaturedTeachers, calendar: getCalendarFeed, awards: getHomeAwards, tenders: getHomeTenders,
 };
 
 export const DYNAMIC_KEYS = Object.keys(LOADERS);

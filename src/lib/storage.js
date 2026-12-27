@@ -18,13 +18,16 @@ export function sniff(buf) {
   if (buf.subarray(0, 4).toString('latin1') === 'GIF8') return 'gif';
   if (buf.subarray(0, 4).toString('latin1') === 'RIFF' && buf.subarray(8, 12).toString('latin1') === 'WEBP') return 'webp';
   if (buf.subarray(0, 5).toString('latin1') === '%PDF-') return 'pdf';
+  if (buf[0] === 0x50 && buf[1] === 0x4b && buf[2] === 0x03 && buf[3] === 0x04) return 'zip'; // docx / xlsx
+  if (buf.subarray(0, 8).equals(Buffer.from([0xd0, 0xcf, 0x11, 0xe0, 0xa1, 0xb1, 0x1a, 0xe1]))) return 'ole'; // doc / xls
   if (buf.subarray(4, 8).toString('latin1') === 'ftyp') return 'mp4';
   if (buf[0] === 0x1a && buf[1] === 0x45 && buf[2] === 0xdf && buf[3] === 0xa3) return 'webm';
   return null;
 }
 
 const IMAGE = new Set(['jpeg', 'png', 'gif', 'webp']);
-const KINDS = { image: IMAGE, document: new Set(['pdf']), video: new Set(['mp4', 'webm']) };
+const KINDS = { image: IMAGE, document: new Set(['pdf']), video: new Set(['mp4', 'webm']), office: new Set(['pdf', 'zip', 'ole']) };
+const OFFICE_EXT = { zip: ['docx', 'xlsx'], ole: ['doc', 'xls'] };
 
 function rand() {
   return crypto.randomBytes(12).toString('hex');
@@ -68,8 +71,18 @@ export async function saveUpload(file, kind = 'image') {
   const buf = Buffer.from(await file.arrayBuffer());
   const type = sniff(buf);
   if (!type || !KINDS[kind].has(type)) {
-    const allowed = kind === 'image' ? 'JPG, PNG, GIF or WebP images' : kind === 'document' ? 'PDF files' : 'MP4 or WebM videos';
+    const allowed = kind === 'image' ? 'JPG, PNG, GIF or WebP images' : kind === 'document' ? 'PDF files' : kind === 'office' ? 'PDF, Word or Excel files' : 'MP4 or WebM videos';
     throw new HttpError(415, `Unsupported file type. Please upload ${allowed}.`);
+  }
+  // Office files: the extension must match what the bytes are (docx/xlsx are zips, doc/xls are OLE).
+  let officeExt = null;
+  if (kind === 'office') {
+    if (type === 'pdf') officeExt = 'pdf';
+    else {
+      const given = String(file.name || '').split('.').pop().toLowerCase();
+      if (!OFFICE_EXT[type].includes(given)) throw new HttpError(415, 'Unsupported file type. Please upload a PDF, Word (.doc, .docx) or Excel (.xls, .xlsx) file.');
+      officeExt = given;
+    }
   }
   const d = new Date();
   const dir = `${d.getFullYear()}/${String(d.getMonth() + 1).padStart(2, '0')}`;
@@ -94,9 +107,9 @@ export async function saveUpload(file, kind = 'image') {
     return { url, thumb: thumbUrl, name, size: out.length, type: 'image/webp' };
   }
 
-  const ext = kind === 'document' ? 'pdf' : type;
+  const ext = kind === 'document' ? 'pdf' : kind === 'office' ? officeExt : type;
   if (useCloudinary()) {
-    const url = await putCloudinary(buf, { resourceType: kind === 'document' ? 'raw' : 'video', publicId: `${id}.${ext}` });
+    const url = await putCloudinary(buf, { resourceType: kind === 'document' || kind === 'office' ? 'raw' : 'video', publicId: `${id}.${ext}` });
     return { url, name, size: buf.length, type };
   }
   const url = await putLocal(`${dir}/${id}.${ext}`, buf);
@@ -119,5 +132,6 @@ export async function removeFile(url) {
 
 export const MIME = {
   '.webp': 'image/webp', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.png': 'image/png', '.gif': 'image/gif',
-  '.pdf': 'application/pdf', '.mp4': 'video/mp4', '.webm': 'video/webm',
+  '.pdf': 'application/pdf', '.doc': 'application/msword', '.docx': 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+  '.xls': 'application/vnd.ms-excel', '.xlsx': 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', '.mp4': 'video/mp4', '.webm': 'video/webm',
 };

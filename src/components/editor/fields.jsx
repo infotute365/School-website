@@ -79,7 +79,7 @@ function Control({ f, id, value, onChange, errors, path, onManage, disabled }) {
     case 'images':
       return <ImagesField value={value} onChange={onChange} />;
     case 'file':
-      return <FileField value={value} onChange={onChange} />;
+      return <FileField value={value} onChange={onChange} office={f.accept === 'doc'} />;
     case 'list':
       return <ListField f={f} value={value} onChange={onChange} errors={errors} path={path} onManage={onManage} />;
     case 'table':
@@ -274,8 +274,8 @@ function ImagesField({ value, onChange }) {
   );
 }
 
-function FileField({ value, onChange }) {
-  const { busy, error, run } = useUpload('document');
+function FileField({ value, onChange, office }) {
+  const { busy, error, run } = useUpload(office ? 'office' : 'document');
   const pick = async (e) => {
     const f = e.target.files?.[0];
     e.target.value = '';
@@ -286,10 +286,10 @@ function FileField({ value, onChange }) {
   return (
     <div className="rounded-lg border border-slate-200 bg-slate-50 p-3">
       <div className="flex flex-wrap items-center gap-2">
-        {value ? <a href={value} target="_blank" rel="noopener noreferrer" className="link text-sm">📄 View current PDF</a> : <span className="text-sm text-slate-500">No file attached</span>}
+        {value ? <a href={value} target="_blank" rel="noopener noreferrer" className="link text-sm">📄 View current file</a> : <span className="text-sm text-slate-500">No file attached</span>}
         <label className={cn('btn btn-outline btn-sm cursor-pointer', busy && 'pointer-events-none opacity-60')}>
-          {busy ? 'Uploading…' : value ? 'Replace PDF' : 'Upload PDF'}
-          <input type="file" accept="application/pdf" className="sr-only" onChange={pick} />
+          {busy ? 'Uploading…' : value ? 'Replace file' : (office ? 'Upload PDF, Word or Excel' : 'Upload PDF')}
+          <input type="file" accept={office ? 'application/pdf,.doc,.docx,.xls,.xlsx' : 'application/pdf'} className="sr-only" onChange={pick} />
         </label>
         {value && <button type="button" className="btn btn-ghost btn-sm text-red-600" onClick={() => onChange('')}>Remove</button>}
       </div>

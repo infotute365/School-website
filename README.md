@@ -118,3 +118,14 @@ Every image upload (admin forms and the on-page editor) has an **Adjust** button
 
 ### Image frames
 In the Adjust panel you can also pick the **frame** an image is shown in: Auto, Round, Square 1:1, Portrait 3:4, Card 3:2, Wide 16:9, Banner 21:9 or a custom ratio. By default the frame applies on the image's own page (teacher, leader, news article, event, award) while fixed-shape cards keep their layout and use the focus and zoom; tick *Use this frame everywhere* to force it on every appearance. The choice is part of the image address (`…#f=30,35,120,portrait,all`). Banners and gallery photos have no frame row (the hero frame height setting and the gallery grid decide their shape).
+
+## Tenders
+Admin → **Tenders** holds each tender: number, category, rich-text details, dates and times (published, last date for pre-bid queries, closing, opening), estimated value / EMD / fee, many documents (PDF, Word, Excel), dated **corrigenda**, and the **result** (Awarded with awardee, amount and notice, or Cancelled). The status (Upcoming, Open, Closed) follows the dates automatically; only Awarded and Cancelled are set by hand. Tenders use the normal approval workflow, version history and activity log.
+
+Public pages: `/tenders` (tabs Open / Upcoming / Closed / Awarded / All, search, category; past tenders follow the academic session) and `/tenders/<name>`. Open tenders show a **pre-bid query / expression of interest** form (captcha protected; no price bids are collected). Submissions arrive in Admin → **Tender queries** with status, remarks and CSV export, and the admin is emailed. A **Latest tenders** section can be added to any page in the page builder, and tenders appear in site search and the sitemap.
+
+**Email alerts and closing reminders** need a scheduled call. Set `CRON_SECRET` in `.env`, then add to the server's crontab (hourly):
+
+    0 * * * * curl -fsS -H "x-cron-key: YOUR_CRON_SECRET" https://yourdomain/api/cron/tenders
+
+It emails subscribers once per newly published open tender (every mail has a signed unsubscribe link) and emails the admin once when a tender closes within 3 days. Without `CRON_SECRET` the endpoint is switched off. Tender documents may be PDF, .doc/.docx or .xls/.xlsx (up to 15 MB); Word and Excel files are always served as downloads.

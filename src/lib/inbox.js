@@ -1,5 +1,5 @@
 // Shared filter builder for admission / contact enquiry lists and their CSV export.
-import { AdmissionEnquiry, ContactEnquiry } from '../models/index.js';
+import { AdmissionEnquiry, ContactEnquiry, TenderQuery } from '../models/index.js';
 import { escapeRegex } from './text.js';
 
 export const KINDS = {
@@ -23,6 +23,17 @@ export const KINDS = {
       { label: 'Email', key: 'email' }, { label: 'Phone', key: 'phone' }, { label: 'Subject', key: 'subject' }, { label: 'Message', key: 'message' },
     ],
   },
+};
+
+KINDS.tender_queries = {
+  Model: TenderQuery,
+  searchFields: ['firm', 'name', 'email', 'phone', 'tenderNo', 'tenderTitle', 'message'],
+  csv: [
+    { label: 'Submitted', get: (r) => r.createdAt }, { label: 'Status', key: 'status' }, { label: 'Tender no.', key: 'tenderNo' }, { label: 'Tender', key: 'tenderTitle' },
+    { label: 'Type', get: (r) => (r.type === 'eoi' ? 'Expression of interest' : 'Pre-bid query') }, { label: 'Firm', key: 'firm' }, { label: 'Contact person', key: 'name' },
+    { label: 'Email', key: 'email' }, { label: 'Phone', key: 'phone' }, { label: 'Message', key: 'message' },
+    { label: 'Follow-up remarks', get: (r) => (r.remarks || []).map((x) => `[${new Date(x.at).toISOString().slice(0, 10)} ${x.by}] ${x.text}`).join(' | ') },
+  ],
 };
 
 export function buildInboxFilter(kind, sp) {

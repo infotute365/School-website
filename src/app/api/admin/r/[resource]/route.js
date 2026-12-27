@@ -6,6 +6,7 @@ import { can } from '@/lib/permissions.js';
 import { escapeRegex } from '@/lib/text.js';
 import { noticeStatus } from '@/lib/site.js';
 
+import { tenderState } from '@/lib/tenders.js';
 export const dynamic = 'force-dynamic';
 
 function cfgFor(params, user) {
@@ -38,6 +39,7 @@ export const GET = route(async ({ req, params, user }) => {
   ]);
   let items = rows.map((r) => plain(r));
   if (cfg.key === 'notices') items = items.map((n) => ({ ...n, status: noticeStatus(n) }));
+  if (cfg.key === 'tenders') items = items.map((t) => ({ ...t, state: tenderState(t) }));
   const extra = {};
   for (const f of cfg.filters || []) {
     if (f.dynamic) extra[f.name] = (await Model.distinct(f.name)).filter(Boolean).sort().reverse();

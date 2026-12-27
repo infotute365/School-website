@@ -7,6 +7,7 @@ import { Badge } from '@/components/ui.jsx';
 import { RecordForm } from './RecordForm.jsx';
 import { useToast } from '@/components/Toast.jsx';
 
+import { TENDER_STATES } from '@/lib/tenders.js';
 function Cell({ col, row }) {
   const v = row[col.key];
   if (col.type === 'image') {
@@ -15,6 +16,7 @@ function Cell({ col, row }) {
   }
   if (col.type === 'bool') return v ? <span className="text-emerald-600" aria-label="Yes">✓</span> : <span className="text-slate-300" aria-label="No">–</span>;
   if (col.type === 'date') return <>{fmtDate(v)}</>;
+  if (col.type === 'tender') { const s = TENDER_STATES[v] || TENDER_STATES.open; return <Badge tone={s.tone}>{s.label}</Badge>; }
   if (col.type === 'status') return <Badge tone={v === 'expired' ? 'slate' : 'green'}>{v === 'expired' ? 'Expired' : 'Active'}</Badge>;
   return <span className="line-clamp-2">{String(v ?? '')}</span>;
 }

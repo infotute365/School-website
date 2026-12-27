@@ -17,6 +17,7 @@ export const CLASS_OPTIONS = ['Nursery', 'LKG', 'UKG', ...Array.from({ length: 1
 export const ENQUIRY_STATUSES = [['new', 'New'], ['contacted', 'Contacted'], ['under_process', 'Under Process'], ['converted', 'Converted'], ['rejected', 'Rejected']];
 export const GENDERS = [['Male', 'Male'], ['Female', 'Female'], ['Other', 'Other']];
 
+export const TENDER_CATEGORIES = ['Works', 'Supplies', 'Services', 'Other'];
 const published = { name: 'published', label: 'Published (visible on website)', type: 'checkbox' };
 const order = { name: 'order', label: 'Display order', type: 'number', help: 'Lower numbers appear first. You can also drag rows in the list.' };
 
@@ -57,6 +58,44 @@ export const RESOURCES = {
       { name: 'attachment', label: 'PDF attachment (optional)', type: 'file', accept: 'pdf' },
       { name: 'important', label: 'Highlight as important', type: 'checkbox' },
       { name: 'pinned', label: 'Pin to top', type: 'checkbox' },
+      published,
+    ],
+  },
+  tenders: {
+    key: 'tenders', label: 'Tender', plural: 'Tenders', module: 'tenders', workflow: true, versioned: true, slugFrom: 'title',
+    titleField: 'title', sort: { publishDate: -1 }, publicPath: '/tenders/{slug}',
+    columns: [{ key: 'tenderNo', label: 'Tender no.' }, { key: 'title' }, { key: 'category' }, { key: 'closingDate', type: 'date', label: 'Closing' }, { key: 'state', type: 'tender', label: 'Status' }],
+    search: ['title', 'tenderNo', 'category', 'description'],
+    filters: [{ name: 'category', options: TENDER_CATEGORIES }],
+    defaults: { category: 'Supplies', outcome: '', published: true, documents: [], corrigenda: [] },
+    fields: [
+      { name: 'tenderNo', label: 'Tender / NIT number', type: 'text', max: 60, placeholder: 'GPS/T/2026/07' },
+      { name: 'title', label: 'Tender title', type: 'text', required: true, max: 200 },
+      { name: 'category', label: 'Category', type: 'select', options: TENDER_CATEGORIES, required: true },
+      { name: 'description', label: 'Description, eligibility and how to submit', type: 'richtext' },
+      { name: 'publishDate', label: 'Published on', type: 'date', required: true },
+      { name: 'queryDate', label: 'Last date for pre-bid queries (optional)', type: 'datetime' },
+      { name: 'closingDate', label: 'Closing date and time', type: 'datetime', required: true },
+      { name: 'openingDate', label: 'Opening date and time (optional)', type: 'datetime' },
+      { name: 'estimatedValue', label: 'Estimated value (optional)', type: 'text', max: 60, placeholder: '₹ 4,50,000' },
+      { name: 'emd', label: 'EMD / earnest money (optional)', type: 'text', max: 60 },
+      { name: 'fee', label: 'Tender fee (optional)', type: 'text', max: 60 },
+      { name: 'contact', label: 'Contact person for this tender (optional)', type: 'textarea', rows: 2, max: 300 },
+      { name: 'documents', label: 'Tender documents (NIT, BOQ, terms…)', type: 'list', itemLabel: 'title', of: [
+        { name: 'title', label: 'Document name', type: 'text', required: true, max: 120 },
+        { name: 'file', label: 'File (PDF, Word or Excel)', type: 'file', accept: 'doc', required: true },
+      ] },
+      { name: 'corrigenda', label: 'Corrigenda / amendments (newest last)', type: 'list', itemLabel: 'text', of: [
+        { name: 'date', label: 'Date', type: 'date', required: true },
+        { name: 'text', label: 'What changed', type: 'textarea', rows: 2, required: true, max: 600 },
+        { name: 'file', label: 'Corrigendum file (optional)', type: 'file', accept: 'doc' },
+      ] },
+      { name: 'outcome', label: 'Result (set after the closing date)', type: 'select', options: [['', 'Not decided yet'], ['awarded', 'Awarded'], ['cancelled', 'Cancelled']] },
+      { name: 'awardee', label: 'Awarded to', type: 'text', max: 160 },
+      { name: 'awardAmount', label: 'Awarded amount', type: 'text', max: 60 },
+      { name: 'awardDate', label: 'Award date', type: 'date' },
+      { name: 'awardNotice', label: 'Award notice (optional)', type: 'file', accept: 'doc' },
+      { name: 'cancelReason', label: 'Reason, if cancelled', type: 'textarea', rows: 2, max: 400 },
       published,
     ],
   },
@@ -302,6 +341,7 @@ export const RESOURCES = {
 // Resources with bespoke admin screens (still listed here for labels / permissions / revisions).
 export const SPECIAL = {
   pages: { key: 'pages', label: 'Page', plural: 'Pages', module: 'pages', titleField: 'title' },
+  tender_queries: { key: 'tender_queries', label: 'Tender query', plural: 'Tender queries', module: 'tender_queries', titleField: 'name' },
   enquiries: { key: 'enquiries', label: 'Admission enquiry', plural: 'Admission enquiries', module: 'enquiries', titleField: 'studentName' },
   contact_enquiries: { key: 'contact_enquiries', label: 'Contact enquiry', plural: 'Contact enquiries', module: 'contact_enquiries', titleField: 'name' },
   users: { key: 'users', label: 'User', plural: 'Users', module: 'users', titleField: 'name' },

@@ -177,6 +177,42 @@ export const ContactEnquiry = define('ContactEnquiry', new Schema({
   ip: String,
 }, T));
 
+// ---- Tendering
+export const Tender = define('Tender', new Schema({
+  tenderNo: { type: String, trim: true, index: true },
+  title: { type: String, required: true, trim: true },
+  slug: { type: String, unique: true, sparse: true },
+  category: { type: String, default: 'Supplies', index: true },
+  description: String,
+  publishDate: { type: Date, default: Date.now, index: true },
+  queryDate: Date,
+  closingDate: { type: Date, index: true },
+  openingDate: Date,
+  estimatedValue: String, emd: String, fee: String, contact: String,
+  documents: [{ _id: false, title: String, file: String }],
+  corrigenda: [{ _id: false, date: Date, text: String, file: String }],
+  outcome: { type: String, enum: ['', 'awarded', 'cancelled'], default: '' },
+  awardee: String, awardAmount: String, awardDate: Date, awardNotice: String, cancelReason: String,
+  alertSentAt: Date, reminderSentAt: Date, // set by the cron job only
+  published: pub,
+  createdBy: { type: ObjectId, ref: 'User' }, updatedBy: { type: ObjectId, ref: 'User' },
+}, T));
+
+export const TenderQuery = define('TenderQuery', new Schema({
+  tender: { type: ObjectId, ref: 'Tender', index: true }, tenderNo: String, tenderTitle: String,
+  type: { type: String, enum: ['query', 'eoi'], default: 'query' },
+  firm: String, name: { type: String, required: true }, email: { type: String, required: true }, phone: String,
+  subject: String, message: { type: String, required: true },
+  status: { type: String, enum: ['new', 'replied', 'closed'], default: 'new', index: true },
+  remarks: [{ text: String, by: String, at: { type: Date, default: Date.now } }],
+  ip: String,
+}, T));
+
+export const TenderSubscriber = define('TenderSubscriber', new Schema({
+  email: { type: String, required: true, unique: true, lowercase: true, trim: true },
+  name: String, ip: String,
+}, T));
+
 export const Teacher = define('Teacher', new Schema({
   name: { type: String, required: true, trim: true },
   slug: { type: String, unique: true, sparse: true },
@@ -339,7 +375,7 @@ export const Counter = define('Counter', new Schema({ key: { type: String, uniqu
 export const MODELS = {
   banners: Banner, notices: Notice, albums: GalleryAlbum, teachers: Teacher, staff: Staff,
   leaders: Leader, documents: MandatoryDocument,
-  toppers: Topper, awards: Award, alumni: Alumnus, council: CouncilMember, events: Event, news: News, calendar: CalendarEvent,
+  toppers: Topper, awards: Award, alumni: Alumnus, council: CouncilMember, tenders: Tender, tender_queries: TenderQuery, events: Event, news: News, calendar: CalendarEvent,
   pages: Page, enquiries: AdmissionEnquiry, contact_enquiries: ContactEnquiry,
 };
 

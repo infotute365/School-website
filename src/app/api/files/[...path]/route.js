@@ -26,6 +26,10 @@ export async function GET(req, { params }) {
   };
   // (A CSP "sandbox" would stop Chrome's built-in PDF viewer, so it is applied to non-PDF files only.)
   if (ext !== '.pdf') headers['Content-Security-Policy'] = "default-src 'none'; style-src 'unsafe-inline'; img-src 'self' data:; media-src 'self'; sandbox";
+  if (['.doc', '.docx', '.xls', '.xlsx'].includes(ext)) {
+    const name = (sp.get('name') || 'document').replace(/[^\w\- ]+/g, '').trim().slice(0, 80) || 'document';
+    headers['Content-Disposition'] = `attachment; filename="${name}${ext}"`;
+  }
   if (ext === '.pdf') {
     const name = (sp.get('name') || 'document').replace(/[^\w\- ]+/g, '').trim().slice(0, 80) || 'document';
     headers['Content-Disposition'] = `${sp.get('download') ? 'attachment' : 'inline'}; filename="${name}.pdf"`;

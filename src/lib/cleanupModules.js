@@ -5,5 +5,6 @@ export const CLEAN_MODULES = [
   { key: 'events', label: 'Events', by: 'event date' },
   { key: 'calendar', label: 'Academic calendar entries', by: 'start date' },
   { key: 'gallery', label: 'Gallery albums (and their photos)', by: 'album date' },
+  { key: 'tenders', label: 'Tenders', by: 'publish date' },
   { key: 'toppers', label: 'Toppers', by: 'academic year start' },
 ];

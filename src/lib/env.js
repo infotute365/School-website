@@ -12,6 +12,7 @@ export const env = {
   MONGODB_URI: process.env.MONGODB_URI || 'mongodb://127.0.0.1:27017/school_cms',
   JWT_SECRET: process.env.JWT_SECRET || 'dev-only-insecure-secret-do-not-use-in-production',
   ENCRYPTION_KEY: process.env.ENCRYPTION_KEY || '',
+  CRON_SECRET: process.env.CRON_SECRET || '',
   SITE_URL: (process.env.SITE_URL || 'http://localhost:3000').replace(/\/$/, ''),
   UPLOAD_DIR: process.env.UPLOAD_DIR || './uploads',
   CLOUDINARY: {
@@ -28,5 +29,5 @@ export const env = {
   },
   ADMIN_NOTIFY_EMAIL: process.env.ADMIN_NOTIFY_EMAIL || '',
   INSECURE_COOKIES: process.env.INSECURE_COOKIES === 'true',
-  LIMITS: { image: 10 * 1024 * 1024, document: 15 * 1024 * 1024, video: 60 * 1024 * 1024 },
+  LIMITS: { image: 10 * 1024 * 1024, document: 15 * 1024 * 1024, office: 15 * 1024 * 1024, video: 60 * 1024 * 1024 },
 };

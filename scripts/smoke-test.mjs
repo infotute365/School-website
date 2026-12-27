@@ -159,6 +159,32 @@ t('image focus travels in the URL: split/with/validate/thumb', async () => {
   assert.deepEqual(g.photos, ['/api/files/a/b.webp#f=10,10,120', '/api/files/c.webp']);
 });
 
+t('tenders: derived status, validation, model fit, office uploads, unsubscribe token', async () => {
+  const T = await import('../src/lib/tenders.js');
+  const { RESOURCES } = await import('../src/lib/resources.js');
+  const day = 86400000, now = new Date();
+  const mk = (o) => ({ publishDate: new Date(+now - 2 * day), closingDate: new Date(+now + 5 * day), outcome: '', ...o });
+  assert.equal(T.tenderState(mk({})), 'open');
+  assert.equal(T.tenderState(mk({ publishDate: new Date(+now + day) })), 'upcoming');
+  assert.equal(T.tenderState(mk({ closingDate: new Date(+now - day) })), 'closed');
+  assert.equal(T.tenderState(mk({ closingDate: new Date(+now - day), outcome: 'awarded' })), 'awarded');
+  assert.equal(T.tenderState(mk({ outcome: 'cancelled' })), 'cancelled');
+  assert.equal(T.daysLeft(mk({ closingDate: new Date(+now + 2.2 * day) })), 3);
+  assert.equal(T.closingSoon(mk({ closingDate: new Date(+now + 2 * day) })), true);
+  assert.equal(T.closingSoon(mk({})), false);
+  const ok = validateMod.validateOrThrow(RESOURCES.tenders.fields, { tenderNo: 'X/1', title: 'Uniforms', category: 'Supplies', publishDate: '2026-12-01', closingDate: '2026-12-20T15:00', documents: [{ title: 'NIT', file: '/api/files/2026/12/a.pdf' }], corrigenda: [{ date: '2026-12-10', text: 'Extended' }], outcome: '', published: true });
+  assert.equal(ok.documents.length, 1);
+  assert.throws(() => validateMod.validateOrThrow(RESOURCES.tenders.fields, { title: 'No closing', category: 'Supplies', publishDate: '2026-12-01', published: true }), ValidationError);
+  assert.equal(new M.Tender({ ...ok, closingDate: new Date(ok.closingDate) }).validateSync(), undefined);
+  const { TENDER_QUERY_FIELDS } = await import('../src/lib/forms.js');
+  const q = validateMod.validateOrThrow(TENDER_QUERY_FIELDS, { type: 'eoi', firm: 'ABC Traders', name: 'Ravi', phone: '9876543210', email: 'r@abc.in', message: 'We intend to bid.' });
+  assert.equal(q.type, 'eoi');
+  assert.equal(new M.TenderQuery({ ...q, tenderNo: 'X/1' }).validateSync(), undefined);
+  const tm = await import('../src/lib/tenderMail.js');
+  assert.equal(tm.unsubToken('A@b.com'), tm.unsubToken('a@b.com'));
+  assert.notEqual(tm.unsubToken('a@b.com'), tm.unsubToken('c@b.com'));
+});
+
 t('hero look + frame + banner focus: defaults, overrides, validation', async () => {
   const th = await import('../src/lib/theme.js');
   const { newSection } = await import('../src/lib/sections.js');

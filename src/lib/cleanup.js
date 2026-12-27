@@ -1,5 +1,5 @@
 // Date-range clean-up of old records (server only). Shared by the preview and the delete action.
-import { Notice, News, Event, CalendarEvent, GalleryAlbum, GalleryImage, Topper } from '../models/index.js';
+import { Tender, Notice, News, Event, CalendarEvent, GalleryAlbum, GalleryImage, Topper } from '../models/index.js';
 import { parseStartYear } from './session.js';
 export { CLEAN_MODULES } from './cleanupModules.js';
 
@@ -7,6 +7,7 @@ async function filterFor(key, from, to, startMonth) {
   const range = (f) => ({ [f]: { $gte: from, $lte: to } });
   switch (key) {
     case 'notices': return [Notice, range('publishDate')];
+    case 'tenders': return [Tender, range('publishDate')];
     case 'news': return [News, range('date')];
     case 'events': return [Event, range('date')];
     case 'calendar': return [CalendarEvent, range('startDate')];

@@ -49,3 +49,17 @@ export const ALUMNI_FIELDS = [
   { name: 'message', label: 'Anything you would like to share, or what to update (optional)', type: 'textarea', rows: 3, max: 1000, wide: true },
   { name: 'declaration', label: 'I agree that the details I have given (except email and phone) may be shown on the school website after the school approves them.', type: 'checkbox', required: true },
 ];
+
+// Public pre-bid query / expression of interest form on a tender page.
+export const TENDER_QUERY_FIELDS = [
+  { name: 'type', label: 'I want to', type: 'select', required: true, options: [['query', 'Ask a pre-bid query'], ['eoi', 'Express interest in this tender']] },
+  { name: 'firm', label: 'Firm / organisation name', type: 'text', required: true, max: 150 },
+  { name: 'name', label: 'Contact person', type: 'text', required: true, max: 100 },
+  { name: 'phone', label: 'Mobile number', type: 'mobile', required: true },
+  { name: 'email', label: 'Email', type: 'email', required: true },
+  { name: 'message', label: 'Your query or message', type: 'textarea', rows: 4, required: true, max: 2000, wide: true },
+];
+export const TENDER_SUBSCRIBE_FIELDS = [
+  { name: 'email', label: 'Email', type: 'email', required: true },
+  { name: 'name', label: 'Name or firm (optional)', type: 'text', max: 100 },
+];

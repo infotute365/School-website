@@ -22,6 +22,8 @@ function Detail({ kind, id, statuses, onClose, onChanged }) {
   const d = data?.doc;
   const fields = kind === 'enquiries'
     ? [['Reference', d?.ref], ['Student', d?.studentName], ['Date of birth', d?.dob && fmtDate(d.dob)], ['Gender', d?.gender], ['Applying for', d?.applyingClass], ['Father', d?.fatherName], ['Mother', d?.motherName], ['Guardian', d?.guardianName], ['Phone', d?.phone], ['Email', d?.email], ['Address', d?.address], ['Previous school', d?.previousSchool], ['Heard about us via', d?.hearAbout], ['Other information', d?.message], ['Declaration accepted', d ? (d.declaration ? 'Yes' : 'No') : ''], ['Submitted', d && fmtDateTime(d.createdAt)]]
+    : kind === 'tender_queries'
+      ? [['Tender', d && [d.tenderNo, d.tenderTitle].filter(Boolean).join(' – ')], ['Type', d && (d.type === 'eoi' ? 'Expression of interest' : 'Pre-bid query')], ['Firm', d?.firm], ['Contact person', d?.name], ['Email', d?.email], ['Phone', d?.phone], ['Message', d?.message], ['Submitted', d && fmtDateTime(d.createdAt)]]
     : [['Name', d?.name], ['Email', d?.email], ['Phone', d?.phone], ['Subject', d?.subject], ['Message', d?.message], ['Submitted', d && fmtDateTime(d.createdAt)]];
   const save = async () => {
     setBusy(true);
@@ -35,7 +37,7 @@ function Detail({ kind, id, statuses, onClose, onChanged }) {
     try { await api(`/api/admin/inbox/${kind}/${id}`, { method: 'DELETE' }); toast('Deleted.', 'success'); onChanged(); onClose(); } catch (e) { toast(e.message, 'error'); }
   };
   return (
-    <Drawer title={kind === 'enquiries' ? 'Admission enquiry' : 'Message'} onClose={onClose}>
+    <Drawer title={kind === 'enquiries' ? 'Admission enquiry' : kind === 'tender_queries' ? 'Tender query' : 'Message'} onClose={onClose}>
       {loading && <p className="text-slate-500">Loading…</p>}
       <ErrorBox>{error}</ErrorBox>
       {d && (
@@ -86,7 +88,7 @@ function InboxInner({ kind, initialStatus }) {
   const exportUrl = `/api/admin/export/${kind}?${sp}`;
   return (
     <div>
-      <PageTitle title={isEnq ? 'Admission enquiries' : 'Contact messages'} sub="Click a row to update the status and add follow-up remarks.">
+      <PageTitle title={isEnq ? 'Admission enquiries' : kind === 'tender_queries' ? 'Tender queries and expressions of interest' : 'Contact messages'} sub="Click a row to update the status and add follow-up remarks.">
         <a className="btn btn-outline" href={exportUrl}>Export CSV</a>
       </PageTitle>
       <div className="mb-3 flex flex-wrap gap-2">

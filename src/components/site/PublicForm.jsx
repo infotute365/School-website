@@ -21,7 +21,7 @@ function validate(fields, v) {
 }
 
 // Generic public form: validation, honeypot, self-hosted CAPTCHA, success callback.
-export function PublicForm({ fields, endpoint, submitLabel = 'Submit', onSuccess, wideSubmit = false, footnote }) {
+export function PublicForm({ fields, endpoint, submitLabel = 'Submit', onSuccess, wideSubmit = false, footnote, extra }) {
   const [v, setV] = useState({});
   const [errors, setErrors] = useState({});
   const [msg, setMsg] = useState('');
@@ -42,7 +42,7 @@ export function PublicForm({ fields, endpoint, submitLabel = 'Submit', onSuccess
     if (Object.keys(errs).length) { document.querySelector('[data-field-error]')?.scrollIntoView({ block: 'center', behavior: 'smooth' }); return; }
     setBusy(true);
     try {
-      const r = await api(endpoint, { method: 'POST', body: { ...v, captchaToken: cap?.token, captchaAnswer: answer, website: e.target.website.value, elapsed: Date.now() - t0.current } });
+      const r = await api(endpoint, { method: 'POST', body: { ...v, ...extra, captchaToken: cap?.token, captchaAnswer: answer, website: e.target.website.value, elapsed: Date.now() - t0.current } });
       onSuccess(r);
     } catch (err) {
       setMsg(err.message); setErrors(errorMap(err));

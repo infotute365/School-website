@@ -24,6 +24,7 @@ const NAV = [
     { href: '/admin/r/awards', label: 'Awards & achievements', icon: '🏅', perm: 'awards' },
     { href: '/admin/r/council', label: 'Student council', icon: '🎖️', perm: 'council' },
     { href: '/admin/r/alumni', label: 'Alumni', icon: '🎓', perm: 'alumni' },
+    { href: '/admin/r/tenders', label: 'Tenders', icon: '📑', perm: 'tenders' },
     { href: '/admin/r/toppers', label: 'Toppers', icon: '🏆', perm: 'toppers' },
     { href: '/admin/r/teachers', label: 'Teachers', icon: '👩‍🏫', perm: 'teachers' },
     { href: '/admin/r/staff', label: 'Staff', icon: '🧑‍💼', perm: 'staff' },
@@ -32,6 +33,7 @@ const NAV = [
   { group: 'Enquiries', items: [
     { href: '/admin/inbox/enquiries', label: 'Admission enquiries', icon: '🎓', perm: 'enquiries' },
     { href: '/admin/inbox/contact_enquiries', label: 'Contact enquiries', icon: '✉️', perm: 'contact_enquiries' },
+    { href: '/admin/inbox/tender_queries', label: 'Tender queries', icon: '📨', perm: 'tender_queries' },
   ] },
   { group: 'Workflow', items: [
     { href: '/admin/approvals', label: 'Approvals', icon: '✅', badge: true },

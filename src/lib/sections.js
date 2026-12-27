@@ -85,6 +85,11 @@ export const SECTION_TYPES = {
     fields: [...sectionHead, { name: 'limit', label: 'How many notices', type: 'number', min: 3, max: 12 }],
     defaults: { eyebrow: 'Notice board', title: 'Latest Notices', limit: 6 },
   },
+  tenders: {
+    label: 'Latest tenders', group: 'Home sections', dynamic: ['tenders'],
+    fields: [...sectionHead, { name: 'limit', label: 'How many tenders', type: 'number', min: 2, max: 8 }],
+    defaults: { eyebrow: 'Tenders', title: 'Open Tenders', limit: 4 },
+  },
   events: {
     label: 'Upcoming events', group: 'Home sections', dynamic: ['events'],
     fields: [...sectionHead, { name: 'limit', label: 'How many events', type: 'number', min: 2, max: 9 }],
