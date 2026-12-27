@@ -2,6 +2,7 @@
 // Generic form controls driven by the field definitions in lib/resources.js, lib/sections.js, lib/settingsForms.js
 import { useEffect, useRef, useState } from 'react';
 import { uploadFiles, defaultsFor, api } from '@/lib/client.js';
+import { parseRoles } from '@/lib/alumniRoles.js';
 import { Img } from '@/components/ui.jsx';
 import { cn, thumbOf, toInputDate, isSafeUrl } from '@/lib/utils.js';
 import { splitFocus, withFocus } from '@/lib/imageFocus.js';
@@ -94,7 +95,7 @@ function Control({ f, id, value, onChange, errors, path, onManage, disabled }) {
 
 function RolePick({ id, value, onChange, disabled }) {
   const [roles, setRoles] = useState(null);
-  useEffect(() => { api('/api/admin/alumni-roles').then((r) => setRoles(r.roles)).catch(() => setRoles([])); }, []);
+  useEffect(() => { api('/api/admin/alumni-roles').then((r) => setRoles(r.roles)).catch(() => setRoles(parseRoles())); }, []);
   const list = roles || [];
   return (
     <select id={id} className="input" value={value ?? ''} onChange={(e) => onChange(e.target.value)} disabled={disabled}>
