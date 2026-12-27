@@ -31,7 +31,7 @@ export default async function Story({ params }) {
       <Container size="narrow" className="py-12">
         <article className="relative">
           <EditRecord resource="news" id={n.id} className="right-0 -top-6" />
-          {n.image && <Img src={n.image} alt="" className="mb-8 w-full rounded-2xl object-cover shadow-lift" />}
+          {n.image && <Img own src={n.image} alt="" className="mb-8 w-full rounded-2xl object-cover shadow-lift" />}
           {n.summary && <p className="mb-6 text-xl text-slate-600">{n.summary}</p>}
           <RichText html={n.content} />
         </article>

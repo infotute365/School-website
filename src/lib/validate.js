@@ -1,5 +1,5 @@
 // Server-side validation + sanitising driven by the same field definitions the UI uses.
-import { normalizeFocus } from './imageFocus.js';
+import { normalizeFocus, FOCUS_TAIL } from './imageFocus.js';
 import sanitizeHtml from 'sanitize-html';
 import { isSafeUrl } from './utils.js';
 
@@ -31,7 +31,7 @@ export function cleanRich(html) {
   return sanitizeHtml(String(html || '').slice(0, 200000), RICH);
 }
 
-const FILE_RE = /^(\/api\/files\/[A-Za-z0-9._\-/]+|\/demo\/[A-Za-z0-9._\-/]+|https?:\/\/[^\s"'<>]+)(#f=\d{1,3}(\.\d+)?,\d{1,3}(\.\d+)?,\d{1,3}(\.\d+)?)?$/;
+const FILE_RE = new RegExp(String.raw`^(\/api\/files\/[A-Za-z0-9._\-/]+|\/demo\/[A-Za-z0-9._\-/]+|https?:\/\/[^\s"'<>]+?)(` + FOCUS_TAIL + String.raw`)?$`);
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const TEL_RE = /^[0-9+()\-\s]{6,20}$/;
 const COLOR_RE = /^#[0-9a-fA-F]{6}$/;

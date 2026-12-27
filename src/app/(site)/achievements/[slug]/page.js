@@ -36,7 +36,7 @@ export default async function AwardPage({ params }) {
         <EditRecord resource="awards" id={a.id} className="right-4 top-0" />
         <div className="grid gap-10 lg:grid-cols-[1fr_300px]">
           <div>
-            {a.photo && <Img src={a.photo} alt="" className="mb-8 aspect-[16/9] w-full rounded-2xl object-cover shadow-lift" />}
+            {a.photo && <Img own src={a.photo} alt="" className="mb-8 aspect-[16/9] w-full rounded-2xl object-cover shadow-lift" />}
             <RichText html={a.description} />
             {a.photos?.length > 0 && (<section className="mt-12"><h2 className="mb-4 font-display text-2xl font-bold text-navy-900">Photographs</h2><GalleryGrid items={a.photos.map((url) => ({ url, alt: a.title }))} /></section>)}
           </div>

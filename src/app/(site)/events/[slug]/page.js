@@ -34,7 +34,7 @@ export default async function EventPage({ params }) {
         <EditRecord resource="events" id={e.id} className="right-4 top-0" />
         <div className="grid gap-10 lg:grid-cols-[1fr_300px]">
           <div>
-            {e.banner && <Img src={e.banner} alt="" className="mb-8 aspect-[16/8] w-full rounded-2xl object-cover shadow-lift" />}
+            {e.banner && <Img own src={e.banner} alt="" className="mb-8 aspect-[16/8] w-full rounded-2xl object-cover shadow-lift" />}
             <RichText html={e.description} />
             {e.photos?.length > 0 && (<section className="mt-12"><h2 className="mb-4 font-display text-2xl font-bold text-navy-900">Event photographs</h2><GalleryGrid items={e.photos.map((url) => ({ url }))} columns={3} /></section>)}
           </div>

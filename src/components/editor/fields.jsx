@@ -5,7 +5,7 @@ import { uploadFiles, defaultsFor, api } from '@/lib/client.js';
 import { parseRoles } from '@/lib/alumniRoles.js';
 import { Img } from '@/components/ui.jsx';
 import { cn, thumbOf, toInputDate, isSafeUrl } from '@/lib/utils.js';
-import { splitFocus, withFocus } from '@/lib/imageFocus.js';
+import { splitFocus, withFocus, FRAMES, frameInfo } from '@/lib/imageFocus.js';
 
 const opt = (o) => (Array.isArray(o) ? o : [o, o]);
 
@@ -75,7 +75,7 @@ function Control({ f, id, value, onChange, errors, path, onManage, disabled }) {
     case 'richtext':
       return <RichTextEditor value={value || ''} onChange={onChange} />;
     case 'image':
-      return <ImageField value={value} onChange={onChange} noAdjust={f.noAdjust} minWidth={f.minWidth} />;
+      return <ImageField value={value} onChange={onChange} noAdjust={f.noAdjust} noFrame={f.noFrame} minWidth={f.minWidth} />;
     case 'images':
       return <ImagesField value={value} onChange={onChange} />;
     case 'file':
@@ -112,9 +112,11 @@ const SHAPES = [['Round avatar', 'h-16 w-16 rounded-full'], ['Square', 'h-16 w-1
  * Focus + zoom editor for one image. Controlled: `url` may carry "#f=x,y,zoom"; onChange(newUrl) gets the URL with the new focus.
  * Used by every image field (admin and on-page editor) and by gallery photo tiles.
  */
-export function AdjustPanel({ url, onChange, minWidth = 600, onClose }) {
+export function AdjustPanel({ url, onChange, minWidth = 600, onClose, noFrame = false }) {
   const { src, focus } = splitFocus(url || '');
-  const f = focus || { x: 50, y: 50, zoom: 100 };
+  const f = focus || { x: 50, y: 50, zoom: 100, frame: '', force: false };
+  const fi = frameInfo(f.frame);
+  const custom = /^c\d+x\d+$/.test(f.frame) ? f.frame.slice(1).split('x') : null;
   const [size, setSize] = useState(null);
   const set = (patch) => onChange(withFocus(src, { ...f, ...patch }));
   const pick = (e) => {
@@ -135,7 +137,33 @@ export function AdjustPanel({ url, onChange, minWidth = 600, onClose }) {
       {size && size[0] < minWidth && <p className="mt-2 rounded-md bg-amber-50 p-2 text-xs text-amber-800" role="status">⚠ This photo is small ({size[0]} × {size[1]} px) and may look blurry. Use one at least {minWidth} px wide.</p>}
       <p className="mb-1 mt-3 text-xs font-semibold text-slate-700">2. Zoom: {f.zoom}%</p>
       <input type="range" min="100" max="200" step="5" value={f.zoom} onChange={(e) => set({ zoom: Number(e.target.value) })} className="w-full" aria-label="Zoom" />
-      <p className="mb-1 mt-3 text-xs font-semibold text-slate-700">3. How it will look where it is shown</p>
+      {!noFrame && (
+        <>
+          <p className="mb-1 mt-3 text-xs font-semibold text-slate-700">3. Choose the frame this image is shown in</p>
+          <div className="flex flex-wrap gap-1.5" role="radiogroup" aria-label="Image frame">
+            {Object.entries(FRAMES).map(([id, fr]) => {
+              const on = (f.frame || 'auto') === id;
+              return <button key={id} type="button" role="radio" aria-checked={on} onClick={() => set({ frame: id === 'auto' ? '' : id, force: id === 'auto' ? false : f.force })} className={cn('rounded-lg border px-2.5 py-1.5 text-xs font-semibold', on ? 'border-navy-700 bg-navy-50 text-navy-900 ring-2 ring-navy-200' : 'border-slate-300 bg-white text-slate-700 hover:border-navy-300')}>{fr.label}</button>;
+            })}
+            <button type="button" role="radio" aria-checked={!!custom} onClick={() => set({ frame: 'c4x5' })} className={cn('rounded-lg border px-2.5 py-1.5 text-xs font-semibold', custom ? 'border-navy-700 bg-navy-50 text-navy-900 ring-2 ring-navy-200' : 'border-slate-300 bg-white text-slate-700 hover:border-navy-300')}>Custom ratio</button>
+          </div>
+          {custom && (
+            <p className="mt-2 flex items-center gap-2 text-xs text-slate-600">Width <input type="number" min="1" max="20" className="input !w-16 !py-1" value={custom[0]} onChange={(e) => set({ frame: `c${e.target.value || 1}x${custom[1]}` })} aria-label="Frame width" /> : Height <input type="number" min="1" max="20" className="input !w-16 !py-1" value={custom[1]} onChange={(e) => set({ frame: `c${custom[0]}x${e.target.value || 1}` })} aria-label="Frame height" /></p>
+          )}
+          {fi && (
+            <>
+              <div className="mt-3 flex items-center justify-center rounded-lg bg-navy-950/90 p-3">
+                <div className="max-h-48 w-40 overflow-hidden border-2 border-dashed border-white/80" style={{ aspectRatio: fi.ratio, borderRadius: fi.round ? '9999px' : 8 }}>
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={full} alt="" className="h-full w-full object-cover" style={crop} draggable={false} />
+                </div>
+              </div>
+              <label className="mt-2 flex items-start gap-2 text-xs text-slate-700"><input type="checkbox" className="mt-0.5" checked={!!f.force} onChange={(e) => set({ force: e.target.checked })} /> <span><b>Use this frame everywhere</b> this image appears. Unticked, the frame is used on the image&apos;s own page (profile, article, banner) and fixed-shape cards keep their layout with your focus and zoom.</span></label>
+            </>
+          )}
+        </>
+      )}
+      <p className="mb-1 mt-3 text-xs font-semibold text-slate-700">{noFrame ? '3' : '4'}. How it will look where it is shown</p>
       <div className="flex flex-wrap items-end gap-3">
         {SHAPES.map(([label, cls]) => (
           <figure key={label} className="text-center">
@@ -173,7 +201,7 @@ function useUpload(kind) {
   return { busy, error, run };
 }
 
-function ImageField({ value, onChange, noAdjust, minWidth }) {
+function ImageField({ value, onChange, noAdjust, noFrame, minWidth }) {
   const { busy, error, run } = useUpload('image');
   const [link, setLink] = useState(false);
   const [adj, setAdj] = useState(false);
@@ -201,7 +229,7 @@ function ImageField({ value, onChange, noAdjust, minWidth }) {
           <button type="button" className="btn btn-ghost btn-sm" onClick={() => setLink(!link)}>Use link</button>
         </div>
       </div>
- {adj && value && <AdjustPanel url={value} onChange={onChange} minWidth={minWidth} onClose={() => setAdj(false)} />}
+ {adj && value && <AdjustPanel url={value} onChange={onChange} minWidth={minWidth} noFrame={noFrame} onClose={() => setAdj(false)} />}
       {link && <input className="input mt-2" placeholder="https://example.com/photo.jpg" defaultValue={value?.startsWith('http') ? value : ''} onBlur={(e) => e.target.value && onChange(e.target.value.trim())} />}
       {error && <p className="mt-2 text-xs font-medium text-red-600" role="alert">{error}</p>}
     </div>
@@ -236,7 +264,7 @@ function ImagesField({ value, onChange }) {
           </li>
         ))}
       </ul>
-      {adjI >= 0 && list[adjI] && <AdjustPanel url={list[adjI]} onChange={(nu) => onChange(list.map((x, k) => (k === adjI ? nu : x)))} onClose={() => setAdjI(-1)} />}
+      {adjI >= 0 && list[adjI] && <AdjustPanel noFrame url={list[adjI]} onChange={(nu) => onChange(list.map((x, k) => (k === adjI ? nu : x)))} onClose={() => setAdjI(-1)} />}
       <label className={cn('btn btn-outline btn-sm mt-3 cursor-pointer', busy && 'pointer-events-none opacity-60')}>
         {busy ? 'Uploading…' : `+ Add photos${list.length ? ` (${list.length} so far)` : ''}`}
         <input type="file" multiple accept="image/jpeg,image/png,image/webp,image/gif" className="sr-only" onChange={pick} />

@@ -37,7 +37,7 @@ function Tile({ img, canEdit, isCover, onChange, dragProps }) {
           </div>
         )}
         {adj && canEdit && img.type === 'image' && (
-          <AdjustPanel url={draft} onChange={setDraft} onClose={() => { setAdj(false); run(() => api(`/api/admin/gallery/images/${img.id}`, { method: 'PATCH', body: { focus: splitFocus(draft).focus } }), 'Photo position saved.'); }} />
+          <AdjustPanel noFrame url={draft} onChange={setDraft} onClose={() => { setAdj(false); run(() => api(`/api/admin/gallery/images/${img.id}`, { method: 'PATCH', body: { focus: splitFocus(draft).focus } }), 'Photo position saved.'); }} />
         )}
       </div>
     </li>

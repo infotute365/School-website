@@ -2,7 +2,7 @@
 import Link from 'next/link';
 import { cn, initials, thumbOf, safeUrl } from '@/lib/utils.js';
 
-import { splitFocus } from '@/lib/imageFocus.js';
+import { splitFocus, frameInfo } from '@/lib/imageFocus.js';
 export function Container({ children, className, size = 'normal' }) {
   const w = { narrow: 'max-w-3xl', normal: 'max-w-6xl', wide: 'max-w-7xl' }[size] || 'max-w-6xl';
   return <div className={cn('mx-auto w-full px-4 sm:px-6 lg:px-8', w, className)}>{children}</div>;
@@ -35,10 +35,12 @@ export function LinkButton({ href, children, variant = 'primary', className, ...
 }
 
 /**
- * Image that honours an editor-chosen focus point + zoom (stored in the URL as #f=x,y,zoom).
- * Without a focus it renders exactly as a plain <img>. Zoomed images get a clipping wrapper that takes over the sizing classes.
+ * Image that honours an editor-chosen focus point, zoom and frame (stored in the URL as #f=x,y,zoom[,frame[,all]]).
+ * Without a focus it renders exactly as a plain <img>. A chosen frame (shape/ratio) is applied on the image's own
+ * page (`own`) or everywhere when the editor ticked "force"; fixed-shape cards otherwise keep their layout and
+ * only use the focus and zoom. Zoomed images get a clipping wrapper that takes over the sizing classes.
  */
-export function Img({ src, alt = '', className, thumb = false, style, ...rest }) {
+export function Img({ src, alt = '', className, thumb = false, style, own = false, ...rest }) {
   if (!src) return null;
   const { src: file, focus } = splitFocus(src);
   const url = thumb ? thumbOf(file) : file;
@@ -47,20 +49,23 @@ export function Img({ src, alt = '', className, thumb = false, style, ...rest })
     return <img src={url} alt={alt} loading="lazy" decoding="async" className={className} style={style} {...rest} />;
   }
   const pos = `${focus.x}% ${focus.y}%`;
+  const fr = (own || focus.force) ? frameInfo(focus.frame) : null;
+  const frameStyle = fr ? { aspectRatio: fr.ratio, height: 'auto', ...(fr.round ? { borderRadius: '9999px' } : null) } : null;
   if (focus.zoom <= 100) {
     // eslint-disable-next-line @next/next/no-img-element
-    return <img src={url} alt={alt} loading="lazy" decoding="async" className={className} style={{ ...style, objectPosition: pos }} {...rest} />;
+    return <img src={url} alt={alt} loading="lazy" decoding="async" className={cn(className, fr && 'object-cover')} style={{ ...style, ...frameStyle, objectPosition: pos }} {...rest} />;
   }
   return (
-    <span className={cn('block overflow-hidden', className)} style={style}>
+    <span className={cn('block overflow-hidden', className)} style={{ ...style, ...frameStyle }}>
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img src={url} alt={alt} loading="lazy" decoding="async" className="block h-full w-full object-cover" style={{ objectPosition: pos, transform: `scale(${focus.zoom / 100})`, transformOrigin: pos }} {...rest} />
     </span>
   );
 }
 
-export function Avatar({ src, name, className, rounded = 'rounded-2xl' }) {
-  if (src) return <Img src={src} alt={name || ''} thumb className={cn('object-cover', rounded, className)} />;
+
+export function Avatar({ src, name, className, rounded = 'rounded-2xl', own = false }) {
+  if (src) return <Img src={src} alt={name || ''} thumb own={own} className={cn('object-cover', rounded, className)} />;
   return (
     <div className={cn('flex items-center justify-center bg-gradient-to-br from-navy-700 to-navy-900 font-display text-3xl font-bold text-gold-300', rounded, className)} aria-label={name} role="img">
       {initials(name) || '•'}

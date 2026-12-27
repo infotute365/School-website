@@ -32,7 +32,7 @@ export default async function TeacherPage({ params }) {
       <Container className="py-12">
         <article className="relative grid gap-10 md:grid-cols-[300px_1fr]">
           <EditRecord resource="teachers" id={t.id} className="right-0 -top-4" />
-          <div><Avatar src={t.photo} name={t.name} className="aspect-[4/5] w-full text-7xl shadow-lift" /></div>
+          <div><Avatar own src={t.photo} name={t.name} className="aspect-[4/5] w-full text-7xl shadow-lift" /></div>
           <div>
             <div className="mb-6 flex flex-wrap gap-2">{t.subject && <Badge tone="gold">{t.subject}</Badge>}{t.department && <Badge tone="navy">{t.department}</Badge>}</div>
             <dl className="mb-8 grid gap-4 sm:grid-cols-2">{rows.map(([k, v]) => <div key={k} className="rounded-xl border border-slate-200 p-4"><dt className="text-xs font-bold uppercase tracking-wider text-gold-600">{k}</dt><dd className="mt-1 font-medium text-navy-900">{v}</dd></div>)}</dl>

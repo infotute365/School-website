@@ -140,13 +140,18 @@ t('hero designs: theme default, section override, banner fields', async () => {
 t('image focus travels in the URL: split/with/validate/thumb', async () => {
   const f = await import('../src/lib/imageFocus.js');
   const { thumbOf } = await import('../src/lib/utils.js');
-  assert.deepEqual(f.splitFocus('/api/files/a/b.webp#f=30,35,135'), { src: '/api/files/a/b.webp', focus: { x: 30, y: 35, zoom: 135 } });
+  assert.deepEqual(f.splitFocus('/api/files/a/b.webp#f=30,35,135'), { src: '/api/files/a/b.webp', focus: { x: 30, y: 35, zoom: 135, frame: '', force: false } });
   assert.deepEqual(f.splitFocus('/api/files/a/b.webp'), { src: '/api/files/a/b.webp', focus: null });
   assert.equal(f.withFocus('/api/files/a/b.webp#f=1,2,150', { x: 50, y: 50, zoom: 100 }), '/api/files/a/b.webp');
   assert.equal(f.withFocus('/api/files/a/b.webp', { x: 20, y: 999, zoom: 500 }), '/api/files/a/b.webp#f=20,100,200');
   assert.equal(thumbOf('/api/files/a/b.webp#f=30,35,135'), '/api/files/a/b-t.webp#f=30,35,135');
   assert.equal(thumbOf('/api/files/a/b.webp'), '/api/files/a/b-t.webp');
+  assert.deepEqual(f.splitFocus('/a/b.webp#f=30,35,135,portrait,all').focus, { x: 30, y: 35, zoom: 135, frame: 'portrait', force: true });
+  assert.equal(f.withFocus('/a/b.webp', { x: 50, y: 50, zoom: 100, frame: 'c4x5' }), '/a/b.webp#f=50,50,100,c4x5');
+  assert.equal(f.withFocus('/a/b.webp', { x: 50, y: 50, zoom: 100, frame: 'bogus' }), '/a/b.webp');
+  assert.equal(f.cleanFrame('c99x1'), ''); assert.deepEqual(f.frameInfo('round'), { ratio: '1 / 1', round: true }); assert.equal(f.frameInfo('auto'), null);
   const { RESOURCES } = await import('../src/lib/resources.js');
+  assert.equal(validateMod.validateOrThrow(RESOURCES.teachers.fields, { name: 'T', photo: '/api/files/a/b.webp#f=30,35,120,round,all', published: true }).photo, '/api/files/a/b.webp#f=30,35,120,round,all');
   const ok = validateMod.validateOrThrow(RESOURCES.teachers.fields, { name: 'T', photo: '/api/files/a/b.webp#f=30,35,999', published: true });
   assert.equal(ok.photo, '/api/files/a/b.webp#f=30,35,200');
   assert.throws(() => validateMod.validateOrThrow(RESOURCES.teachers.fields, { name: 'T', photo: '/api/files/a/b.webp#f=zz', published: true }), ValidationError);

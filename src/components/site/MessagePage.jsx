@@ -30,7 +30,7 @@ export function LeaderPage({ leader, others = [], school }) {
         <article className="relative grid overflow-hidden rounded-3xl bg-white shadow-lift ring-1 ring-slate-200 lg:grid-cols-[320px_minmax(0,1fr)]">
           <EditRecord resource="leaders" id={leader.id} />
           <aside className="flex flex-col items-center bg-gradient-to-b from-navy-900 to-navy-700 px-8 py-10 text-center text-white lg:py-14">
-            <Avatar src={leader.photo} name={leader.name} rounded="rounded-full" className="h-44 w-44 border-4 border-white/30 shadow-lift sm:h-52 sm:w-52" />
+            <Avatar own src={leader.photo} name={leader.name} rounded="rounded-full" className="h-44 w-44 border-4 border-white/30 shadow-lift sm:h-52 sm:w-52" />
             <h2 className="mt-6 font-display text-2xl font-bold uppercase tracking-wide">{leader.name}</h2>
             {leader.designation && <p className="mt-2 rounded-full bg-gold-500 px-4 py-1 text-sm font-semibold text-white">{leader.designation}</p>}
             {leader.qualification && <p className="mt-4 text-sm text-white/75">{leader.qualification}</p>}
