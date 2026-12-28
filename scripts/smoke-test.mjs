@@ -300,3 +300,22 @@ t('hero look + frame + banner focus: defaults, overrides, validation', async () 
   });
 }
 console.log(`\n${n} checks passed`);
+
+// ---- Careers
+{
+  const C = await import('../src/lib/careers.js');
+  const now = new Date('2026-12-28T10:00:00Z');
+  assert.equal(C.vacancyState({ publishDate: '2026-12-01', closingDate: '2026-12-30' }, now), 'open');
+  assert.equal(C.vacancyState({ publishDate: '2026-12-01', closingDate: '2026-12-20' }, now), 'closed');
+  assert.equal(C.vacancyState({ publishDate: '2027-01-01', closingDate: '2027-02-01' }, now), 'upcoming');
+  assert.ok(C.vacancyClosingSoon({ publishDate: '2026-12-01', closingDate: '2026-12-30' }, now));
+  assert.ok(C.statusMessage('selected', 'PGT Maths').includes('PGT Maths'));
+  const { RESOURCES } = await import('../src/lib/resources.js');
+  assert.ok(RESOURCES.vacancies && RESOURCES.vacancies.fields.some((f) => f.name === 'closingDate' && f.type === 'datetime'));
+  const F = await import('../src/lib/forms.js');
+  const { validateOrThrow } = await import('../src/lib/validate.js');
+  const ok = validateOrThrow(F.JOB_APPLY_FIELDS.filter((f) => f.type !== 'file'), { name: 'A B', phone: '9876543210', email: 'a@b.com', qualification: 'B.Ed' });
+  assert.equal(ok.email, 'a@b.com');
+  assert.throws(() => validateOrThrow(F.JOB_APPLY_FIELDS.filter((f) => f.type !== 'file'), { name: 'A' }));
+  console.log('ok  careers: state, resource, application form');
+}

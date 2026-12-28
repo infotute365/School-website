@@ -213,6 +213,37 @@ export const TenderSubscriber = define('TenderSubscriber', new Schema({
   name: String, ip: String,
 }, T));
 
+// ---- Careers
+export const Vacancy = define('Vacancy', new Schema({
+  title: { type: String, required: true, trim: true },
+  slug: { type: String, unique: true, sparse: true },
+  department: { type: String, default: 'Teaching', index: true },
+  jobType: { type: String, default: 'Full time' },
+  posts: { type: Number, default: 1 },
+  qualification: String, experience: String, pay: String, description: String,
+  publishDate: { type: Date, default: Date.now, index: true },
+  closingDate: { type: Date, index: true },
+  attachment: String,
+  alertSentAt: Date, reminderSentAt: Date, // set by the cron job only
+  published: pub,
+  createdBy: { type: ObjectId, ref: 'User' }, updatedBy: { type: ObjectId, ref: 'User' },
+}, T));
+
+export const JobApplication = define('JobApplication', new Schema({
+  vacancy: { type: ObjectId, ref: 'Vacancy', index: true }, vacancyTitle: String, general: { type: Boolean, default: false },
+  name: { type: String, required: true }, email: { type: String, required: true }, phone: { type: String, required: true },
+  qualification: String, experience: String, currentOrg: String, coverNote: String,
+  cvFile: String, cvName: String,
+  status: { type: String, enum: ['new', 'shortlisted', 'interview', 'selected', 'rejected'], default: 'new', index: true },
+  remarks: [{ text: String, by: String, status: String, at: { type: Date, default: Date.now } }],
+  ip: String,
+}, T));
+
+export const VacancySubscriber = define('VacancySubscriber', new Schema({
+  email: { type: String, required: true, unique: true, lowercase: true, trim: true },
+  name: String, ip: String,
+}, T));
+
 export const Teacher = define('Teacher', new Schema({
   name: { type: String, required: true, trim: true },
   slug: { type: String, unique: true, sparse: true },
@@ -375,7 +406,7 @@ export const Counter = define('Counter', new Schema({ key: { type: String, uniqu
 export const MODELS = {
   banners: Banner, notices: Notice, albums: GalleryAlbum, teachers: Teacher, staff: Staff,
   leaders: Leader, documents: MandatoryDocument,
-  toppers: Topper, awards: Award, alumni: Alumnus, council: CouncilMember, tenders: Tender, tender_queries: TenderQuery, events: Event, news: News, calendar: CalendarEvent,
+  toppers: Topper, awards: Award, alumni: Alumnus, council: CouncilMember, tenders: Tender, tender_queries: TenderQuery, vacancies: Vacancy, job_applications: JobApplication, events: Event, news: News, calendar: CalendarEvent,
   pages: Page, enquiries: AdmissionEnquiry, contact_enquiries: ContactEnquiry,
 };
 

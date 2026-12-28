@@ -14,6 +14,8 @@ export const MODULES = [
   { key: 'council', label: 'Student council' },
   { key: 'tenders', label: 'Tenders' },
   { key: 'tender_queries', label: 'Tender queries' },
+  { key: 'careers', label: 'Careers (vacancies)' },
+  { key: 'job_applications', label: 'Job applications' },
   { key: 'teachers', label: 'Teachers' },
   { key: 'staff', label: 'Staff' },
   { key: 'documents', label: 'Mandatory documents' },
@@ -48,7 +50,7 @@ export const DEFAULT_ROLES = {
   content_editor: {
     name: 'Content Editor',
     description: 'Manages notices, events, gallery and website content. Changes need an Administrator\'s approval.',
-    permissions: ['pages', 'banners', 'messages', 'notices', 'gallery', 'events', 'calendar', 'news', 'toppers', 'awards', 'alumni', 'council', 'tenders'],
+    permissions: ['pages', 'banners', 'messages', 'notices', 'gallery', 'events', 'calendar', 'news', 'toppers', 'awards', 'alumni', 'council', 'tenders', 'careers'],
   },
   admission_manager: {
     name: 'Admission Manager',

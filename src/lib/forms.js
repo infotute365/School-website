@@ -59,6 +59,21 @@ export const TENDER_QUERY_FIELDS = [
   { name: 'email', label: 'Email', type: 'email', required: true },
   { name: 'message', label: 'Your query or message', type: 'textarea', rows: 4, required: true, max: 2000, wide: true },
 ];
+// Public job application form (CV is a separate file field handled by the multipart route).
+export const JOB_APPLY_FIELDS = [
+  { name: 'name', label: 'Full name', type: 'text', required: true, max: 100 },
+  { name: 'phone', label: 'Mobile number', type: 'mobile', required: true },
+  { name: 'email', label: 'Email', type: 'email', required: true },
+  { name: 'qualification', label: 'Highest qualification', type: 'text', required: true, max: 200, placeholder: 'M.Sc. Mathematics, B.Ed.' },
+  { name: 'experience', label: 'Experience (years)', type: 'text', max: 40 },
+  { name: 'currentOrg', label: 'Present school / organisation (optional)', type: 'text', max: 150 },
+  { name: 'cv', label: 'CV / resume (PDF or Word, up to 5 MB)', type: 'file', required: true, wide: true, accept: '.pdf,.doc,.docx' },
+  { name: 'coverNote', label: 'Cover note (optional)', type: 'textarea', rows: 3, max: 1500, wide: true },
+];
+export const VACANCY_SUBSCRIBE_FIELDS = [
+  { name: 'email', label: 'Email', type: 'email', required: true },
+  { name: 'name', label: 'Name (optional)', type: 'text', max: 100 },
+];
 export const TENDER_SUBSCRIBE_FIELDS = [
   { name: 'email', label: 'Email', type: 'email', required: true },
   { name: 'name', label: 'Name or firm (optional)', type: 'text', max: 100 },

@@ -4,6 +4,7 @@ import CalendarBoard from '@/components/site/CalendarBoard.jsx';
 import HeroModern, { SlidePhoto, FRAME_H } from '@/components/sections/HeroModern.jsx';
 import { resolveHeroLook } from '@/lib/theme.js';
 import { daysLeft, closingSoon } from '@/lib/tenders.js';
+import { vacancyDaysLeft, vacancyClosingSoon } from '@/lib/careers.js';
 import { ContainerSection } from '@/components/sections/Blocks.jsx';
 import AwardsBoard, { AwardStats } from '@/components/site/AwardsBoard.jsx';
 import { useEffect, useState } from 'react';
@@ -244,6 +245,35 @@ function Tenders({ content: c, style: st, data }) {
         })}
       </ul>
       {more('/tenders', 'View all tenders')}
+    </>
+  );
+}
+
+function Vacancies({ content: c, style: st, data }) {
+  const items = (data.vacancies || []).slice(0, c.limit || 4);
+  return (
+    <>
+      {head(c, st, false)}
+      {!items.length && <p className="text-slate-500">No vacancies right now. You can still send a <Link href="/careers/general-application" className="link">general application</Link>.</p>}
+      <ul className="divide-y divide-slate-100 overflow-hidden rounded-2xl border border-slate-200 bg-white text-left shadow-card">
+        {items.map((v) => {
+          const d = vacancyDaysLeft(v);
+          return (
+            <li key={v.id}>
+              <Link href={`/careers/${v.slug}`} className="flex items-center gap-4 p-4 transition hover:bg-navy-50/60 sm:p-5">
+                <DateBadge date={v.closingDate} tone={vacancyClosingSoon(v) ? 'gold' : 'navy'} />
+                <div className="min-w-0 flex-1">
+                  <div className="mb-1 flex flex-wrap items-center gap-2"><Badge tone="navy">{v.department}</Badge><span className="text-xs text-slate-500">{v.jobType}{v.posts > 1 ? ` · ${v.posts} posts` : ''}</span></div>
+                  <p className="font-semibold text-navy-900">{v.title}</p>
+                  <p className={cn('text-xs', vacancyClosingSoon(v) ? 'font-semibold text-amber-700' : 'text-slate-500')}>Last date {fmtDate(v.closingDate)}{d !== null && ` · ${d <= 0 ? 'closes today' : `${d} day${d === 1 ? '' : 's'} left`}`}</p>
+                </div>
+                <span className="btn btn-primary btn-sm hidden sm:inline-flex">Apply</span>
+              </Link>
+            </li>
+          );
+        })}
+      </ul>
+      {more('/careers', 'View all vacancies')}
     </>
   );
 }
@@ -672,7 +702,7 @@ function Video({ content: c, style: st }) {
 const Spacer = ({ content: c }) => <div className={{ sm: 'h-4', md: 'h-12', lg: 'h-24' }[c.size] || 'h-12'} aria-hidden />;
 
 export const SECTION_COMPONENTS = {
-  hero: Hero, newsEvents: NewsEvents, noticesEvents: NewsEvents, quickLinks: QuickLinks, welcome: Welcome, messages: Messages, stats: Stats, notices: Notices, tenders: Tenders, events: Events, news: News,
+  hero: Hero, newsEvents: NewsEvents, noticesEvents: NewsEvents, quickLinks: QuickLinks, welcome: Welcome, messages: Messages, stats: Stats, notices: Notices, tenders: Tenders, vacancies: Vacancies, events: Events, news: News,
   galleryFeatured: GalleryFeatured, toppers: Toppers, teachers: Teachers, calendar: Calendar, awards: Awards, facebook: Facebook,
   admissionCta: AdmissionCta, contactMap: ContactMap,
   heading: Heading, richText: RichTextSection, imageText: ImageText, cards: Cards, banner: Banner,

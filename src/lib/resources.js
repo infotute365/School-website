@@ -18,6 +18,7 @@ export const ENQUIRY_STATUSES = [['new', 'New'], ['contacted', 'Contacted'], ['u
 export const GENDERS = [['Male', 'Male'], ['Female', 'Female'], ['Other', 'Other']];
 
 export const TENDER_CATEGORIES = ['Works', 'Supplies', 'Services', 'Other'];
+import { VACANCY_DEPARTMENTS, VACANCY_TYPES } from './careers.js';
 const published = { name: 'published', label: 'Published (visible on website)', type: 'checkbox' };
 const order = { name: 'order', label: 'Display order', type: 'number', help: 'Lower numbers appear first. You can also drag rows in the list.' };
 
@@ -101,6 +102,28 @@ export const RESOURCES = {
         { name: 'file', label: 'Corrigendum file (optional)', type: 'file', accept: 'doc' },
       ] },
       ...TENDER_RESULT_FIELDS.map((f) => ({ ...f, hidden: true })), // recorded on their own screen (Record result)
+      published,
+    ],
+  },
+  vacancies: {
+    key: 'vacancies', label: 'Vacancy', plural: 'Vacancies', module: 'careers', workflow: true, versioned: true, slugFrom: 'title',
+    titleField: 'title', sort: { publishDate: -1 }, publicPath: '/careers/{slug}',
+    columns: [{ key: 'title' }, { key: 'department' }, { key: 'jobType', label: 'Type' }, { key: 'closingDate', type: 'date', label: 'Last date' }, { key: 'state', type: 'vacancy', label: 'Status' }, { key: 'apps', type: 'apps', label: 'Applications' }],
+    search: ['title', 'department', 'description', 'qualification'],
+    filters: [{ name: 'department', options: VACANCY_DEPARTMENTS }],
+    defaults: { department: 'Teaching', jobType: 'Full time', posts: 1, published: true },
+    fields: [
+      { name: 'title', label: 'Post / position', type: 'text', required: true, max: 160, placeholder: 'PGT Mathematics' },
+      { name: 'department', label: 'Department', type: 'select', options: VACANCY_DEPARTMENTS, required: true },
+      { name: 'jobType', label: 'Type of job', type: 'select', options: VACANCY_TYPES, required: true },
+      { name: 'posts', label: 'Number of posts', type: 'number', min: 1, max: 100 },
+      { name: 'qualification', label: 'Qualification', type: 'textarea', rows: 2, max: 400 },
+      { name: 'experience', label: 'Experience (optional)', type: 'text', max: 160, placeholder: '3+ years' },
+      { name: 'pay', label: 'Pay / salary (optional)', type: 'text', max: 120 },
+      { name: 'description', label: 'Job description, eligibility and how to apply', type: 'richtext' },
+      { name: 'publishDate', label: 'Published on', type: 'date', required: true },
+      { name: 'closingDate', label: 'Last date and time to apply', type: 'datetime', required: true },
+      { name: 'attachment', label: 'Full notification (PDF, Word, optional)', type: 'file', accept: 'doc' },
       published,
     ],
   },

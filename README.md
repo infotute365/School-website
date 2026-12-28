@@ -124,6 +124,13 @@ Admin → **Tenders** holds each tender: number, category, rich-text details, da
 
 Public pages: `/tenders` (tabs Open / Upcoming / Closed / Awarded / All, search, category; past tenders follow the academic session) and `/tenders/<name>`. Open tenders show a **pre-bid query / expression of interest** form (captcha protected; no price bids are collected). Submissions arrive in Admin → **Tender queries** with status, remarks and CSV export, and the admin is emailed. A **Latest tenders** section can be added to any page in the page builder, and tenders appear in site search and the sitemap.
 
+## Careers
+Admin → **Careers (vacancies)** holds each opening: post, department, type, posts, qualification, pay, rich-text description, publish date, last date **and time**, optional notification PDF. Status (Upcoming / Open / Closed) follows the dates. Public pages: `/careers` (open / closed, search, department), `/careers/<name>` with an **Apply online** form (CV as PDF or Word, up to 5 MB, captcha, duplicate guard) and `/careers/general-application` for walk-in CVs. A **Current openings** section can be added in the page builder.
+
+Applications land in Admin → **Job applications**: filter by vacancy or status (New, Shortlisted, Interview, Selected, Rejected), remarks, **Export to Excel (CSV)**, and an optional email to the candidate when you change the status. CVs are stored privately (not reachable by URL; with local storage they are served only to signed-in staff with the permission, and downloads are logged). With Cloudinary storage CVs use an unlisted link instead. Tick the `careers` and `job_applications` permissions for non-super-admin roles. Clean-up can delete old applications and their CVs.
+
+Vacancy alerts and the 3-day HR reminder use the same cron: `curl -fsS -H "x-cron-key: $CRON_SECRET" https://your-site/api/cron/careers` (hourly).
+
 **Email alerts and closing reminders** need a scheduled call. Set `CRON_SECRET` in `.env`, then add to the server's crontab (hourly):
 
     0 * * * * curl -fsS -H "x-cron-key: YOUR_CRON_SECRET" https://yourdomain/api/cron/tenders

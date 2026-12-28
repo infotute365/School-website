@@ -90,6 +90,11 @@ export const SECTION_TYPES = {
     fields: [...sectionHead, { name: 'limit', label: 'How many tenders', type: 'number', min: 2, max: 8 }],
     defaults: { eyebrow: 'Tenders', title: 'Open Tenders', limit: 4 },
   },
+  vacancies: {
+    label: 'Current openings (careers)', group: 'Home sections', dynamic: ['vacancies'],
+    fields: [...sectionHead, { name: 'limit', label: 'How many vacancies', type: 'number', min: 2, max: 8 }],
+    defaults: { eyebrow: 'Careers', title: 'Current Openings', limit: 4 },
+  },
   events: {
     label: 'Upcoming events', group: 'Home sections', dynamic: ['events'],
     fields: [...sectionHead, { name: 'limit', label: 'How many events', type: 'number', min: 2, max: 9 }],

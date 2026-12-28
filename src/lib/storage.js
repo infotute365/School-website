@@ -63,7 +63,7 @@ async function putCloudinary(buf, { resourceType, publicId, folder = 'school-cms
  * @param {'image'|'document'|'video'} kind
  * @returns {{url:string, thumb?:string, name:string, size:number, type:string}}
  */
-export async function saveUpload(file, kind = 'image') {
+export async function saveUpload(file, kind = 'image', opts = {}) {
   if (!file || typeof file.arrayBuffer !== 'function') throw new HttpError(400, 'No file received.');
   const max = env.LIMITS[kind];
   if (!max) throw new HttpError(400, 'Unknown upload kind.');
@@ -85,7 +85,8 @@ export async function saveUpload(file, kind = 'image') {
     }
   }
   const d = new Date();
-  const dir = `${d.getFullYear()}/${String(d.getMonth() + 1).padStart(2, '0')}`;
+  // opts.private: applicant CVs live under private/ — never served by the public files route, only through the admin panel.
+  const dir = `${opts.private ? 'private/' : ''}${d.getFullYear()}/${String(d.getMonth() + 1).padStart(2, '0')}`;
   const id = rand();
   const name = String(file.name || 'file').replace(/[^\w.\- ]+/g, '').slice(0, 120);
 
@@ -108,7 +109,7 @@ export async function saveUpload(file, kind = 'image') {
   }
 
   const ext = kind === 'document' ? 'pdf' : kind === 'office' ? officeExt : type;
-  if (useCloudinary()) {
+  if (useCloudinary() && !opts.private) {
     const url = await putCloudinary(buf, { resourceType: kind === 'document' || kind === 'office' ? 'raw' : 'video', publicId: `${id}.${ext}` });
     return { url, name, size: buf.length, type };
   }

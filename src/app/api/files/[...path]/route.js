@@ -7,6 +7,7 @@ export const runtime = 'nodejs';
 
 export async function GET(req, { params }) {
   const rel = (params.path || []).join('/');
+  if (rel.split('/')[0] === 'private') return new Response('Not found', { status: 404 }); // applicant CVs: admin panel only
   const full = path.resolve(uploadRoot(), rel);
   const ext = path.extname(full).toLowerCase();
   // Block traversal and anything that is not an allow-listed media type.

@@ -1,7 +1,7 @@
 // Read-side data layer for the public website (server only). Everything returned is plain JSON.
 import {
   WebsiteSettings, SEOSettings, Page, Banner, Notice, Event, News, GalleryAlbum, GalleryImage,
-  Topper, Teacher, CalendarEvent, Award, Leader, ChangeRequest, Alumnus, CouncilMember, Tender,
+  Topper, Teacher, CalendarEvent, Award, Leader, ChangeRequest, Alumnus, CouncilMember, Tender, Vacancy,
 } from '@/models/index.js';
 import { connectDB } from './db.js';
 import { parseRoles } from './alumniRoles.js';
@@ -113,6 +113,13 @@ export async function getHomeTenders(limit = 4) {
   const now = new Date();
   const rows = await Tender.find({ ...published, outcome: '', publishDate: { $lte: now }, closingDate: { $gte: now } }).select('tenderNo title slug category closingDate publishDate corrigenda').sort({ closingDate: 1 }).limit(limit).lean();
   return plain2(rows).map(({ corrigenda, ...t }) => ({ ...t, hasCorrigendum: (corrigenda || []).length > 0 }));
+}
+
+/** Open vacancies for the homepage section, soonest closing first. */
+export async function getHomeVacancies(limit = 4) {
+  const now = new Date();
+  const rows = await Vacancy.find({ ...published, publishDate: { $lte: now }, closingDate: { $gte: now } }).select('title slug department jobType posts closingDate publishDate').sort({ closingDate: 1 }).limit(limit).lean();
+  return plain2(rows);
 }
 
 export async function getUpcomingEvents(limit = 9) {
@@ -233,7 +240,7 @@ export async function getCalendarFeed() {
 
 const LOADERS = {
   banners: getBanners, messages: getMessages, notices: getHomeNotices, events: getUpcomingEvents, news: getLatestNews,
-  gallery: getFeaturedGallery, toppers: getFeaturedToppers, teachers: getFeaturedTeachers, calendar: getCalendarFeed, awards: getHomeAwards, tenders: getHomeTenders,
+  gallery: getFeaturedGallery, toppers: getFeaturedToppers, teachers: getFeaturedTeachers, calendar: getCalendarFeed, awards: getHomeAwards, tenders: getHomeTenders, vacancies: getHomeVacancies,
 };
 
 export const DYNAMIC_KEYS = Object.keys(LOADERS);

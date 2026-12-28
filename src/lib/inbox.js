@@ -1,5 +1,5 @@
 // Shared filter builder for admission / contact enquiry lists and their CSV export.
-import { AdmissionEnquiry, ContactEnquiry, TenderQuery } from '../models/index.js';
+import { AdmissionEnquiry, ContactEnquiry, TenderQuery, JobApplication } from '../models/index.js';
 import { escapeRegex } from './text.js';
 
 export const KINDS = {
@@ -36,12 +36,24 @@ KINDS.tender_queries = {
   ],
 };
 
+KINDS.job_applications = {
+  Model: JobApplication,
+  searchFields: ['name', 'email', 'phone', 'vacancyTitle', 'qualification', 'currentOrg'],
+  csv: [
+    { label: 'Received', get: (r) => r.createdAt }, { label: 'Status', key: 'status' }, { label: 'Post applied for', key: 'vacancyTitle' }, { label: 'Name', key: 'name' },
+    { label: 'Email', key: 'email' }, { label: 'Phone', key: 'phone' }, { label: 'Qualification', key: 'qualification' }, { label: 'Experience (years)', key: 'experience' },
+    { label: 'Present organisation', key: 'currentOrg' }, { label: 'Cover note', key: 'coverNote' },
+    { label: 'Follow-up remarks', get: (r) => (r.remarks || []).map((x) => `[${new Date(x.at).toISOString().slice(0, 10)} ${x.by}] ${x.text}`).join(' | ') },
+  ],
+};
+
 export function buildInboxFilter(kind, sp) {
   const k = KINDS[kind];
   const f = {};
   const q = (sp.get('q') || '').trim().slice(0, 100);
   if (q) f.$or = k.searchFields.map((n) => ({ [n]: { $regex: escapeRegex(q), $options: 'i' } }));
   if (sp.get('status')) f.status = sp.get('status');
+  if (kind === 'job_applications' && /^[a-f0-9]{24}$/i.test(sp.get('vacancy') || '')) f.vacancy = sp.get('vacancy');
   if (kind === 'enquiries' && sp.get('class')) f.applyingClass = sp.get('class');
   const from = sp.get('from');
   const to = sp.get('to');

@@ -46,7 +46,7 @@ await M.WebsiteSettings.create({
     { label: 'About', href: '/about', children: [{ label: 'About Us', href: '/about' }, { label: 'Chairman’s Message', href: '/chairman-message' }, { label: 'Principal’s Message', href: '/principal-message' }, { label: 'All Leadership Messages', href: '/leadership' }, { label: 'Student Council', href: '/student-council' }, { label: 'Alumni', href: '/alumni' }] },
     { label: 'Academics', href: '', children: [{ label: 'Teachers', href: '/teachers' }, { label: 'Staff', href: '/staff' }, { label: 'Toppers', href: '/toppers' }, { label: 'Awards & Achievements', href: '/achievements' }, { label: 'Fee Structure', href: '/fee-structure' }, { label: 'Academic Calendar', href: '/academic-calendar' }] },
     { label: 'Admissions', href: '', children: [{ label: 'Admission Information', href: '/admission-information' }, { label: 'Admission Enquiry', href: '/admission-enquiry' }] },
-    { label: 'Notices', href: '/notices' }, { label: 'Tenders', href: '/tenders' }, { label: 'Events', href: '/events' }, { label: 'Gallery', href: '/gallery' }, { label: 'News', href: '/news' },
+    { label: 'Notices', href: '/notices' }, { label: 'Tenders', href: '/tenders' }, { label: 'Careers', href: '/careers' }, { label: 'Events', href: '/events' }, { label: 'Gallery', href: '/gallery' }, { label: 'News', href: '/news' },
     { label: 'Mandatory Documents', href: '/documents' }, { label: 'Contact', href: '/contact' },
   ] },
   footer: {
@@ -74,6 +74,10 @@ await M.Leader.insertMany([
   { slug: 'vice-principal', order: 2, photo: demo('teacher-3'), name: 'Ms. Priya Nair', designation: 'Vice Principal', qualification: 'M.A., B.Ed.', quote: '', showOnHome: true, published: true, message: p('Dear students and parents,', 'Discipline, kindness and curiosity are the habits we nurture every single day. (Demo entry – add, edit or delete leaders under Leadership messages in the admin panel.)') },
 ]);
 
+await M.Vacancy.insertMany(withSlug([
+  { title: 'PGT Mathematics', department: 'Teaching', jobType: 'Full time', posts: 2, qualification: 'M.Sc. Mathematics with B.Ed.', experience: '3+ years', description: p('Applications are invited for the post of PGT Mathematics. Attach your CV and a recent photograph.'), publishDate: D(-5), closingDate: D(10), published: true },
+  { title: 'Front Office Executive', department: 'Administration', jobType: 'Full time', posts: 1, qualification: 'Graduate with good communication skills', description: p('Front office executive to manage reception and enquiries.'), publishDate: D(-2), closingDate: D(20), published: true },
+]));
 await M.Tender.insertMany(withSlug([
   { tenderNo: 'GPS/T/2026/07', title: 'Supply of school uniforms', category: 'Supplies', description: p('Tenders are invited from reputed suppliers for the supply of school uniforms for the 2027-28 session. Sealed bids must reach the school office before the closing date and time.'), publishDate: D(-5), queryDate: D(3), closingDate: D(6), openingDate: D(7), estimatedValue: '₹ 4,50,000', emd: '₹ 9,000', fee: '₹ 500', contact: 'School office, 0361-0000000', documents: [], corrigenda: [], published: true },
   { tenderNo: 'GPS/T/2026/06', title: 'Science laboratory renovation', category: 'Works', description: p('Item-rate tender for the renovation of the senior science laboratory.'), publishDate: D(-12), closingDate: D(18), estimatedValue: '₹ 12,00,000', documents: [], corrigenda: [{ date: D(-3), text: 'Closing date extended by 7 days.' }], published: true },

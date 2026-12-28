@@ -1,12 +1,13 @@
 import { route, readJson, HttpError } from '@/lib/api.js';
 import { RESOURCES } from '@/lib/resources.js';
-import { MODELS } from '@/models/index.js';
+import { MODELS, JobApplication } from '@/models/index.js';
 import { proposeOrApply, plain } from '@/lib/content.js';
 import { can } from '@/lib/permissions.js';
 import { escapeRegex } from '@/lib/text.js';
 import { noticeStatus } from '@/lib/site.js';
 
 import { tenderState } from '@/lib/tenders.js';
+import { vacancyState } from '@/lib/careers.js';
 export const dynamic = 'force-dynamic';
 
 function cfgFor(params, user) {
@@ -40,6 +41,12 @@ export const GET = route(async ({ req, params, user }) => {
   let items = rows.map((r) => plain(r));
   if (cfg.key === 'notices') items = items.map((n) => ({ ...n, status: noticeStatus(n) }));
   if (cfg.key === 'tenders') items = items.map((t) => ({ ...t, state: tenderState(t) }));
+  if (cfg.key === 'vacancies') {
+    const apps = await JobApplication.find({ vacancy: { $in: items.map((v) => v.id) } }).select('vacancy status').lean();
+    const by = {};
+    for (const a of apps) { const o = (by[String(a.vacancy)] ||= { n: 0, fresh: 0 }); o.n++; if (a.status === 'new') o.fresh++; }
+    items = items.map((v) => ({ ...v, state: vacancyState(v), apps: by[v.id]?.n || 0, newApps: by[v.id]?.fresh || 0 }));
+  }
   const extra = {};
   for (const f of cfg.filters || []) {
     if (f.dynamic) extra[f.name] = (await Model.distinct(f.name)).filter(Boolean).sort().reverse();

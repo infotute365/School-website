@@ -11,6 +11,12 @@ function validate(fields, v) {
   for (const f of fields) {
     if (!f.name) continue; // section heading
     if (f.type === 'checkbox') { if (f.required && !v[f.name]) e[f.name] = 'Please tick the declaration to continue.'; continue; }
+    if (f.type === 'file') {
+      const file = v[f.name];
+      if (f.required && !file) e[f.name] = `${f.label.split(' (')[0]} is required.`;
+      else if (file && file.size > 5 * 1024 * 1024) e[f.name] = 'The file is larger than 5 MB.';
+      continue;
+    }
     const val = String(v[f.name] ?? '').trim();
     if (f.required && !val) e[f.name] = `${f.label} is required.`;
     else if (val && f.type === 'email' && !EMAIL.test(val)) e[f.name] = 'Enter a valid email address.';
@@ -42,7 +48,13 @@ export function PublicForm({ fields, endpoint, submitLabel = 'Submit', onSuccess
     if (Object.keys(errs).length) { document.querySelector('[data-field-error]')?.scrollIntoView({ block: 'center', behavior: 'smooth' }); return; }
     setBusy(true);
     try {
-      const r = await api(endpoint, { method: 'POST', body: { ...v, ...extra, captchaToken: cap?.token, captchaAnswer: answer, website: e.target.website.value, elapsed: Date.now() - t0.current } });
+      const meta = { ...extra, captchaToken: cap?.token, captchaAnswer: answer, website: e.target.website.value, elapsed: Date.now() - t0.current };
+      let r;
+      if (fields.some((f) => f.type === 'file')) {
+        const form = new FormData();
+        for (const [k, x] of Object.entries({ ...v, ...meta })) if (x !== undefined && x !== null) form.append(k, x instanceof File ? x : String(x));
+        r = await api(endpoint, { method: 'POST', form });
+      } else r = await api(endpoint, { method: 'POST', body: { ...v, ...extra, captchaToken: cap?.token, captchaAnswer: answer, website: e.target.website.value, elapsed: Date.now() - t0.current } });
       onSuccess(r);
     } catch (err) {
       setMsg(err.message); setErrors(errorMap(err));
@@ -72,7 +84,8 @@ export function PublicForm({ fields, endpoint, submitLabel = 'Submit', onSuccess
               ) : (
                 <>
                   <label htmlFor={id} className="label">{f.label}{f.required && <span className="text-red-500" aria-hidden> *</span>}</label>
-                  {f.type === 'textarea' ? <textarea rows={f.rows || 3} {...common} value={val} onChange={(e) => set(e.target.value)} />
+                  {f.type === 'file' ? <input type="file" id={id} name={f.name} accept={f.accept} className="input file:mr-3 file:rounded-md file:border-0 file:bg-navy-50 file:px-3 file:py-1 file:text-sm file:font-semibold file:text-navy-800" aria-invalid={!!err} onChange={(e) => set(e.target.files?.[0] || null)} />
+                    : f.type === 'textarea' ? <textarea rows={f.rows || 3} {...common} value={val} onChange={(e) => set(e.target.value)} />
                     : f.type === 'select' ? <select {...common} value={val} onChange={(e) => set(e.target.value)}><option value="">{f.placeholder || 'Select…'}</option>{f.options.map(([o, l]) => <option key={o} value={o}>{l}</option>)}</select>
                       : f.type === 'mobile' ? <input type="tel" inputMode="numeric" autoComplete="tel" {...common} maxLength={15} value={val} onChange={(e) => set(e.target.value.replace(/[^0-9+\s-]/g, ''))} />
                         : <input type={f.type === 'date' ? 'date' : f.type === 'email' ? 'email' : f.type === 'tel' ? 'tel' : 'text'} max={f.type === 'date' ? new Date().toISOString().slice(0, 10) : undefined} autoComplete={f.type === 'email' ? 'email' : f.type === 'tel' ? 'tel' : 'off'} {...common} value={val} onChange={(e) => set(e.target.value)} />}
