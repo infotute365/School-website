@@ -5,7 +5,14 @@ const is = (...kinds) => ({ kind: kinds.length === 1 ? kinds[0] : kinds });
 
 export const BLOCK_KINDS = [
   ['text', 'Text'], ['heading', 'Heading'], ['image', 'Image'], ['button', 'Button'], ['table', 'Table'],
-  ['alert', 'Alert banner'], ['infoCards', 'Info cards'], ['rules', 'Rules / bullet list'], ['html', 'Raw HTML'],
+  ['alert', 'Alert banner'], ['infoCards', 'Info cards'], ['rules', 'Rules / bullet list'], ['html', 'Raw HTML'], ['section', 'Home section (live data)'],
+];
+
+// Home sections that can be placed inside a column. Full-width ones (hero, news + events, CTA, map) are not offered.
+export const EMBED_SECTIONS = [
+  ['notices', 'Latest notices'], ['tenders', 'Latest tenders'], ['vacancies', 'Current openings (careers)'], ['events', 'Upcoming events'], ['news', 'Latest news & activities'],
+  ['calendar', 'Academic calendar'], ['awards', 'Awards & achievements'], ['toppers', 'Toppers & achievements'], ['teachers', 'Teacher highlights'],
+  ['galleryFeatured', 'Featured gallery'], ['facebook', 'Facebook feed'], ['messages', 'Leadership messages'],
 ];
 const KIND_LABEL = Object.fromEntries(BLOCK_KINDS);
 
@@ -47,12 +54,17 @@ export const BLOCK_FIELDS = [
   { name: 'rulesTitle', label: 'Title', type: 'text', max: 160, showIf: is('rules') },
   { name: 'rulesCols', label: 'Columns', type: 'select', required: true, options: [['1', 'One'], ['2', 'Two']], showIf: is('rules') },
   { name: 'rules', label: 'Points', type: 'list', itemLabel: 'text', itemNoun: 'point', maxItems: 40, showIf: is('rules'), of: [{ name: 'text', label: 'Text', type: 'textarea', rows: 2, max: 400 }] },
+  { name: 'sectionType', label: 'Which home section', type: 'select', required: true, options: EMBED_SECTIONS, showIf: is('section'), help: 'Shows the real, live content (it updates by itself). Manage the items under their own menu in the admin panel.' },
+  { name: 'sectionTitle', label: 'Heading above it (leave empty for the default heading)', type: 'text', max: 120, showIf: is('section') },
+  { name: 'sectionLimit', label: 'How many items (leave empty for the default)', type: 'number', min: 1, max: 12, showIf: is('section') },
+  { name: 'sectionLayout', label: 'Layout inside the column', type: 'select', options: [['compact', 'Compact list (fits narrow columns)'], ['full', 'Full cards (best in wide columns)']], showIf: is('section'), help: 'Compact applies to events, news and teachers; other sections already suit any width.' },
+  { name: 'sectionHideMore', label: 'Hide the “View all” button', type: 'checkbox', showIf: is('section') },
   { name: 'html', label: 'HTML code', type: 'rawhtml', showIf: is('html'), help: 'Scripts, forms and event handlers are removed when you save. Plain markup, styles, tables and YouTube / Google Maps / Vimeo embeds are allowed.' },
 ];
 
 const blockTitle = (b) => {
   const k = KIND_LABEL[b?.kind] || 'Block';
-  const hint = b?.heading || b?.tableTitle || b?.alertTitle || b?.buttonText || b?.rulesTitle || '';
+  const hint = (b?.kind === 'section' && (EMBED_SECTIONS.find(([k]) => k === b.sectionType) || [])[1]) || b?.heading || b?.tableTitle || b?.alertTitle || b?.buttonText || b?.rulesTitle || '';
   return hint ? `${k}: ${hint}` : k;
 };
 
@@ -82,7 +94,7 @@ export const containerFields = (sectionHead) => [
   { name: 'rows', label: 'Rows', type: 'list', itemLabel: (r) => `Row · ${(ROW_LAYOUTS.find(([k]) => k === r?.layout) || [])[1] || 'layout'}`, itemNoun: 'row', maxItems: 30, of: ROW_FIELDS },
 ];
 
-const text = (body) => ({ kind: 'text', body, heading: '', level: 'h2', image: '', alt: '', caption: '', link: '', buttonText: '', buttonLink: '', buttonStyle: 'primary', tableTitle: '', tableSubtitle: '', tableStyle: 'gradient', zebra: true, footLeft: '', footRight: '', alertTone: 'warning', alertTitle: '', alertText: '', cards: [], rulesTitle: '', rulesCols: '2', rules: [], html: '' });
+const text = (body) => ({ kind: 'text', body, heading: '', level: 'h2', image: '', alt: '', caption: '', link: '', buttonText: '', buttonLink: '', buttonStyle: 'primary', tableTitle: '', tableSubtitle: '', tableStyle: 'gradient', zebra: true, footLeft: '', footRight: '', alertTone: 'warning', alertTitle: '', alertText: '', sectionType: 'notices', sectionTitle: '', sectionLimit: '', sectionLayout: 'compact', sectionHideMore: false, cards: [], rulesTitle: '', rulesCols: '2', rules: [], html: '' });
 export const containerDefaults = () => ({
   eyebrow: '', title: '', subtitle: '', boxed: false,
   rows: [{ layout: '2', gap: 'md', valign: 'start', col1: [text('<p>Write something in the first column.</p>')], col2: [text('<p>…and something in the second.</p>')], col3: [], col4: [] }],

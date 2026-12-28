@@ -241,6 +241,11 @@ export function newSection(type) {
 
 export function dynamicNeeds(sections = []) {
   const need = new Set();
-  for (const s of sections) for (const d of SECTION_TYPES[s.type]?.dynamic || []) need.add(d);
+  for (const s of sections) {
+    for (const d of SECTION_TYPES[s.type]?.dynamic || []) need.add(d);
+    if (s.type === 'container') { // home sections placed inside container columns
+      for (const r of s.content?.rows || []) for (let i = 1; i <= 4; i++) for (const b of r?.[`col${i}`] || []) if (b?.kind === 'section') for (const d of SECTION_TYPES[b.sectionType]?.dynamic || []) need.add(d);
+    }
+  }
   return [...need];
 }

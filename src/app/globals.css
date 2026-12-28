@@ -92,3 +92,6 @@
 /* RichTextEditor surface */
 .rte-surface:empty:before { content: attr(data-placeholder); color: #94a3b8; }
 .rte-surface:focus { outline: none; }
+
+/* "Hide the View all button" on a home section placed inside a container column */
+.hide-more .embed-more { display: none; }

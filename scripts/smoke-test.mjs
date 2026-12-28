@@ -336,3 +336,17 @@ console.log(`\n${n} checks passed`);
   assert.ok(T.statusEmailText('ADM', 'converted', 'Rohan').includes('confirmed'));
   console.log('ok  tracking numbers');
 }
+
+// ---- Home sections inside container columns
+{
+  const { dynamicNeeds, sanitizeSections, newSection } = await import('../src/lib/sections.js').then((m) => ({ ...m, sanitizeSections: undefined }));
+  const { sanitizeSections: san } = await import('../src/lib/validate.js');
+  const c = newSection('container');
+  c.content.rows[0].col2 = [{ kind: 'section', sectionType: 'tenders', sectionTitle: 'Tenders', sectionLimit: 3, sectionLayout: 'compact', sectionHideMore: true }, { kind: 'section', sectionType: 'events' }];
+  assert.deepEqual(dynamicNeeds([c]).sort(), ['events', 'tenders']);
+  const out = san([c])[0].content.rows[0].col2;
+  assert.equal(out[0].sectionType, 'tenders');
+  assert.equal(out[0].sectionHideMore, true);
+  assert.throws(() => { const bad = newSection('container'); bad.content.rows[0].col1 = [{ kind: 'section', sectionType: 'hero' }]; san([bad]); });
+  console.log('ok  home sections inside containers');
+}

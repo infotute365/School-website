@@ -138,7 +138,7 @@ function Rules({ b }) {
 }
 
 // ---------------------------------------------------------------- generic block + container
-export function Block({ b }) {
+export function Block({ b, embed }) {
   switch (b.kind) {
     case 'heading': { const H = ['h2', 'h3', 'h4'].includes(b.level) ? b.level : 'h2'; return b.heading ? <H className={cn('font-display font-bold text-navy-900', { h2: 'text-3xl', h3: 'text-2xl', h4: 'text-xl' }[H])}>{b.heading}</H> : null; }
     case 'text': return <RichText html={b.body} />;
@@ -153,12 +153,13 @@ export function Block({ b }) {
     case 'alert': return <AlertBlock b={b} />;
     case 'infoCards': return <InfoCards b={b} />;
     case 'rules': return <Rules b={b} />;
+    case 'section': return embed ? embed(b) : null;
     case 'html': return b.html ? <div className="prose-school max-w-none" dangerouslySetInnerHTML={{ __html: b.html }} /> : null;
     default: return null;
   }
 }
 
-export function ContainerSection({ content: c, style: st }) {
+export function ContainerSection({ content: c, style: st, embed }) {
   const rows = c.rows || [];
   const inner = (
     <div className="space-y-8">
@@ -167,7 +168,7 @@ export function ContainerSection({ content: c, style: st }) {
         return (
           <div key={i} className={cn('grid grid-cols-1', GRID[r.layout] || GRID['1'], GAP[r.gap] || GAP.md, VALIGN[r.valign] || VALIGN.start)}>
             {Array.from({ length: n }, (_, k) => (
-              <div key={k} className="min-w-0 space-y-5">{(r[`col${k + 1}`] || []).map((b, j) => <Block key={j} b={b} />)}</div>
+              <div key={k} className="min-w-0 space-y-5">{(r[`col${k + 1}`] || []).map((b, j) => <Block key={j} b={b} embed={embed} />)}</div>
             ))}
           </div>
         );

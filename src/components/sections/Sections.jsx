@@ -5,6 +5,7 @@ import HeroModern, { SlidePhoto, FRAME_H } from '@/components/sections/HeroModer
 import { resolveHeroLook } from '@/lib/theme.js';
 import { daysLeft, closingSoon } from '@/lib/tenders.js';
 import { vacancyDaysLeft, vacancyClosingSoon } from '@/lib/careers.js';
+import { SECTION_TYPES } from '@/lib/sections.js';
 import { ContainerSection } from '@/components/sections/Blocks.jsx';
 import AwardsBoard, { AwardStats } from '@/components/site/AwardsBoard.jsx';
 import { useEffect, useState } from 'react';
@@ -47,7 +48,7 @@ export function SectionWrap({ section, children, id }) {
 
 const head = (c, st, dark) => <SectionHeading eyebrow={c.eyebrow} title={c.title} subtitle={c.subtitle} align={st.align || 'left'} dark={dark} />;
 const flexAlign = (a) => (a === 'center' ? 'justify-center' : a === 'right' ? 'justify-end' : 'justify-start');
-const more = (href, text, dark) => <div className="mt-8"><LinkButton href={href} variant={dark ? 'gold' : 'outline'}>{text} →</LinkButton></div>;
+const more = (href, text, dark) => <div className="mt-8 embed-more"><LinkButton href={href} variant={dark ? 'gold' : 'outline'}>{text} →</LinkButton></div>;
 
 // ------------------------------------------------------------------ hero slider
 const Wrap = ({ contained, children }) => (contained ? <div className="w-full px-6 sm:px-10">{children}</div> : <Container>{children}</Container>);
@@ -699,6 +700,48 @@ function Video({ content: c, style: st }) {
   );
 }
 
+// ---- home sections placed inside a container column (block kind "section")
+function CompactList({ items, empty, moreHref, moreText }) {
+  if (!items.length) return <p className="text-sm text-slate-500">{empty}</p>;
+  return (
+    <>
+      <ul className="divide-y divide-slate-100 overflow-hidden rounded-2xl border border-slate-200 bg-white text-left shadow-card">
+        {items.map((i) => (
+          <li key={i.key}>
+            <Link href={i.href} className="flex items-center gap-3 p-3 transition hover:bg-navy-50/60">
+              {i.date ? <DateBadge date={i.date} tone="navy" /> : <Avatar src={i.photo} name={i.title} className="h-11 w-11 shrink-0 text-lg" />}
+              <span className="min-w-0 flex-1"><span className="block truncate font-semibold text-navy-900">{i.title}</span>{i.sub && <span className="block truncate text-xs text-slate-500">{i.sub}</span>}</span>
+            </Link>
+          </li>
+        ))}
+      </ul>
+      {more(moreHref, moreText)}
+    </>
+  );
+}
+
+const COMPACT = {
+  events: (d, n) => <CompactList items={(d.events || []).slice(0, n).map((e) => ({ key: e.id, href: `/events/${e.slug}`, date: e.date, title: e.title, sub: [e.time, e.location].filter(Boolean).join(' · ') }))} empty="No events scheduled yet." moreHref="/events" moreText="All events" />,
+  news: (d, n) => <CompactList items={(d.news || []).slice(0, n).map((x) => ({ key: x.id, href: `/news/${x.slug}`, date: x.date, title: x.title, sub: excerpt(x.summary, 70) }))} empty="No news stories yet." moreHref="/news" moreText="More news" />,
+  teachers: (d, n) => <CompactList items={(d.teachers || []).slice(0, n).map((t) => ({ key: t.id, href: `/teachers/${t.slug}`, photo: t.photo, title: t.name, sub: [t.designation, t.subject].filter(Boolean).join(' · ') }))} empty="Teacher profiles will appear here." moreHref="/teachers" moreText="All teachers" />,
+};
+
+function renderEmbed(b, data, settings) {
+  const type = b.sectionType;
+  const def = SECTION_TYPES[type];
+  const Comp = SECTION_COMPONENTS[type];
+  if (!def || !Comp) return null;
+  const limit = Number(b.sectionLimit) > 0 ? Number(b.sectionLimit) : def.defaults.limit;
+  const heading = b.sectionTitle || def.defaults.title;
+  const content = { ...def.defaults, eyebrow: '', subtitle: '', title: heading, ...(limit ? { limit } : {}) };
+  const body = b.sectionLayout !== 'full' && COMPACT[type]
+    ? <>{heading && <SectionHeading title={heading} align="left" />}{COMPACT[type](data || {}, limit || 4)}</>
+    : <Comp content={content} style={{ align: 'left' }} data={data || {}} settings={settings} />;
+  return <div className={cn('min-w-0 text-left', b.sectionHideMore && 'hide-more')}>{body}</div>;
+}
+
+const ContainerWithSections = (p) => <ContainerSection {...p} embed={(b) => renderEmbed(b, p.data, p.settings)} />;
+
 const Spacer = ({ content: c }) => <div className={{ sm: 'h-4', md: 'h-12', lg: 'h-24' }[c.size] || 'h-12'} aria-hidden />;
 
 export const SECTION_COMPONENTS = {
@@ -706,7 +749,7 @@ export const SECTION_COMPONENTS = {
   galleryFeatured: GalleryFeatured, toppers: Toppers, teachers: Teachers, calendar: Calendar, awards: Awards, facebook: Facebook,
   admissionCta: AdmissionCta, contactMap: ContactMap,
   heading: Heading, richText: RichTextSection, imageText: ImageText, cards: Cards, banner: Banner,
-  imageGallery: ImageGallerySection, container: ContainerSection, buttons: Buttons, video: Video, spacer: Spacer,
+  imageGallery: ImageGallerySection, container: ContainerWithSections, buttons: Buttons, video: Video, spacer: Spacer,
 };
 
 // Hero is full-bleed, so it skips the padded container.
