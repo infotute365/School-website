@@ -1,3 +1,5 @@
+import { newTrackCode } from '@/lib/track.js';
+import { env } from '@/lib/env.js';
 import { route, HttpError, isOid } from '@/lib/api.js';
 import { Vacancy, JobApplication } from '@/models/index.js';
 import { JOB_APPLY_FIELDS } from '@/lib/forms.js';
@@ -35,8 +37,9 @@ export const POST = route(async ({ req, ip }) => {
   if (cv.size > 5 * 1024 * 1024) throw new HttpError(413, 'The CV is larger than 5 MB.');
   const saved = await saveUpload(cv, 'office', { private: true });
 
+  const track = newTrackCode('JOB');
   await JobApplication.create({
-    ...d, email: d.email.toLowerCase(), vacancy: vac?._id, vacancyTitle: vac?.title || 'General application', general: !vac,
+    ...d, track, email: d.email.toLowerCase(), vacancy: vac?._id, vacancyTitle: vac?.title || 'General application', general: !vac,
     cvFile: saved.url, cvName: saved.name, ip,
   });
   const settings = await getSiteSettings();
@@ -49,8 +52,8 @@ export const POST = route(async ({ req, ip }) => {
   });
   sendMail({
     to: d.email, subject: `We received your application – ${school}`,
-    html: `<p>Dear ${esc(d.name)},</p><p>Thank you for applying for <b>${esc(post)}</b> at ${esc(school)}. We have received your application and CV. Shortlisted candidates will be contacted.</p>`,
-    text: `Dear ${d.name},\n\nThank you for applying for ${post} at ${school}. We have received your application. Shortlisted candidates will be contacted.`,
+    html: `<p>Dear ${esc(d.name)},</p><p>Thank you for applying for <b>${esc(post)}</b> at ${esc(school)}. We have received your application and CV. Shortlisted candidates will be contacted.</p><p>Your tracking number is <b>${esc(track)}</b>. Check the status of your application at <a href="${env.SITE_URL}/track?ref=${track}">${env.SITE_URL}/track</a>.</p>`,
+    text: `Dear ${d.name},\n\nThank you for applying for ${post} at ${school}. We have received your application. Shortlisted candidates will be contacted. Tracking number: ${track} (${env.SITE_URL}/track?ref=${track}).`,
   });
-  return { ok: true };
+  return { ok: true, track };
 }, { limit: { limit: 6, windowMs: 60 * 60 * 1000, key: 'job-apply' } });

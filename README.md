@@ -136,3 +136,10 @@ Vacancy alerts and the 3-day HR reminder use the same cron: `curl -fsS -H "x-cro
     0 * * * * curl -fsS -H "x-cron-key: YOUR_CRON_SECRET" https://yourdomain/api/cron/tenders
 
 It emails subscribers once per newly published open tender (every mail has a signed unsubscribe link) and emails the admin once when a tender closes within 3 days. Without `CRON_SECRET` the endpoint is switched off. Tender documents may be PDF, .doc/.docx or .xls/.xlsx (up to 15 MB); Word and Excel files are always served as downloads.
+
+## Tracking applications
+Every admission application, contact message, tender query / expression of interest and job application gets a random **tracking number** (`ADM-…`, `MSG-…`, `TQ-…`, `JOB-…`), shown on the confirmation screen and in the confirmation email. Visitors open `/track` (also linked in the footer), type only the number, and the system recognises the type from its prefix. They see the status steps, the updates the school chose to show, and can **reply** to questions from the school (up to 10 replies; replies are emailed to the admins and appear in the record's history as "Applicant reply").
+
+In each Admin inbox, a follow-up remark is private unless you tick **Show this remark to the applicant**. Ticking **Email the applicant about this status** sends the new status, the visible remark and the track link. Tender queries also have **Post this text as a public corrigendum**. Records created before this feature get a tracking number the first time staff open them, so the office can give it to the applicant.
+
+Security: numbers are random (about 10^12 combinations), lookups are captcha protected and rate limited, a wrong number always gets the same message, and the track page shows only the applicant's first name, the post / class / subject, the status and the school's visible remarks.

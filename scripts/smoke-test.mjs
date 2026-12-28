@@ -319,3 +319,20 @@ console.log(`\n${n} checks passed`);
   assert.throws(() => validateOrThrow(F.JOB_APPLY_FIELDS.filter((f) => f.type !== 'file'), { name: 'A' }));
   console.log('ok  careers: state, resource, application form');
 }
+
+// ---- Tracking numbers
+{
+  const T = await import('../src/lib/track.js');
+  const c = T.newTrackCode('JOB');
+  assert.match(c, /^JOB-[A-HJ-NP-Z2-9]{8}$/);
+  assert.equal(T.parseTrack(c.toLowerCase().replace('-', ' ')).code, c);
+  assert.equal(T.parseTrack('ADM-2026-00042'), null);
+  assert.equal(T.parseTrack('XYZ-K7M3Q9XP'), null);
+  assert.equal(T.parseTrack('ADM-K7M3Q9X0'), null); // 0 is not in the alphabet
+  assert.equal(new Set(Array.from({ length: 200 }, () => T.newTrackCode('ADM'))).size, 200);
+  assert.equal(T.publicStatus('JOB', 'rejected'), 'Not selected');
+  assert.equal(T.trackSteps('ADM', 'under_process').filter((s) => s.done).length, 3);
+  assert.ok(T.isTerminal('JOB', 'selected') && !T.isTerminal('MSG', 'replied'));
+  assert.ok(T.statusEmailText('ADM', 'converted', 'Rohan').includes('confirmed'));
+  console.log('ok  tracking numbers');
+}

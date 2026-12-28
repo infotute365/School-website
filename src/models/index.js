@@ -145,7 +145,9 @@ export const GalleryImage = define('GalleryImage', new Schema({
   uploadedBy: { type: ObjectId, ref: 'AdminUser' },
 }, T));
 
+const track = { type: String, unique: true, sparse: true };
 const enquirySchema = new Schema({
+  track,
   ref: { type: String, required: true, unique: true },
   studentName: { type: String, required: true, trim: true },
   dob: Date,
@@ -162,7 +164,7 @@ const enquirySchema = new Schema({
   previousSchool: String,
   message: String,
   status: { type: String, enum: ['new', 'contacted', 'under_process', 'converted', 'rejected'], default: 'new', index: true },
-  remarks: [{ text: String, by: String, status: String, at: { type: Date, default: Date.now } }],
+  remarks: [{ text: String, by: String, status: String, public: Boolean, from: String, at: { type: Date, default: Date.now } }],
   ip: String,
   updatedBy: { type: ObjectId, ref: 'AdminUser' },
 }, T);
@@ -170,10 +172,11 @@ enquirySchema.index({ studentName: 'text', fatherName: 'text', motherName: 'text
 export const AdmissionEnquiry = define('AdmissionEnquiry', enquirySchema);
 
 export const ContactEnquiry = define('ContactEnquiry', new Schema({
+  track,
   name: { type: String, required: true }, email: { type: String, required: true }, phone: String,
   subject: String, message: { type: String, required: true },
   status: { type: String, enum: ['new', 'replied', 'closed'], default: 'new', index: true },
-  remarks: [{ text: String, by: String, at: { type: Date, default: Date.now } }],
+  remarks: [{ text: String, by: String, status: String, public: Boolean, from: String, at: { type: Date, default: Date.now } }],
   ip: String,
 }, T));
 
@@ -199,12 +202,13 @@ export const Tender = define('Tender', new Schema({
 }, T));
 
 export const TenderQuery = define('TenderQuery', new Schema({
+  track,
   tender: { type: ObjectId, ref: 'Tender', index: true }, tenderNo: String, tenderTitle: String,
   type: { type: String, enum: ['query', 'eoi'], default: 'query' },
   firm: String, name: { type: String, required: true }, email: { type: String, required: true }, phone: String,
   subject: String, message: { type: String, required: true },
   status: { type: String, enum: ['new', 'replied', 'closed'], default: 'new', index: true },
-  remarks: [{ text: String, by: String, at: { type: Date, default: Date.now } }],
+  remarks: [{ text: String, by: String, status: String, public: Boolean, from: String, at: { type: Date, default: Date.now } }],
   ip: String,
 }, T));
 
@@ -230,12 +234,13 @@ export const Vacancy = define('Vacancy', new Schema({
 }, T));
 
 export const JobApplication = define('JobApplication', new Schema({
+  track,
   vacancy: { type: ObjectId, ref: 'Vacancy', index: true }, vacancyTitle: String, general: { type: Boolean, default: false },
   name: { type: String, required: true }, email: { type: String, required: true }, phone: { type: String, required: true },
   qualification: String, experience: String, currentOrg: String, coverNote: String,
   cvFile: String, cvName: String,
   status: { type: String, enum: ['new', 'shortlisted', 'interview', 'selected', 'rejected'], default: 'new', index: true },
-  remarks: [{ text: String, by: String, status: String, at: { type: Date, default: Date.now } }],
+  remarks: [{ text: String, by: String, status: String, public: Boolean, from: String, at: { type: Date, default: Date.now } }],
   ip: String,
 }, T));
 

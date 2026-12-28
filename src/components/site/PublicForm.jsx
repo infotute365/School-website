@@ -27,8 +27,8 @@ function validate(fields, v) {
 }
 
 // Generic public form: validation, honeypot, self-hosted CAPTCHA, success callback.
-export function PublicForm({ fields, endpoint, submitLabel = 'Submit', onSuccess, wideSubmit = false, footnote, extra }) {
-  const [v, setV] = useState({});
+export function PublicForm({ fields, endpoint, submitLabel = 'Submit', onSuccess, wideSubmit = false, footnote, extra, initialValues }) {
+  const [v, setV] = useState(initialValues || {});
   const [errors, setErrors] = useState({});
   const [msg, setMsg] = useState('');
   const [busy, setBusy] = useState(false);

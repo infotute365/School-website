@@ -20,6 +20,7 @@ function Detail({ kind, id, statuses, onClose, onChanged }) {
   const [status, setStatus] = useState(null);
   const [remark, setRemark] = useState('');
   const [notify, setNotify] = useState(false);
+  const [pub, setPub] = useState(false);
   const [busy, setBusy] = useState(false);
   const d = data?.doc;
   const fields = kind === 'enquiries'
@@ -29,11 +30,16 @@ function Detail({ kind, id, statuses, onClose, onChanged }) {
     : kind === 'job_applications'
       ? [['Applied for', d?.vacancyTitle], ['Name', d?.name], ['Email', d?.email], ['Phone', d?.phone], ['Qualification', d?.qualification], ['Experience (years)', d?.experience], ['Present organisation', d?.currentOrg], ['Cover note', d?.coverNote], ['Received', d && fmtDateTime(d.createdAt)]]
     : [['Name', d?.name], ['Email', d?.email], ['Phone', d?.phone], ['Subject', d?.subject], ['Message', d?.message], ['Submitted', d && fmtDateTime(d.createdAt)]];
+  const allFields = d?.track ? [['Tracking number', d.track], ...fields] : fields;
+  const corrig = async () => {
+    if (!window.confirm('Publish this text publicly as a corrigendum on the tender page?')) return;
+    try { await api(`/api/admin/inbox/${kind}/${id}/corrigendum`, { method: 'POST', body: { text: remark } }); toast('Published on the tender page.', 'success'); setRemark(''); reload(); } catch (e) { toast(e.message, 'error'); }
+  };
   const save = async () => {
     setBusy(true);
     try {
-      await api(`/api/admin/inbox/${kind}/${id}`, { method: 'PATCH', body: { status: status ?? undefined, remark: remark || undefined, notify: notify || undefined } });
-      toast(notify && status ? 'Saved. Email sent to the candidate.' : 'Saved.', 'success'); setNotify(false); setRemark(''); setStatus(null); reload(); onChanged();
+      await api(`/api/admin/inbox/${kind}/${id}`, { method: 'PATCH', body: { status: status ?? undefined, remark: remark || undefined, notify: notify || undefined, public: pub || undefined } });
+      toast(notify && status ? 'Saved. Email sent to the applicant.' : 'Saved.', 'success'); setNotify(false); setPub(false); setRemark(''); setStatus(null); reload(); onChanged();
     } catch (e) { toast(e.message, 'error'); } finally { setBusy(false); }
   };
   const del = async () => {
@@ -47,7 +53,7 @@ function Detail({ kind, id, statuses, onClose, onChanged }) {
       {d && (
         <div className="space-y-5">
           <dl className="grid gap-x-4 gap-y-2 text-sm sm:grid-cols-[9rem_1fr]">
-            {fields.filter(([, v]) => v).map(([k, v]) => <div key={k} className="contents"><dt className="font-semibold text-slate-500">{k}</dt><dd className="whitespace-pre-wrap break-words text-slate-900">{v}</dd></div>)}
+            {allFields.filter(([, v]) => v).map(([k, v]) => <div key={k} className="contents"><dt className="font-semibold text-slate-500">{k}</dt><dd className="whitespace-pre-wrap break-words text-slate-900">{v}</dd></div>)}
           </dl>
           <div className="rounded-xl border border-slate-200 p-4">
             <label className="label" htmlFor="st">Status</label>
@@ -57,13 +63,15 @@ function Detail({ kind, id, statuses, onClose, onChanged }) {
             {kind === 'job_applications' && (
               <>
                 <a className="btn btn-outline btn-sm mt-3" href={`/api/admin/cv/${id}`}>⬇ Download CV{d.cvName ? ` (${d.cvName})` : ''}</a>
-                {status !== null && status !== d.status && status !== 'new' && (
-                  <label className="mt-3 flex items-center gap-2 text-sm text-slate-700"><input type="checkbox" checked={notify} onChange={(e) => setNotify(e.target.checked)} className="h-4 w-4 rounded border-slate-300" /> Email the candidate about this status</label>
-                )}
               </>
+            )}
+            {status !== null && status !== d.status && status !== 'new' && d.email && (
+              <label className="mt-3 flex items-center gap-2 text-sm text-slate-700"><input type="checkbox" checked={notify} onChange={(e) => setNotify(e.target.checked)} className="h-4 w-4 rounded border-slate-300" /> Email the applicant about this status</label>
             )}
             <label className="label mt-3" htmlFor="rm">Add a follow-up remark</label>
             <textarea id="rm" className="input min-h-[5rem]" maxLength={1000} value={remark} onChange={(e) => setRemark(e.target.value)} placeholder="e.g. Called parent, visit scheduled for Monday" />
+            <label className="mt-2 flex items-center gap-2 text-sm text-slate-700"><input type="checkbox" checked={pub} onChange={(e) => setPub(e.target.checked)} className="h-4 w-4 rounded border-slate-300" /> Show this remark to the applicant (on the Track page{d.email ? ', and in the status email' : ''})</label>
+            {kind === 'tender_queries' && <button type="button" className="btn btn-outline btn-sm mt-2" disabled={!remark.trim()} onClick={corrig}>Post this text as a public corrigendum</button>}
             <div className="mt-3 flex gap-2">
               <button className="btn btn-primary" disabled={busy || (status === null && !remark.trim())} onClick={save}>{busy ? 'Saving…' : 'Save'}</button>
               {can(me, 'publish') && <button className="btn btn-ghost text-red-600" onClick={del}>Delete</button>}
@@ -76,7 +84,7 @@ function Detail({ kind, id, statuses, onClose, onChanged }) {
               {[...(d.remarks || [])].reverse().map((r, i) => (
                 <li key={i} className="rounded-lg bg-slate-50 px-3 py-2 text-sm">
                   <p className="text-slate-800">{r.text}</p>
-                  <p className="mt-0.5 text-xs text-slate-500">{r.by} · {fmtDateTime(r.at)}</p>
+                  <p className="mt-0.5 text-xs text-slate-500">{r.by} · {fmtDateTime(r.at)}{r.from === 'applicant' && <b className="ml-2 rounded bg-navy-100 px-1.5 text-navy-800">Applicant reply</b>}{r.public && r.from !== 'applicant' && <b className="ml-2 rounded bg-emerald-100 px-1.5 text-emerald-800">Shown to applicant</b>}</p>
                 </li>
               ))}
             </ul>

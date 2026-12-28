@@ -46,7 +46,7 @@ export default function Footer({ settings }) {
       <div className="border-t border-white/10">
         <div className="container-x flex flex-col items-center justify-between gap-2 py-5 text-xs sm:flex-row">
           <p>{f.copyright || `© ${year} ${g.schoolName}. All rights reserved.`}</p>
-          <p className="flex gap-4"><Link href="/privacy-policy" className="hover:text-gold-300">Privacy Policy</Link><Link href="/terms-and-conditions" className="hover:text-gold-300">Terms</Link><Link href="/admin" className="hover:text-gold-300">Staff login</Link></p>
+          <p className="flex gap-4"><Link href="/track" className="hover:text-gold-300">Track application</Link><Link href="/privacy-policy" className="hover:text-gold-300">Privacy Policy</Link><Link href="/terms-and-conditions" className="hover:text-gold-300">Terms</Link><Link href="/admin" className="hover:text-gold-300">Staff login</Link></p>
         </div>
       </div>
     </footer>
