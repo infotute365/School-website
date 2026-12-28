@@ -159,6 +159,14 @@ t('image focus travels in the URL: split/with/validate/thumb', async () => {
   assert.deepEqual(g.photos, ['/api/files/a/b.webp#f=10,10,120', '/api/files/c.webp']);
 });
 
+t('date-time picker values are school time (IST)', async () => {
+  const u = await import('../src/lib/utils.js');
+  assert.equal(u.parseSchoolDateTime('2026-12-28T15:00').toISOString(), '2026-12-28T09:30:00.000Z');
+  assert.equal(u.toInputDateTime('2026-12-28T09:30:00.000Z'), '2026-12-28T15:00');
+  assert.equal(u.parseSchoolDateTime('2026-12-28T09:30:00.000Z').toISOString(), '2026-12-28T09:30:00.000Z');
+  assert.equal(u.toInputDateTime(u.parseSchoolDateTime('2027-01-02T23:45')), '2027-01-02T23:45');
+});
+
 t('tenders: derived status, validation, model fit, office uploads, unsubscribe token', async () => {
   const T = await import('../src/lib/tenders.js');
   const { RESOURCES } = await import('../src/lib/resources.js');

@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import { uploadFiles, defaultsFor, api } from '@/lib/client.js';
 import { parseRoles } from '@/lib/alumniRoles.js';
 import { Img } from '@/components/ui.jsx';
-import { cn, thumbOf, toInputDate, isSafeUrl } from '@/lib/utils.js';
+import { cn, thumbOf, toInputDate, toInputDateTime, isSafeUrl } from '@/lib/utils.js';
 import { splitFocus, withFocus, FRAMES, frameInfo } from '@/lib/imageFocus.js';
 
 const opt = (o) => (Array.isArray(o) ? o : [o, o]);
@@ -61,6 +61,8 @@ function Control({ f, id, value, onChange, errors, path, onManage, disabled }) {
       );
     case 'date':
       return <input id={id} type="date" className="input" value={toInputDate(value)} onChange={(e) => onChange(e.target.value)} disabled={disabled} />;
+    case 'datetime':
+      return <input id={id} type="datetime-local" className="input" value={toInputDateTime(value)} onChange={(e) => onChange(e.target.value)} disabled={disabled} />;
     case 'number':
       return <input id={id} type="number" className="input" value={value ?? ''} min={f.min} max={f.max} step={f.step || 1} onChange={(e) => onChange(e.target.value === '' ? '' : Number(e.target.value))} disabled={disabled} />;
     case 'color':

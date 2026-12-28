@@ -39,6 +39,22 @@ export function fmtDateTime(d) {
   return dt.toLocaleString('en-IN', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', hour12: true, timeZone: 'Asia/Kolkata' });
 }
 
+// Date + time pickers work in the school's time zone (India, fixed UTC+05:30, no daylight saving).
+const IST_MS = 5.5 * 3600 * 1000;
+/** Stored date -> "2026-12-28T15:00" for <input type=datetime-local>, in school time. */
+export function toInputDateTime(d) {
+  if (!d) return '';
+  const dt = new Date(d);
+  if (isNaN(dt)) return '';
+  return new Date(dt.getTime() + IST_MS).toISOString().slice(0, 16);
+}
+/** "2026-12-28T15:00" (school time) -> Date. Full ISO strings (with Z / offset) are taken as they are. */
+export function parseSchoolDateTime(s) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})[T ](\d{2}):(\d{2})$/.exec(String(s).trim());
+  if (!m) return new Date(s);
+  return new Date(Date.UTC(+m[1], +m[2] - 1, +m[3], +m[4], +m[5]) - IST_MS);
+}
+
 // "2026-12-15" for <input type=date>
 export function toInputDate(d) {
   if (!d) return '';

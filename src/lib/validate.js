@@ -1,7 +1,7 @@
 // Server-side validation + sanitising driven by the same field definitions the UI uses.
 import { normalizeFocus, FOCUS_TAIL } from './imageFocus.js';
 import sanitizeHtml from 'sanitize-html';
-import { isSafeUrl } from './utils.js';
+import { isSafeUrl, parseSchoolDateTime } from './utils.js';
 
 export class ValidationError extends Error {
   constructor(errors) {
@@ -113,7 +113,7 @@ function cleanValue(f, v, path, errors) {
     case 'date':
     case 'datetime': {
       if (isEmpty(v)) { if (f.required) req(); return null; }
-      const d = new Date(v);
+      const d = f.type === 'datetime' ? parseSchoolDateTime(v) : new Date(v);
       if (isNaN(d)) { errors.push({ path, message: `${label} is not a valid date` }); return null; }
       return d;
     }
