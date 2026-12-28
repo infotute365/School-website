@@ -5,7 +5,7 @@ import { Tender } from '@/models/index.js';
 import { plain } from '@/lib/content.js';
 import { Container, PageHero, RichText } from '@/components/ui.jsx';
 import { EditRecord } from '@/components/editor/RecordButtons.jsx';
-import { TenderBadge, ClosingCell } from '@/components/site/TenderBits.jsx';
+import { TenderBadge, ClosingCell, TenderResultBox } from '@/components/site/TenderBits.jsx';
 import { TenderQueryForm, PrintButton } from '@/components/site/TenderForms.jsx';
 import { tenderState } from '@/lib/tenders.js';
 import { buildMetadata } from '@/lib/seo.js';
@@ -52,14 +52,7 @@ export default async function TenderPage({ params }) {
             <Row k="Tender fee" v={t.fee} />
             <Row k="Contact" v={t.contact && <span className="whitespace-pre-line">{t.contact}</span>} />
           </dl>
-          {state === 'awarded' && (
-            <div className="mt-6 rounded-xl border border-violet-200 bg-violet-50 p-5 text-sm">
-              <p className="font-display text-lg font-bold text-violet-900">Awarded</p>
-              <dl className="mt-2 grid gap-3 sm:grid-cols-3"><Row k="Awarded to" v={t.awardee} /><Row k="Amount" v={t.awardAmount} /><Row k="Date" v={t.awardDate && fmtDate(t.awardDate)} /></dl>
-              {t.awardNotice && <a href={t.awardNotice} target="_blank" rel="noopener noreferrer" className="btn btn-outline btn-sm mt-3">⬇ Award notice</a>}
-            </div>
-          )}
-          {state === 'cancelled' && <div className="mt-6 rounded-xl border border-slate-300 bg-slate-100 p-5 text-sm"><p className="font-display text-lg font-bold text-slate-800">Tender cancelled</p>{t.cancelReason && <p className="mt-1 text-slate-700">{t.cancelReason}</p>}</div>}
+          {(state === 'awarded' || state === 'cancelled') && <div className="mt-6"><TenderResultBox t={t} /></div>}
           {t.description && <div className="mt-8"><h2 className="mb-3 font-display text-xl font-bold text-navy-900">Details</h2><RichText html={t.description} /></div>}
           {docs.length > 0 && (
             <section className="mt-8"><h2 className="mb-3 font-display text-xl font-bold text-navy-900">Documents</h2>

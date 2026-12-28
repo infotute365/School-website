@@ -18,3 +18,22 @@ export function ClosingCell({ t }) {
   );
 }
 export { fmtDate };
+
+const RRow = ({ k, v }) => (v ? <div><dt className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">{k}</dt><dd className="mt-0.5 text-slate-900">{v}</dd></div> : null);
+
+/** The Awarded / Cancelled panel. Used on the public tender page and in the admin result preview. */
+export function TenderResultBox({ t }) {
+  if (t.outcome === 'awarded') {
+    return (
+      <div className="rounded-xl border border-violet-200 bg-violet-50 p-5 text-sm">
+        <p className="font-display text-lg font-bold text-violet-900">Awarded</p>
+        <dl className="mt-2 grid gap-3 sm:grid-cols-3"><RRow k="Awarded to" v={t.awardee} /><RRow k="Amount" v={t.awardAmount} /><RRow k="Date" v={t.awardDate && fmtDate(t.awardDate)} /></dl>
+        {t.awardNotice && <a href={t.awardNotice} target="_blank" rel="noopener noreferrer" className="btn btn-outline btn-sm mt-3">⬇ Award notice</a>}
+      </div>
+    );
+  }
+  if (t.outcome === 'cancelled') {
+    return <div className="rounded-xl border border-slate-300 bg-slate-100 p-5 text-sm"><p className="font-display text-lg font-bold text-slate-800">Tender cancelled</p>{t.cancelReason && <p className="mt-1 text-slate-700">{t.cancelReason}</p>}</div>;
+  }
+  return null;
+}

@@ -2,6 +2,8 @@ import { route, readJson, HttpError, isOid } from '@/lib/api.js';
 import { RESOURCES } from '@/lib/resources.js';
 import { MODELS } from '@/models/index.js';
 import { proposeOrApply, plain } from '@/lib/content.js';
+import { checkTenderResult } from '@/lib/tenders.js';
+import { ValidationError } from '@/lib/validate.js';
 import { can } from '@/lib/permissions.js';
 
 export const dynamic = 'force-dynamic';
@@ -24,6 +26,10 @@ export const GET = route(async ({ params, user }) => {
 export const PUT = route(async ({ req, params, user, ip }) => {
   const cfg = cfgFor(params, user);
   const data = await readJson(req);
+  if (cfg.key === 'tenders' && data && 'outcome' in data) {
+    const errs = checkTenderResult(data);
+    if (errs.length) throw new ValidationError(errs);
+  }
   return proposeOrApply({ resource: cfg.key, action: 'update', id: params.id, data, user, ip });
 }, { auth: 'user' });
 

@@ -21,6 +21,16 @@ export const TENDER_CATEGORIES = ['Works', 'Supplies', 'Services', 'Other'];
 const published = { name: 'published', label: 'Published (visible on website)', type: 'checkbox' };
 const order = { name: 'order', label: 'Display order', type: 'number', help: 'Lower numbers appear first. You can also drag rows in the list.' };
 
+// The tender result is recorded on its own screen (admin → Tenders → Record result), not on the create/edit form.
+export const TENDER_RESULT_FIELDS = [
+  { name: 'outcome', label: 'Result', type: 'select', options: [['', 'Not decided yet'], ['awarded', 'Awarded'], ['cancelled', 'Cancelled']] },
+  { name: 'awardee', label: 'Awarded to', type: 'text', max: 160, showIf: { outcome: 'awarded' } },
+  { name: 'awardAmount', label: 'Awarded amount', type: 'text', max: 60, showIf: { outcome: 'awarded' } },
+  { name: 'awardDate', label: 'Award date', type: 'date', showIf: { outcome: 'awarded' } },
+  { name: 'awardNotice', label: 'Award notice (PDF, Word or Excel, optional)', type: 'file', accept: 'doc', showIf: { outcome: 'awarded' } },
+  { name: 'cancelReason', label: 'Reason for cancelling', type: 'textarea', rows: 2, max: 400, showIf: { outcome: 'cancelled' } },
+];
+
 export const RESOURCES = {
   banners: {
     key: 'banners', label: 'Banner', plural: 'Banners', module: 'banners', workflow: true, versioned: true, orderable: true,
@@ -64,7 +74,7 @@ export const RESOURCES = {
   tenders: {
     key: 'tenders', label: 'Tender', plural: 'Tenders', module: 'tenders', workflow: true, versioned: true, slugFrom: 'title',
     titleField: 'title', sort: { publishDate: -1 }, publicPath: '/tenders/{slug}',
-    columns: [{ key: 'tenderNo', label: 'Tender no.' }, { key: 'title' }, { key: 'category' }, { key: 'closingDate', type: 'date', label: 'Closing' }, { key: 'state', type: 'tender', label: 'Status' }],
+    columns: [{ key: 'tenderNo', label: 'Tender no.' }, { key: 'title' }, { key: 'category' }, { key: 'closingDate', type: 'date', label: 'Closing' }, { key: 'state', type: 'tender', label: 'Status' }, { key: 'awardee', type: 'tenderResult', label: 'Result' }],
     search: ['title', 'tenderNo', 'category', 'description'],
     filters: [{ name: 'category', options: TENDER_CATEGORIES }],
     defaults: { category: 'Supplies', outcome: '', published: true, documents: [], corrigenda: [] },
@@ -90,12 +100,7 @@ export const RESOURCES = {
         { name: 'text', label: 'What changed', type: 'textarea', rows: 2, required: true, max: 600 },
         { name: 'file', label: 'Corrigendum file (optional)', type: 'file', accept: 'doc' },
       ] },
-      { name: 'outcome', label: 'Result (set after the closing date)', type: 'select', options: [['', 'Not decided yet'], ['awarded', 'Awarded'], ['cancelled', 'Cancelled']] },
-      { name: 'awardee', label: 'Awarded to', type: 'text', max: 160 },
-      { name: 'awardAmount', label: 'Awarded amount', type: 'text', max: 60 },
-      { name: 'awardDate', label: 'Award date', type: 'date' },
-      { name: 'awardNotice', label: 'Award notice (optional)', type: 'file', accept: 'doc' },
-      { name: 'cancelReason', label: 'Reason, if cancelled', type: 'textarea', rows: 2, max: 400 },
+      ...TENDER_RESULT_FIELDS.map((f) => ({ ...f, hidden: true })), // recorded on their own screen (Record result)
       published,
     ],
   },

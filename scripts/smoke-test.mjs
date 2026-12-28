@@ -180,6 +180,10 @@ t('tenders: derived status, validation, model fit, office uploads, unsubscribe t
   assert.equal(T.daysLeft(mk({ closingDate: new Date(+now + 2.2 * day) })), 3);
   assert.equal(T.closingSoon(mk({ closingDate: new Date(+now + 2 * day) })), true);
   assert.equal(T.closingSoon(mk({})), false);
+  assert.equal(T.checkTenderResult({ outcome: 'awarded' }).length, 1);
+  assert.equal(T.checkTenderResult({ outcome: 'awarded', awardee: 'ABC' }).length, 0);
+  assert.equal(T.checkTenderResult({ outcome: 'cancelled' })[0].path, 'cancelReason');
+  assert.ok(RESOURCES.tenders.fields.filter((f) => f.hidden).length === 6, 'result fields are hidden on the create form');
   const ok = validateMod.validateOrThrow(RESOURCES.tenders.fields, { tenderNo: 'X/1', title: 'Uniforms', category: 'Supplies', publishDate: '2026-12-01', closingDate: '2026-12-20T15:00', documents: [{ title: 'NIT', file: '/api/files/2026/12/a.pdf' }], corrigenda: [{ date: '2026-12-10', text: 'Extended' }], outcome: '', published: true });
   assert.equal(ok.documents.length, 1);
   assert.throws(() => validateMod.validateOrThrow(RESOURCES.tenders.fields, { title: 'No closing', category: 'Supplies', publishDate: '2026-12-01', published: true }), ValidationError);

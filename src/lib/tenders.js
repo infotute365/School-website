@@ -22,3 +22,12 @@ export function daysLeft(t, now = new Date()) {
   return Math.ceil((new Date(t.closingDate) - now) / 86400000);
 }
 export const closingSoon = (t, now = new Date()) => tenderState(t, now) === 'open' && daysLeft(t, now) !== null && daysLeft(t, now) <= 3;
+
+/** Checks for the separate "Record result" form. Returns [{path,message}]. */
+export function checkTenderResult(d = {}) {
+  const e = [];
+  if (!['', 'awarded', 'cancelled'].includes(d.outcome || '')) e.push({ path: 'outcome', message: 'Choose Awarded or Cancelled' });
+  if (d.outcome === 'awarded' && !String(d.awardee || '').trim()) e.push({ path: 'awardee', message: 'Enter who the tender was awarded to' });
+  if (d.outcome === 'cancelled' && !String(d.cancelReason || '').trim()) e.push({ path: 'cancelReason', message: 'Enter the reason for cancelling' });
+  return e;
+}

@@ -104,6 +104,11 @@ export async function applyChange({ resource, action, id, data, user, ip }) {
     const p = plain(doc);
     await snapshot(resource, id, p, 'update', user, 'Edited');
     await logActivity({ user, action: 'update', resource, docId: id, summary: `Edited ${cfg.label}: ${p[cfg.titleField] || ''}`, ip });
+    if (resource === 'tenders' && p.outcome && p.outcome !== current.outcome) {
+      await logActivity({ user, action: 'update', resource, docId: id, summary: `Recorded tender result (${p.outcome}): ${p.title || ''}`, ip });
+      const { notifyTenderResult } = await import('./tenderNotify.js');
+      await notifyTenderResult(p);
+    }
     return p;
   }
 

@@ -7,6 +7,7 @@ import { Badge } from '@/components/ui.jsx';
 import { RecordForm } from './RecordForm.jsx';
 import { useToast } from '@/components/Toast.jsx';
 
+import { TenderResult } from './TenderResult.jsx';
 import { TENDER_STATES } from '@/lib/tenders.js';
 function Cell({ col, row }) {
   const v = row[col.key];
@@ -16,6 +17,7 @@ function Cell({ col, row }) {
   }
   if (col.type === 'bool') return v ? <span className="text-emerald-600" aria-label="Yes">✓</span> : <span className="text-slate-300" aria-label="No">–</span>;
   if (col.type === 'date') return <>{fmtDate(v)}</>;
+  if (col.type === 'tenderResult') return row.outcome === 'awarded' ? [row.awardee, row.awardAmount].filter(Boolean).join(' · ') || 'Awarded' : row.outcome === 'cancelled' ? 'Cancelled' : row.state === 'closed' ? <span className="text-amber-700">Pending</span> : '—';
   if (col.type === 'tender') { const s = TENDER_STATES[v] || TENDER_STATES.open; return <Badge tone={s.tone}>{s.label}</Badge>; }
   if (col.type === 'status') return <Badge tone={v === 'expired' ? 'slate' : 'green'}>{v === 'expired' ? 'Expired' : 'Active'}</Badge>;
   return <span className="line-clamp-2">{String(v ?? '')}</span>;
@@ -75,6 +77,16 @@ export function ResourceManager({ resource, onChange, startWith }) {
     } catch (e) { toast(e.message, 'error'); }
   };
 
+  if (editing?.result) {
+    return (
+      <div>
+        <button className="btn btn-ghost btn-sm mb-4" onClick={() => setEditing(null)}>← Back to tenders</button>
+        <h2 className="mb-4 font-display text-2xl font-bold text-navy-900">Record tender result</h2>
+        <TenderResult id={editing.id} onCancel={() => setEditing(null)} onDone={(r) => { setEditing(null); load(); onChange?.(r); }} />
+      </div>
+    );
+  }
+
   if (editing) {
     return (
       <div>
@@ -128,6 +140,7 @@ export function ResourceManager({ resource, onChange, startWith }) {
                 ))}
                 <td className="whitespace-nowrap px-3 py-2 text-right">
                   {resource === 'albums' && <a className="btn btn-gold btn-sm mr-1" href={`/admin/gallery/${r.id}`}>Photos</a>}
+                  {resource === 'tenders' && r.state !== 'upcoming' && <button className="btn btn-gold btn-sm mr-1" onClick={() => setEditing({ id: r.id, result: true })}>{r.outcome ? 'Edit result' : 'Record result'}</button>}
                   <button className="btn btn-outline btn-sm" onClick={() => setEditing({ id: r.id })}>Edit</button>
                   {!cfg.single && <button className="btn btn-ghost btn-sm ml-1 text-red-600" onClick={() => remove(r)}>Delete</button>}
                 </td>

@@ -193,7 +193,7 @@ export const Tender = define('Tender', new Schema({
   corrigenda: [{ _id: false, date: Date, text: String, file: String }],
   outcome: { type: String, enum: ['', 'awarded', 'cancelled'], default: '' },
   awardee: String, awardAmount: String, awardDate: Date, awardNotice: String, cancelReason: String,
-  alertSentAt: Date, reminderSentAt: Date, // set by the cron job only
+  alertSentAt: Date, reminderSentAt: Date, resultAlertSentAt: Date, // set by the cron job only
   published: pub,
   createdBy: { type: ObjectId, ref: 'User' }, updatedBy: { type: ObjectId, ref: 'User' },
 }, T));

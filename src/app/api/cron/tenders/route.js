@@ -41,7 +41,7 @@ export const GET = route(async ({ req }) => {
   for (const t of soon) {
     await sendMail({
       to: adminRecipients(settings), subject: `Tender closing soon: ${t.tenderNo || t.title}`,
-      html: `<p>The tender <b>${esc(t.tenderNo || '')} ${esc(t.title)}</b> closes on <b>${esc(fmtDateTime(t.closingDate))}</b>.</p><p>Remember to record the result (Awarded or Cancelled) in Admin → Tenders after the opening.</p>`,
+      html: `<p>The tender <b>${esc(t.tenderNo || '')} ${esc(t.title)}</b> closes on <b>${esc(fmtDateTime(t.closingDate))}</b>.</p><p>Remember to record the result (Awarded or Cancelled) from Admin → Tenders → “Record result” after the opening.</p>`,
       text: `Tender ${t.tenderNo || ''} ${t.title} closes on ${fmtDateTime(t.closingDate)}.`,
     });
     await Tender.updateOne({ _id: t._id }, { $set: { reminderSentAt: now } });

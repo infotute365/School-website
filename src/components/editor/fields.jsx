@@ -10,7 +10,7 @@ import { splitFocus, withFocus, FRAMES, frameInfo } from '@/lib/imageFocus.js';
 const opt = (o) => (Array.isArray(o) ? o : [o, o]);
 
 export function FieldsForm({ fields, values = {}, onChange, errors = {}, path = '', onManage, disabled }) {
-  const visible = fields.filter((f) => !f.showIf || Object.entries(f.showIf).every(([k, v]) => (Array.isArray(v) ? v.includes(values[k]) : values[k] === v)));
+  const visible = fields.filter((f) => !f.hidden && (!f.showIf || Object.entries(f.showIf).every(([k, v]) => (Array.isArray(v) ? v.includes(values[k]) : values[k] === v))));
   return (
     <div className="space-y-4">
       {visible.map((f) => (

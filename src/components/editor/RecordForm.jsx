@@ -44,7 +44,7 @@ export function RecordForm({ resource, id, onDone, onCancel }) {
   }, [resource, id, cfg]);
 
   const set = (k, v) => setValues((x) => ({ ...x, [k]: v }));
-  const payload = () => Object.fromEntries(cfg.fields.filter((f) => f.type !== 'manage').map((f) => [f.name, values[f.name]]));
+  const payload = () => Object.fromEntries(cfg.fields.filter((f) => f.type !== 'manage' && !f.hidden).map((f) => [f.name, values[f.name]]));
 
   const save = async (e) => {
     e?.preventDefault();
