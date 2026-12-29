@@ -151,3 +151,7 @@ Every section's **Layout & style** tab, every container row and every block insi
 reverse column order on mobile, full-width buttons on mobile, and hero image frame height. The settings are stored as plain fields
 and rendered as static Tailwind classes (no JavaScript, no flicker). In Edit mode hidden sections stay visible with a "Hidden on …" label.
 Use the 🖥/💻/📱 buttons in the style tab to preview the saved draft at each width. Code: `src/lib/screens.js`.
+
+## Help & tutorials
+
+Admin → **Help & tutorials** (`/admin/help`): illustrated step-by-step chapters for every module with numbered-pin mock screens, role filter (Editor / Admission / Administrator / Super Admin), search, FAQ + glossary, "Try it" buttons and Print / save as PDF. Edit the text in `src/lib/helpContent.js`.

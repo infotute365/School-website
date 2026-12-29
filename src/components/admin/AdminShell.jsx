@@ -12,6 +12,7 @@ const NAV = [
     { href: '/admin', label: 'Dashboard', icon: '🏠', exact: true },
     { href: '/?edit=1', label: 'Edit website visually', icon: '✎', perm: 'pages', external: true },
     { href: '/admin/pages', label: 'Pages', icon: '📄', perm: 'pages' },
+    { href: '/admin/help', label: 'Help & tutorials', icon: '📘' },
   ] },
   { group: 'Content', items: [
     { href: '/admin/r/banners', label: 'Banners / sliders', icon: '🖼️', perm: 'banners' },
@@ -101,10 +102,10 @@ export default function AdminShell({ user, children }) {
     <MeContext.Provider value={user}>
       <ToastProvider>
         <div className="min-h-screen bg-slate-100">
-          <aside className="fixed inset-y-0 left-0 z-40 hidden w-64 lg:block">{sidebar}</aside>
+          <aside className="fixed inset-y-0 left-0 z-40 hidden w-64 lg:block print:hidden">{sidebar}</aside>
           {open && <div className="fixed inset-0 z-50 lg:hidden"><div className="absolute inset-0 bg-black/50" onClick={() => setOpen(false)} /><div className="absolute inset-y-0 left-0 w-72">{sidebar}</div></div>}
-          <div className="lg:pl-64">
-            <header className="sticky top-0 z-30 flex items-center gap-3 border-b border-slate-200 bg-white px-4 py-2.5">
+          <div className="lg:pl-64 print:pl-0">
+            <header className="sticky top-0 z-30 print:hidden flex items-center gap-3 border-b border-slate-200 bg-white px-4 py-2.5">
               <button className="btn btn-outline btn-sm lg:hidden" onClick={() => setOpen(true)} aria-label="Open menu">☰</button>
               <Link href="/" target="_blank" className="btn btn-ghost btn-sm">View website ↗</Link>
               <div className="ml-auto flex items-center gap-3 text-sm">
