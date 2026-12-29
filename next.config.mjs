@@ -11,7 +11,13 @@ const nextConfig = {
   output: 'standalone',
   poweredByHeader: false,
   reactStrictMode: true,
+  eslint: { ignoreDuringBuilds: true },
+  productionBrowserSourceMaps: false,
   experimental: {
+    // keep the Docker build light on small servers: one worker, no parallel page workers
+    cpus: Number(process.env.BUILD_CPUS || 1),
+    workerThreads: false,
+    webpackBuildWorker: false,
     serverComponentsExternalPackages: ['mongoose', 'sharp', 'bcryptjs', 'nodemailer', 'sanitize-html', 'exceljs'],
   },
   async headers() {
