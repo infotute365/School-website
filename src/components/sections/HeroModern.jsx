@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { Img, LinkButton } from '@/components/ui.jsx';
 import { cn } from '@/lib/utils.js';
+import { heroFrameClasses } from '@/lib/screens.js';
 import { resolveHeroLook } from '@/lib/theme.js';
 import { splitFocus, withFocus, legacyFocus } from '@/lib/imageFocus.js';
 
@@ -162,7 +163,7 @@ export default function HeroModern({ variant, content: c, data, settings }) {
   if (variant === 'split') {
     return (
       <div className="grid text-white lg:grid-cols-[minmax(0,1fr)_380px]" {...wrapProps}>
-        <div className={cn('relative flex overflow-hidden', FRAME_H.split[frame], clear ? 'items-end' : 'items-center')}>
+        <div className={cn('relative flex overflow-hidden', FRAME_H.split[frame], heroFrameClasses(c, false), clear ? 'items-end' : 'items-center')}>
           <Bg slides={slides} idx={idx} clear={clear} dim="bg-gradient-to-r from-navy-950/95 via-navy-900/80 to-navy-900/60" />
           {!clear && <span className="absolute left-6 top-6 h-14 w-14 border-l-2 border-t-2 border-white/30" aria-hidden />}
           {!clear && <span className="absolute bottom-6 right-6 h-14 w-14 border-b-2 border-r-2 border-white/30" aria-hidden />}
@@ -176,7 +177,7 @@ export default function HeroModern({ variant, content: c, data, settings }) {
   return (
     <div className="relative overflow-hidden text-white" {...wrapProps}>
       <Bg slides={slides} idx={idx} dim={dim} clear={clear} />
-      <div className={cn('container-x relative grid gap-8', FRAME_H.full[frame], clear ? 'items-end pb-8 pt-48 lg:pt-64' : 'items-center py-14', showCard && 'lg:grid-cols-[minmax(0,1fr)_400px]', variant === 'tabs' && (clear ? '!pb-14' : 'pb-20'))}>
+      <div className={cn('container-x relative grid gap-8', FRAME_H.full[frame], heroFrameClasses(c, false), clear ? 'items-end pb-8 pt-48 lg:pt-64' : 'items-center py-14', showCard && 'lg:grid-cols-[minmax(0,1fr)_400px]', variant === 'tabs' && (clear ? '!pb-14' : 'pb-20'))}>
         {text}
         {card}
       </div>

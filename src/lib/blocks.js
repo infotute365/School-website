@@ -1,3 +1,4 @@
+import { ROW_SCREEN_FIELDS, BLOCK_SCREEN_FIELDS } from './screens.js';
 // Field definitions for the Container → Row → Column → Block layout builder.
 // Blocks are stored as plain objects: { kind, …fields }. Only the fields relevant to `kind` are shown in the editor.
 
@@ -59,6 +60,8 @@ export const BLOCK_FIELDS = [
   { name: 'sectionLimit', label: 'How many items (leave empty for the default)', type: 'number', min: 1, max: 12, showIf: is('section') },
   { name: 'sectionLayout', label: 'Layout inside the column', type: 'select', options: [['compact', 'Compact list (fits narrow columns)'], ['full', 'Full cards (best in wide columns)']], showIf: is('section'), help: 'Compact applies to events, news and teachers; other sections already suit any width.' },
   { name: 'sectionHideMore', label: 'Hide the “View all” button', type: 'checkbox', showIf: is('section') },
+  { name: 'screensNote', type: 'note', label: 'Screens (Desktop · Tablet · Mobile)' },
+  ...BLOCK_SCREEN_FIELDS,
   { name: 'html', label: 'HTML code', type: 'rawhtml', showIf: is('html'), help: 'Scripts, forms and event handlers are removed when you save. Plain markup, styles, tables and YouTube / Google Maps / Vimeo embeds are allowed.' },
 ];
 
@@ -85,6 +88,8 @@ export const ROW_FIELDS = [
   { name: 'layout', label: 'Row layout', type: 'select', required: true, options: ROW_LAYOUTS },
   { name: 'gap', label: 'Space between columns', type: 'select', required: true, options: [['sm', 'Small'], ['md', 'Medium'], ['lg', 'Large']] },
   { name: 'valign', label: 'Vertical alignment', type: 'select', required: true, options: [['start', 'Top'], ['center', 'Middle'], ['stretch', 'Stretch to equal height']] },
+  { name: 'screensNote', type: 'note', label: 'Screens (Desktop · Tablet · Mobile)' },
+  ...ROW_SCREEN_FIELDS,
   colField(1), colField(2), colField(3), colField(4),
 ];
 

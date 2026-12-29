@@ -35,6 +35,7 @@ function Field({ field: f, value, onChange, errors, path, onManage, disabled, va
       </div>
     );
   }
+  if (f.type === 'note') return <p className="mt-2 border-t border-slate-200 pt-3 text-xs font-bold uppercase tracking-wide text-slate-500">{f.label}</p>;
   if (f.type === 'manage') {
     return <button type="button" className="btn btn-outline w-full" onClick={() => onManage?.(f)}>{f.buttonLabel || 'Manage'}</button>;
   }

@@ -1,3 +1,4 @@
+import { SECTION_SCREEN_FIELDS, HERO_SCREEN_FIELDS } from './screens.js';
 // Client-safe registry of page-builder section types. Used by the editor UI, the renderer
 // and by the server to validate / sanitise whatever an administrator saves.
 import { uid } from './utils.js';
@@ -14,6 +15,7 @@ export const STYLE_FIELDS = [
   { name: 'align', label: 'Text alignment', type: 'select', options: [['left', 'Left'], ['center', 'Centre'], ['right', 'Right']] },
   { name: 'paddingY', label: 'Vertical spacing', type: 'select', options: [['sm', 'Small'], ['md', 'Medium'], ['lg', 'Large']] },
   { name: 'width', label: 'Content width', type: 'select', options: [['normal', 'Normal'], ['narrow', 'Narrow'], ['wide', 'Full width']] },
+  ...SECTION_SCREEN_FIELDS,
 ];
 
 export const DEFAULT_STYLE = { bg: 'white', customBg: '#ffffff', align: 'left', paddingY: 'md', width: 'normal' };
@@ -32,6 +34,7 @@ export const SECTION_TYPES = {
       { name: 'design', label: 'Hero design', type: 'select', options: [['', 'Use the site default (Theme settings)'], ['classic', 'Classic – slider + Notice Board'], ['overlay', 'A · Photo overlay + floating notice card'], ['split', 'B · Split slider + notice panel'], ['tabs', 'C · Photo hero + tabbed notice card']] },
       { name: 'look', label: 'Banner look', type: 'select', options: [['', 'Use the site default (Theme settings)'], ['clear', 'Clear photo, caption at the bottom'], ['classic', 'Classic dark overlay']] },
       { name: 'frame', label: 'Frame height', type: 'select', options: [['', 'Use the site default (Theme settings)'], ['wide', 'Wide 21:9'], ['standard', 'Standard 16:9'], ['tall', 'Tall 4:3']] },
+      ...HERO_SCREEN_FIELDS,
       { name: 'withNotices', label: 'Show the Notice Board beside the slider', type: 'checkbox' },
       { name: 'noticeTone', label: 'Notice card colour (designs A and B)', type: 'select', options: [['', 'Automatic'], ['blue', 'Brand blue'], ['green', 'Brand green']] },
       { name: 'showArrows', label: 'Show previous / next arrows', type: 'checkbox' },

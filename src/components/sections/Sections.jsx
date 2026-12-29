@@ -6,6 +6,7 @@ import { resolveHeroLook } from '@/lib/theme.js';
 import { daysLeft, closingSoon } from '@/lib/tenders.js';
 import { vacancyDaysLeft, vacancyClosingSoon } from '@/lib/careers.js';
 import { SECTION_TYPES } from '@/lib/sections.js';
+import { sectionScreen, heroFrameClasses } from '@/lib/screens.js';
 import { ContainerSection } from '@/components/sections/Blocks.jsx';
 import AwardsBoard, { AwardStats } from '@/components/site/AwardsBoard.jsx';
 import { useEffect, useState } from 'react';
@@ -35,18 +36,19 @@ export function styleInfo(style = {}) {
 const PAD = { sm: 'py-8 md:py-10', md: 'py-14 md:py-20', lg: 'py-20 md:py-28' };
 const ALIGN = { left: 'text-left', center: 'text-center', right: 'text-right' };
 
-export function SectionWrap({ section, children, id }) {
+export function SectionWrap({ section, children, id, editing }) {
   const st = section.style || {};
   const { dark, cls, inline } = styleInfo(st);
   const gold = st.bg === 'gold';
+  const sc = sectionScreen(st);
   return (
-    <section id={id} style={inline} className={cn('relative', cls, PAD[st.paddingY] || PAD.md, ALIGN[st.align] || 'text-left', dark ? 'text-white' : gold ? 'text-navy-950' : 'text-slate-800')}>
-      <Container size={st.width === 'narrow' ? 'narrow' : st.width === 'wide' ? 'wide' : 'normal'}>{children}</Container>
+    <section id={id} style={inline} className={cn('relative', cls, sc.pad || PAD[st.paddingY] || PAD.md, sc.align || ALIGN[st.align] || 'text-left', !editing && sc.hide, sc.scale, dark ? 'text-white' : gold ? 'text-navy-950' : 'text-slate-800')}>
+      <Container size={st.width === 'narrow' ? 'narrow' : st.width === 'wide' ? 'wide' : 'normal'} className={cn(sc.width)}>{children}</Container>
     </section>
   );
 }
 
-const head = (c, st, dark) => <SectionHeading eyebrow={c.eyebrow} title={c.title} subtitle={c.subtitle} align={st.align || 'left'} dark={dark} />;
+const head = (c, st, dark) => <SectionHeading eyebrow={c.eyebrow} title={c.title} subtitle={c.subtitle} align={st.headAlign || st.align || 'left'} dark={dark} />;
 const flexAlign = (a) => (a === 'center' ? 'justify-center' : a === 'right' ? 'justify-end' : 'justify-start');
 const more = (href, text, dark) => <div className="mt-8 embed-more"><LinkButton href={href} variant={dark ? 'gold' : 'outline'}>{text} →</LinkButton></div>;
 
@@ -126,7 +128,7 @@ function Slider({ content: c, data, settings, contained }) {
   const overlay = { dark: 'bg-gradient-to-r from-navy-950/85 via-navy-900/55 to-transparent', light: 'bg-gradient-to-r from-white/70 via-white/30 to-transparent', none: '' }[c.overlay] ?? '';
   return (
     <div className={cn('relative overflow-hidden bg-navy-900', contained && 'h-full rounded-2xl shadow-lift')} onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)} role="region" aria-roledescription="carousel" aria-label="Featured banners">
-      <div className={cn('relative', FRAME_H[contained ? 'contained' : 'slider'][frame])}>
+      <div className={cn('relative', FRAME_H[contained ? 'contained' : 'slider'][frame], heroFrameClasses(c, true))}>
         {slides.map((s, k) => (
           <div key={s.id || k} className={cn('absolute inset-0 transition-opacity duration-700', k === idx ? 'opacity-100' : 'pointer-events-none opacity-0')} aria-hidden={k !== idx}>
             <SlidePhoto src={s.image} focus={s.focus} eager={k === 0} />
@@ -753,12 +755,17 @@ export const SECTION_COMPONENTS = {
 };
 
 // Hero is full-bleed, so it skips the padded container.
-export function RenderSection({ section, data, settings }) {
+export function RenderSection({ section, data, settings, editing }) {
   const Comp = SECTION_COMPONENTS[section.type];
   if (!Comp) return null;
-  const props = { content: section.content || {}, style: section.style || {}, data: data || {}, settings };
-  if (section.type === 'hero') return <Comp {...props} />;
-  return <SectionWrap section={section} id={section.id}><Comp {...props} /></SectionWrap>;
+  const st = section.style || {};
+  const sc = sectionScreen(st);
+  const props = { content: section.content || {}, style: sc.headAlign ? { ...st, headAlign: sc.headAlign } : st, data: data || {}, settings };
+  const hiddenOn = ['Desktop', 'Tablet', 'Mobile'].filter((d) => st[`hide${d}`]);
+  // In the editor hidden sections stay visible (so they can be selected) and carry a label instead.
+  const tag = editing && hiddenOn.length ? <p data-edit-ui className="bg-amber-100 px-3 py-1 text-center text-xs font-bold text-amber-900">Hidden on {hiddenOn.join(', ').toLowerCase()}{hiddenOn.length === 3 ? ' (visitors will not see this section at all)' : ''}</p> : null;
+  if (section.type === 'hero') return <>{tag}{!editing && sc.hide.length ? <div className={cn(sc.hide)}><Comp {...props} /></div> : <Comp {...props} />}</>;
+  return <>{tag}<SectionWrap section={section} id={section.id} editing={editing}><Comp {...props} /></SectionWrap></>;
 }
 
 export { thumbOf };

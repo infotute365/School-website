@@ -350,3 +350,31 @@ console.log(`\n${n} checks passed`);
   assert.throws(() => { const bad = newSection('container'); bad.content.rows[0].col1 = [{ kind: 'section', sectionType: 'hero' }]; san([bad]); });
   console.log('ok  home sections inside containers');
 }
+
+// ---- Per-device display settings
+{
+  const S = await import('../src/lib/screens.js');
+  const { STYLE_FIELDS, DEFAULT_STYLE, newSection } = await import('../src/lib/sections.js');
+  const { sanitizeSections: san } = await import('../src/lib/validate.js');
+  assert.deepEqual(S.hideClasses({ hideTablet: true, hideMobile: true }), ['sm:max-lg:hidden', 'max-sm:hidden']);
+  assert.equal(S.paddingClasses('md', '', ''), null);
+  assert.deepEqual(S.paddingClasses('md', '', 'sm'), ['py-6', 'sm:py-14', 'lg:py-20']);
+  assert.equal(S.rowGrid({ layout: '3' }), null);
+  assert.deepEqual(S.rowGrid({ layout: '3', colsMobile: '1', colsTablet: '2' }), ['grid-cols-1', 'sm:grid-cols-2 lg:grid-cols-3']);
+  assert.equal(S.reverseClass({ reverseMobile: true }, 0, 2), 'max-sm:order-2');
+  assert.equal(S.reverseClass({ reverseMobile: true }, 1, 2), 'max-sm:order-1');
+  assert.ok(S.blockScreen({ hideMobile: true, btnFullMobile: true }).length === 2);
+  assert.ok(S.heroFrameClasses({ frameMobile: 'tall' }, true).join(' ').includes('max-sm:!h-[500px]'));
+  // style, row and block settings survive validation
+  const c = newSection('container');
+  c.style = { ...DEFAULT_STYLE, hideMobile: true, paddingYMobile: 'sm', alignMobile: 'center', scaleMobile: '90' };
+  c.content.rows[0].colsMobile = '1'; c.content.rows[0].reverseMobile = true;
+  c.content.rows[0].col1[0].hideTablet = true;
+  const o = san([c])[0];
+  assert.equal(o.style.hideMobile, true); assert.equal(o.style.paddingYMobile, 'sm'); assert.equal(o.style.scaleMobile, '90');
+  assert.equal(o.content.rows[0].colsMobile, '1'); assert.equal(o.content.rows[0].reverseMobile, true);
+  assert.equal(o.content.rows[0].col1[0].hideTablet, true);
+  assert.equal(san([newSection('container')])[0].style.hideMobile, false);
+  assert.throws(() => { const b = newSection('container'); b.style = { ...DEFAULT_STYLE, paddingYMobile: 'huge' }; san([b]); });
+  console.log('ok  per-device display settings');
+}

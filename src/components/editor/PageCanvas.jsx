@@ -125,7 +125,7 @@ export default function PageCanvas({ slug, path, liveSections, data: initialData
       await loadWorking(); toast('Draft discarded.', 'info');
     } catch (e) { toast(e.message, 'error'); } finally { setBusy(''); }
   };
-  const openPreview = async () => { if (dirty && !(await saveDraft(true))) return; setPreview(true); };
+  const openPreview = async (dev) => { if (dirty && !(await saveDraft(true))) return; setPreview(typeof dev === 'string' ? dev : true); };
 
   // handlers live in a ref (stable identity); only display state goes through React state
   ed.pageApiRef.current = editing ? { save: () => saveDraft(false), publish, submit, discard, preview: openPreview, settings: () => setMetaOpen(true), reset: () => { setWorking(null); setServer(null); setDirty(false); } } : null;
@@ -178,7 +178,7 @@ export default function PageCanvas({ slug, path, liveSections, data: initialData
               <TB label={s.visible === false ? 'Show section' : 'Hide section'} onClick={() => update(s.id, { visible: s.visible === false })}>{s.visible === false ? '🙈' : '👁'}</TB>
               <TB label="Delete" onClick={() => remove(s.id)}>🗑</TB>
             </div>
-            <RenderSection section={s} data={data} settings={settings} />
+            <RenderSection section={s} data={data} settings={settings} editing />
           </div>
           <AddBar onClick={() => setAdding(i + 1)} active={overIdx === i + 1} onDragOver={(e) => { e.preventDefault(); setOverIdx(i + 1); }} onDrop={() => dropAt(i + 1)} />
         </div>
@@ -196,7 +196,15 @@ export default function PageCanvas({ slug, path, liveSections, data: initialData
           {def.help && tab === 'content' && <p className="mb-4 rounded-lg bg-sky-50 px-3 py-2 text-sm text-sky-900">{def.help}</p>}
           {tab === 'content'
             ? <FieldsForm fields={def.fields} values={defaultsFor(def.fields, active.content)} onChange={(k, v) => setContent(active.id, k, v)} errors={errors} path={`sections[${activeIdx}].content`} onManage={(f) => ed.openPanel({ kind: 'manage', resource: f.resource, onChange: () => refetch(def.dynamic?.length ? def.dynamic : ['banners']) })} />
-            : <FieldsForm fields={STYLE_FIELDS} values={{ ...DEFAULT_STYLE, ...active.style }} onChange={(k, v) => setStyle(active.id, k, v)} errors={errors} path={`sections[${activeIdx}].style`} />}
+            : (
+              <>
+                <FieldsForm fields={STYLE_FIELDS} values={{ ...DEFAULT_STYLE, ...active.style }} onChange={(k, v) => setStyle(active.id, k, v)} errors={errors} path={`sections[${activeIdx}].style`} />
+                <div className="mt-4 rounded-lg border border-slate-200 bg-slate-50 p-3">
+                  <p className="mb-2 text-xs font-semibold text-slate-600">See how the page looks on a device (saves your draft first)</p>
+                  <div className="flex gap-2">{DEVICES.map(([k, l]) => <button key={k} type="button" className="btn btn-outline btn-sm" onClick={() => openPreview(k)}>{l === 'Desktop' ? '🖥' : l === 'Tablet' ? '💻' : '📱'} {l}</button>)}</div>
+                </div>
+              </>
+            )}
           <div className="mt-6 flex flex-wrap gap-2 border-t border-slate-200 pt-4">
             <button className="btn btn-primary btn-sm" onClick={() => setActiveId(null)}>Done</button>
             <button className="btn btn-outline btn-sm" onClick={() => duplicate(active.id)}>Duplicate</button>
@@ -220,7 +228,7 @@ export default function PageCanvas({ slug, path, liveSections, data: initialData
         </Drawer>
       )}
 
-      {preview && <PreviewModal path={path} onClose={() => setPreview(false)} />}
+      {preview && <PreviewModal path={path} start={typeof preview === 'string' ? preview : 'desktop'} onClose={() => setPreview(false)} />}
     </div>
   );
 }
@@ -259,8 +267,8 @@ function AddSectionModal({ onClose, onPick }) {
 }
 
 const DEVICES = [['desktop', 'Desktop', '100%'], ['tablet', 'Tablet', '820px'], ['mobile', 'Mobile', '390px']];
-function PreviewModal({ path, onClose }) {
-  const [dev, setDev] = useState('desktop');
+function PreviewModal({ path, onClose, start = 'desktop' }) {
+  const [dev, setDev] = useState(start);
   const w = DEVICES.find((d) => d[0] === dev)[2];
   const sep = path.includes('?') ? '&' : '?';
   return (

@@ -143,3 +143,11 @@ Every admission application, contact message, tender query / expression of inter
 In each Admin inbox, a follow-up remark is private unless you tick **Show this remark to the applicant**. Ticking **Email the applicant about this status** sends the new status, the visible remark and the track link. Tender queries also have **Post this text as a public corrigendum**. Records created before this feature get a tracking number the first time staff open them, so the office can give it to the applicant.
 
 Security: numbers are random (about 10^12 combinations), lookups are captcha protected and rate limited, a wrong number always gets the same message, and the track page shows only the applicant's first name, the post / class / subject, the status and the school's visible remarks.
+
+## Per-device display settings
+
+Every section's **Layout & style** tab, every container row and every block inside a container has Desktop / Tablet / Mobile controls
+(Mobile < 640px, Tablet 640–1023px, Desktop ≥ 1024px): show/hide, spacing, alignment, width, text size, row columns per device,
+reverse column order on mobile, full-width buttons on mobile, and hero image frame height. The settings are stored as plain fields
+and rendered as static Tailwind classes (no JavaScript, no flicker). In Edit mode hidden sections stay visible with a "Hidden on …" label.
+Use the 🖥/💻/📱 buttons in the style tab to preview the saved draft at each width. Code: `src/lib/screens.js`.

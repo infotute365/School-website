@@ -10,7 +10,8 @@ export function Container({ children, className, size = 'normal' }) {
 
 export function SectionHeading({ eyebrow, title, subtitle, align = 'left', dark = false, className }) {
   if (!eyebrow && !title && !subtitle) return null;
-  const a = { left: 'text-left', center: 'mx-auto text-center', right: 'ml-auto text-right' }[align] || 'text-left';
+  // align: 'left' | 'center' | 'right', or a ready-made responsive class string (per-device alignment)
+  const a = ({ left: 'text-left', center: 'mx-auto text-center', right: 'ml-auto text-right' })[align] || (String(align).includes(' ') || String(align).includes(':') ? align : 'text-left');
   return (
     <div className={cn('mb-8 max-w-3xl md:mb-10', a, className)}>
       {eyebrow && (

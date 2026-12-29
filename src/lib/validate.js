@@ -95,6 +95,7 @@ function cleanValue(f, v, path, errors) {
   const req = (msg) => errors.push({ path, message: msg || `${label} is required` });
 
   switch (f.type) {
+    case 'note':
     case 'manage':
       return undefined;
     case 'checkbox': {
@@ -217,7 +218,7 @@ export function sanitizeFields(fields, input, basePath = '', { partial = false }
   const data = {};
   const src = input && typeof input === 'object' ? input : {};
   for (const f of fields) {
-    if (f.type === 'manage') continue;
+    if (f.type === 'manage' || f.type === 'note') continue;
     if (partial && !(f.name in src)) continue;
     const path = basePath ? `${basePath}.${f.name}` : f.name;
     // A field hidden by its showIf (e.g. table options on a text block) can never be "required".

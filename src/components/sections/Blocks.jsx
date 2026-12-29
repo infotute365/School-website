@@ -2,6 +2,7 @@
 import { SectionHeading, LinkButton, Img, RichText } from '@/components/ui.jsx';
 import { cn, safeUrl } from '@/lib/utils.js';
 import { columnCount } from '@/lib/blocks.js';
+import { rowGrid, hideClasses, reverseClass, blockScreen } from '@/lib/screens.js';
 
 const DOTS = ['#a855f7', '#3b82f6', '#14b8a6', '#22c55e', '#f59e0b', '#f97316', '#f43f5e', '#06b6d4'];
 const ALIGN = { left: 'text-left', center: 'text-center', right: 'text-right' };
@@ -159,6 +160,12 @@ export function Block({ b, embed }) {
   }
 }
 
+function Screened({ b, embed }) {
+  const cls = blockScreen(b);
+  const el = <Block b={b} embed={embed} />;
+  return cls.length ? <div className={cn(cls)}>{el}</div> : el;
+}
+
 export function ContainerSection({ content: c, style: st, embed }) {
   const rows = c.rows || [];
   const inner = (
@@ -166,9 +173,9 @@ export function ContainerSection({ content: c, style: st, embed }) {
       {rows.map((r, i) => {
         const n = columnCount(r.layout);
         return (
-          <div key={i} className={cn('grid grid-cols-1', GRID[r.layout] || GRID['1'], GAP[r.gap] || GAP.md, VALIGN[r.valign] || VALIGN.start)}>
+          <div key={i} className={cn('grid', rowGrid(r) || ['grid-cols-1', GRID[r.layout] || GRID['1']], GAP[r.gap] || GAP.md, VALIGN[r.valign] || VALIGN.start, hideClasses(r))}>
             {Array.from({ length: n }, (_, k) => (
-              <div key={k} className="min-w-0 space-y-5">{(r[`col${k + 1}`] || []).map((b, j) => <Block key={j} b={b} embed={embed} />)}</div>
+              <div key={k} className={cn('min-w-0 space-y-5', reverseClass(r, k, n))}>{(r[`col${k + 1}`] || []).map((b, j) => <Screened key={j} b={b} embed={embed} />)}</div>
             ))}
           </div>
         );
@@ -177,7 +184,7 @@ export function ContainerSection({ content: c, style: st, embed }) {
   );
   return (
     <>
-      {(c.title || c.eyebrow || c.subtitle) && <SectionHeading eyebrow={c.eyebrow} title={c.title} subtitle={c.subtitle} align={st.align || 'left'} />}
+      {(c.title || c.eyebrow || c.subtitle) && <SectionHeading eyebrow={c.eyebrow} title={c.title} subtitle={c.subtitle} align={st.headAlign || st.align || 'left'} />}
       {!rows.length && <p className="text-sm text-slate-400">Empty container — add a row in the editor.</p>}
       {c.boxed ? <div className="rounded-2xl border border-slate-200 bg-white p-6 text-slate-800 shadow-card sm:p-8">{inner}</div> : inner}
     </>
